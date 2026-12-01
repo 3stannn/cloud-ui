@@ -1,0 +1,245 @@
+/* ─────────────────────────────────────────────────────────────
+   ThockUI — theme tokens for Tailwind CSS v4
+   Import once, right after `@import "tailwindcss";`
+
+   Themes are plain CSS variables scoped by [data-theme]. Each theme also
+   sets [data-mode] (light | dark), which drives Tailwind's `dark:` variant.
+   Any element can carry its own data-theme/data-mode to scope a theme.
+
+   Add a theme: copy one block below, rename it, change the values, and add
+   it to src/lib/themes.ts (and the mode map in index.html).
+   ───────────────────────────────────────────────────────────── */
+
+@custom-variant dark (&:where([data-mode='dark'], [data-mode='dark'] *));
+
+/* ───────── Themes ───────── */
+:root,
+[data-theme='light'] {
+  --canvas: #ffffff; /* page */
+  --soft: #f5f5f7; /* tracks, quiet fills, hover pills */
+  --surface: #f5f5f7; /* cards, panels, lists */
+  --raised: #ffffff; /* things that sit above a surface: inputs, pills, dialogs */
+  --selected: #ffffff; /* selected row inside a surface */
+  --fg: #0b0b0f; /* headings, primary text */
+  --fg-2: #3a3a42; /* secondary text */
+  --muted: #6b6b75; /* captions, hints, meta */
+  --line: #e7e7ec; /* hairlines */
+  --primary: #0b0b0f; /* solid button */
+  --on-primary: #ffffff;
+  --primary-hover: #26262e;
+  --accent: #2f5bff; /* focus, checks, selection */
+  --on-accent: #ffffff;
+  --accent-fill: #2f5bff; /* solid accent under white content (toggle on-track); vivid in every theme */
+  --success: #12a150;
+  --warning: #b86e00;
+  --danger: #e5484d;
+  --shadow-rgb: 11 11 15;
+  --card-radius: 24px;
+}
+
+[data-theme='dark'] {
+  --canvas: #0b0b0f;
+  --soft: #18181e;
+  --surface: #131318;
+  --raised: #1d1d24;
+  --selected: #24242c;
+  --fg: #f4f4f6;
+  --fg-2: #c9c9d1;
+  --muted: #9a9aa4;
+  --line: #27272f;
+  --primary: #f4f4f6;
+  --on-primary: #0b0b0f;
+  --primary-hover: #dcdce2;
+  --accent: #6d8bff;
+  --on-accent: #0b0b0f;
+  --accent-fill: #2f5bff;
+  --success: #3ecf8e;
+  --warning: #ffb224;
+  --danger: #ff6369;
+  --shadow-rgb: 0 0 0;
+  --card-radius: 24px;
+}
+
+/* Paper: white cards on a light gray ground. */
+[data-theme='paper'] {
+  --canvas: #f4f4f4;
+  --soft: #eaeaea;
+  --surface: #ffffff;
+  --raised: #ffffff;
+  --selected: #f1f1f1;
+  --fg: #171717;
+  --fg-2: #3b3b3b;
+  --muted: #5f5f5f;
+  --line: #dedede;
+  --primary: #171717;
+  --on-primary: #ffffff;
+  --primary-hover: #3b3b3b;
+  --accent: #0a7d5a;
+  --on-accent: #ffffff;
+  --accent-fill: #0a7d5a;
+  --success: #0a7d5a;
+  --warning: #b86e00;
+  --danger: #d93d42;
+  --shadow-rgb: 23 23 23;
+  --card-radius: 24px;
+}
+
+/* Ember: true black with a warm amber accent. */
+[data-theme='ember'] {
+  --canvas: #000000;
+  --soft: #141414;
+  --surface: #0e0e0e;
+  --raised: #1c1c1c;
+  --selected: #262626;
+  --fg: #f6f6f6;
+  --fg-2: #c2c2c2;
+  --muted: #8e8e93;
+  --line: #262626;
+  --primary: #f6f6f6;
+  --on-primary: #000000;
+  --primary-hover: #dcdcdc;
+  --accent: #ff9f43;
+  --on-accent: #000000;
+  --accent-fill: #f2780c;
+  --success: #4cd97b;
+  --warning: #ffcc4d;
+  --danger: #ff6b6b;
+  --shadow-rgb: 0 0 0;
+  --card-radius: 24px;
+}
+
+/* Derived tokens. Declared on every theme scope so nested themes mix their own colors. */
+:root,
+[data-theme] {
+  --accent-soft: color-mix(in oklab, var(--accent) 15%, transparent);
+  --success-soft: color-mix(in oklab, var(--success) 15%, transparent);
+  --warning-soft: color-mix(in oklab, var(--warning) 16%, transparent);
+  --danger-soft: color-mix(in oklab, var(--danger) 15%, transparent);
+  /* True status colors, the same in every theme (solid badges, status text that should read as the real color). */
+  --success-fill: #22c55e;
+  --warning-fill: #f5a524;
+  --danger-fill: #e5383b;
+  --surface-hover: color-mix(in oklab, var(--surface), var(--fg) 4%);
+  --soft-hover: color-mix(in oklab, var(--soft), var(--fg) 7%);
+  /* A see-through gray fill for controls (inputs, tracks, soft buttons). Unlike --soft it still
+     shows when the control sits on a gray surface, since it darkens whatever is under it. */
+  --fill: color-mix(in oklab, var(--fg) 5%, transparent);
+  --fill-hover: color-mix(in oklab, var(--fg) 9%, transparent);
+  --line-strong: color-mix(in oklab, var(--line), var(--fg) 16%);
+}
+
+[data-mode='light'] {
+  color-scheme: light;
+}
+[data-mode='dark'] {
+  color-scheme: dark;
+}
+
+/* ───────── Size scale ─────────
+   Every size (text, spacing, radius, icons, control heights) is one of
+   2, 4, 8, 12, 16, 24, 32, then steps of 16 above that (48, 64, 80...).
+   Text uses only 12, 16, 24 and 32. Hairline borders stay 1px.
+   In Tailwind: 0.5 1 2 3 4 6 8 12 16 20 ... for spacing; rounded-xs sm lg xl 2xl 3xl 4xl for radii. */
+
+/* ───────── Tailwind theme ───────── */
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-soft: var(--soft);
+  --color-soft-hover: var(--soft-hover);
+  --color-fill: var(--fill);
+  --color-fill-hover: var(--fill-hover);
+  --color-surface: var(--surface);
+  --color-surface-hover: var(--surface-hover);
+  --color-raised: var(--raised);
+  --color-selected: var(--selected);
+  --color-fg: var(--fg);
+  --color-fg-2: var(--fg-2);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-primary: var(--primary);
+  --color-on-primary: var(--on-primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-fill: var(--accent-fill, var(--accent));
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-success-fill: var(--success-fill);
+  --color-warning-fill: var(--warning-fill);
+  --color-danger-fill: var(--danger-fill);
+
+  --radius-card: var(--card-radius);
+
+  --shadow-pill: 0 1px 2px rgb(var(--shadow-rgb) / 0.06), 0 4px 12px -4px rgb(var(--shadow-rgb) / 0.12);
+  --shadow-pop: 0 2px 8px rgb(var(--shadow-rgb) / 0.06), 0 24px 64px -16px rgb(var(--shadow-rgb) / 0.32);
+}
+
+@theme {
+  --font-sans: 'Inter Tight', ui-sans-serif, system-ui, 'Segoe UI', sans-serif;
+  --font-mono: ui-monospace, 'Cascadia Code', 'SF Mono', Menlo, Consolas, monospace;
+
+  /* Short and springy. glide for almost everything, spring for things that land. */
+  --ease-glide: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.3, 0.5, 1);
+
+  --animate-fade-up: fade-up 0.4s var(--ease-glide) both;
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      translate: 0 8px;
+    }
+  }
+}
+
+/* ───────── Base ───────── */
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    line-height: 1.55;
+    color: var(--fg);
+    background: var(--canvas);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    -webkit-tap-highlight-color: transparent;
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+  }
+  ::selection {
+    background: var(--accent-soft);
+  }
+}
+
+/* Theme switch: every component changes color at once (see applyTheme). */
+/* Mark an element data-keep-motion to let its own movement (e.g. a sliding pill) still play. */
+[data-theme-instant],
+[data-theme-instant] *:not([data-keep-motion]),
+[data-theme-instant] *::before,
+[data-theme-instant] *::after {
+  transition: none !important;
+}
+
+/* Theme switch: a circle reveal from the click point (see useTheme). */
+:root[data-theme-switching]::view-transition-old(root),
+:root[data-theme-switching]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

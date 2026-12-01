@@ -1,0 +1,315 @@
+// The Icons page: every Lucide icon as a Soft Icon, then the hand-made set.
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
+import { Input } from '@/components/input/input'
+import { SegmentedControl } from '@/components/segmented-control/segmented-control'
+import { glyph, SoftGlyph, SoftIcon, softIcons, type SoftIconShape, type SoftIconVariant } from '@/components/soft-icon/soft-icon'
+import { cn } from '@/lib/cn'
+import { Snippet } from './code-viewer'
+import { findPartners, label, lucideIcons, softPaths, toPaths, type LucideIcon } from './lucide'
+
+type Slot = 'from' | 'to'
+
+const SET: { key: keyof typeof softIcons; from: string; to: string }[] = [
+  { key: 'menu', from: 'Menu', to: 'Close' },
+  { key: 'play', from: 'Play', to: 'Pause' },
+  { key: 'theme', from: 'Sun', to: 'Moon' },
+  { key: 'spark', from: 'Bolt', to: 'Flame' },
+  { key: 'lock', from: 'Lock', to: 'Unlock' },
+  { key: 'expand', from: 'Expand', to: 'Collapse' },
+  { key: 'music', from: 'Music', to: 'Headphones' },
+  { key: 'add', from: 'Add', to: 'Added' },
+  { key: 'volume', from: 'Volume', to: 'Mute' },
+]
+
+/** One icon on its own square: 80px, rounded 16px, on the surface gray. */
+const TILE = 'size-20 rounded-2xl bg-surface text-fg hover:bg-surface-hover [&>svg]:size-6'
+
+const byName = new Map(lucideIcons.map((i) => [i.name, i]))
+const partners = findPartners(lucideIcons.map((i) => i.name))
+
+export default function IconsPage() {
+  const [variant, setVariant] = useState<SoftIconVariant>('soft')
+
+  useEffect(() => {
+    document.title = 'Icons · ThockUI'
+    return () => {
+      document.title = 'ThockUI'
+    }
+  }, [])
+
+  return (
+    <div className="container wide pt-4 md:pt-8">
+      <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
+        <div>
+          <h1 className="text-[24px] font-medium leading-[1.15] tracking-[-0.02em]">Icons</h1>
+          <p className="mt-2 max-w-[60ch] text-[12px] text-muted text-pretty">
+            Familiar controls with a softer touch. Every icon is a button that morphs into its other state on a spring, with a squish you can hear.
+          </p>
+        </div>
+        <SegmentedControl
+          label="Icon style"
+          options={[
+            { value: 'soft', label: 'Soft' },
+            { value: 'line', label: 'Line' },
+          ]}
+          value={variant}
+          onValueChange={setVariant}
+        />
+      </div>
+
+      <AllIcons variant={variant} />
+
+      <section aria-labelledby="set-title" className="mt-(--section-space)">
+        <h2 id="set-title" className="text-[16px] font-medium">
+          Soft Icons
+        </h2>
+        <p className="mt-1 text-[12px] text-muted">Drawn to go together, so each part has a partner. Click, tap, or press Enter or Space.</p>
+        <ul className="mt-4 flex flex-wrap gap-2">
+          {SET.map(({ key, from, to }) => (
+            <li key={key}>
+              <SoftIcon
+                icon={softIcons[key]}
+                variant={variant}
+                aria-label={from}
+                title={`${from} to ${to.toLowerCase()} · softIcons.${key}`}
+                className={TILE}
+              />
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <Maker variant={variant} />
+    </div>
+  )
+}
+
+/* ───────── All icons ───────── */
+
+function AllIcons({ variant }: { variant: SoftIconVariant }) {
+  const [query, setQuery] = useState('')
+  const search = useDeferredValue(query.trim().toLowerCase().replace(/\s+/g, '-'))
+  const shown = useMemo(() => (search ? lucideIcons.filter((i) => i.name.includes(search)) : lucideIcons), [search])
+
+  return (
+    <section aria-labelledby="all-title" className="mt-12">
+      <h2 id="all-title" className="text-[16px] font-medium">
+        All icons
+      </h2>
+      <p className="mt-1 max-w-[60ch] text-[12px] text-muted text-pretty">
+        Every Lucide icon, made soft: shapes fill in, and whatever sits inside them is cut out. Press one and it turns into its other state, like bell to bell off or lock to unlocked. Icons without one fill
+        in or empty out.
+      </p>
+
+      <div className="mt-4 flex flex-wrap items-center gap-3">
+        <Input type="search" placeholder="Search icons" aria-label="Search icons" value={query} onChange={(e) => setQuery(e.target.value)} className="w-full sm:w-64" />
+        <span className="text-[12px] text-muted">
+          {shown.length.toLocaleString()} {shown.length === 1 ? 'icon' : 'icons'}
+        </span>
+      </div>
+
+      <div className="mt-4 max-h-[calc(5*88px)] overflow-y-auto">
+        {shown.length ? (
+          <ul className="flex flex-wrap gap-2">
+            {shown.map((entry) => (
+              <IconTile key={entry.name} entry={entry} variant={variant} />
+            ))}
+          </ul>
+        ) : (
+          <p className="grid h-24 place-items-center rounded-2xl bg-surface text-[12px] text-muted">No icons match “{query}”</p>
+        )}
+      </div>
+    </section>
+  )
+}
+
+/* ───────── One tile ───────── */
+
+// One observer for every tile: a tile becomes a live Soft Icon the first time it scrolls into view,
+// so the page doesn't measure two thousand icons up front.
+const onVisible = new WeakMap<Element, () => void>()
+let observer: IntersectionObserver | null = null
+
+function whenVisible(el: Element, run: () => void) {
+  observer ??= new IntersectionObserver(
+    (entries) =>
+      entries.forEach((e) => {
+        if (!e.isIntersecting) return
+        onVisible.get(e.target)?.()
+        observer?.unobserve(e.target)
+      }),
+    { rootMargin: '160px' },
+  )
+  onVisible.set(el, run)
+  observer.observe(el)
+  return () => observer?.unobserve(el)
+}
+
+function IconTile({ entry, variant }: { entry: LucideIcon; variant: SoftIconVariant }) {
+  const ref = useRef<HTMLLIElement>(null)
+  const [live, setLive] = useState(false)
+
+  useEffect(() => (live || !ref.current ? undefined : whenVisible(ref.current, () => setLive(true))), [live])
+
+  return (
+    <li ref={ref} className="size-20">
+      {live ? <LiveTile entry={entry} variant={variant} /> : <div className="size-20 rounded-2xl bg-surface" />}
+    </li>
+  )
+}
+
+/** Soft paths fill the gaps Lucide leaves around badges and slashes; line keeps Lucide's own. */
+const pathsFor = (icon: LucideIcon, variant: SoftIconVariant) => (variant === 'soft' ? softPaths(icon) : toPaths(icon.node))
+
+function LiveTile({ entry, variant }: { entry: LucideIcon; variant: SoftIconVariant }) {
+  const partner = byName.get(partners.get(entry.name) ?? '')
+  // With a partner it morphs into it; without one, the same icon changes look: soft empties to line, line fills to soft.
+  const pressedVariant: SoftIconVariant = partner ? variant : variant === 'soft' ? 'line' : 'soft'
+  const shape = useMemo<SoftIconShape>(
+    () => ({ from: pathsFor(entry, variant), to: pathsFor(partner ?? entry, pressedVariant), match: 'nearest' }),
+    [entry, partner, variant, pressedVariant],
+  )
+  const title = partner ? `${label(entry.name)} to ${label(partner.name).toLowerCase()}` : `${label(entry.name)}, ${variant === 'soft' ? 'empties out' : 'fills in'}`
+
+  return (
+    <SoftIcon
+      icon={shape}
+      variant={variant}
+      pressedVariant={pressedVariant}
+      aria-label={label(entry.name)}
+      title={title}
+      className={TILE}
+    />
+  )
+}
+
+/* ───────── Make your own ───────── */
+
+/** 'alarm-clock' → 'alarmClock'; a leading digit gets a letter so it stays a valid name. */
+const camel = (name: string) => name.replace(/-(\w)/g, (_, c: string) => c.toUpperCase()).replace(/^\d/, (d) => `i${d}`)
+
+function Maker({ variant }: { variant: SoftIconVariant }) {
+  const [names, setNames] = useState<Record<Slot, string>>({ from: 'bell', to: 'bell-off' })
+  const [slot, setSlot] = useState<Slot>('from')
+  const [pressed, setPressed] = useState(false)
+  const [query, setQuery] = useState('')
+  const search = useDeferredValue(query.trim().toLowerCase().replace(/\s+/g, '-'))
+  const shown = useMemo(() => (search ? lucideIcons.filter((i) => i.name.includes(search)) : lucideIcons), [search])
+
+  const from = byName.get(names.from)!
+  const to = byName.get(names.to)!
+  const shape = useMemo<SoftIconShape>(() => ({ from: pathsFor(from, variant), to: pathsFor(to, variant), match: 'nearest' }), [from, to, variant])
+
+  function pick(name: string) {
+    setNames((prev) => ({ ...prev, [slot]: name }))
+    // Show the new pair from its start, then, once the end is picked, play the morph.
+    setPressed(false)
+    if (slot === 'to') requestAnimationFrame(() => setPressed(true))
+    else setSlot('to')
+  }
+
+  const id = `${camel(names.from)}To${camel(names.to).replace(/^\w/, (c) => c.toUpperCase())}`
+  const list = (paths: string[]) => `[\n${paths.map((p) => `    '${p}',`).join('\n')}\n  ]`
+  const code = `import { SoftIcon, type SoftIconShape } from '@/components/soft-icon/soft-icon'
+
+// ${label(names.from)} to ${label(names.to).toLowerCase()}, from Lucide (lucide.dev, ISC license)
+const ${id}: SoftIconShape = {
+  from: ${list(shape.from)},
+  to: ${list(shape.to)},
+  match: 'nearest',
+}
+
+<SoftIcon
+  icon={${id}}${variant === 'line' ? '\n  variant="line"' : ''}
+  aria-label="${label(names.from)}"
+/>`
+
+  return (
+    <section aria-labelledby="maker-title" className="mt-(--section-space)">
+      <h2 id="maker-title" className="text-[16px] font-medium">
+        Make your own
+      </h2>
+      <p className="mt-1 max-w-[60ch] text-[12px] text-muted text-pretty">
+        Pick any icon to start from and any icon to end on. Each part finds the nearest part of a similar size; the rest shrink away or grow in. Copy the code and it works with nothing else to install.
+      </p>
+
+      <div className="mt-4 grid gap-4 lg:grid-cols-2">
+        <div className="relative grid min-h-84 place-items-center rounded-card shadow-[inset_0_0_0_1px_var(--line)]">
+          <SoftIcon
+            icon={shape}
+            variant={variant}
+            pressed={pressed}
+            onPressedChange={setPressed}
+            aria-label={label(names.from)}
+            className="size-24 [&>svg]:size-16"
+          />
+          <p className="absolute inset-x-0 bottom-4 text-center text-[12px] text-muted">
+            <span className="font-medium text-fg">{label(names.from)}</span> to <span className="font-medium text-fg">{label(names.to)}</span>. Press it to morph.
+          </p>
+        </div>
+        <Snippet code={code} radius="var(--card-radius)" className="max-h-84 overflow-y-auto bg-surface pl-4" />
+      </div>
+
+      <div className="mt-6 flex flex-wrap items-center gap-3">
+        <SegmentedControl
+          label="Pick for"
+          options={[
+            { value: 'from', label: `Start: ${label(names.from)}` },
+            { value: 'to', label: `End: ${label(names.to)}` },
+          ]}
+          value={slot}
+          onValueChange={setSlot}
+        />
+        <Input type="search" placeholder="Search icons" aria-label="Search icons to pick" value={query} onChange={(e) => setQuery(e.target.value)} className="w-full sm:w-64" />
+        <span className="text-[12px] text-muted">
+          {shown.length.toLocaleString()} {shown.length === 1 ? 'icon' : 'icons'}
+        </span>
+      </div>
+
+      {/* Each icon is drawn the first time it scrolls into view, like the tiles in All icons. */}
+      <div className="mt-4 max-h-[calc(5*88px)] overflow-y-auto">
+        {shown.length ? (
+          <ul className="flex flex-wrap gap-2">
+            {shown.map((entry) => {
+              const { name } = entry
+              const current = names[slot] === name
+              const other = names[slot === 'from' ? 'to' : 'from'] === name
+              return (
+                <li key={name}>
+                  <button
+                    type="button"
+                    title={label(name)}
+                    aria-label={label(name)}
+                    aria-pressed={current}
+                    onClick={() => pick(name)}
+                    className={cn(
+                      'grid size-20 cursor-pointer place-items-center rounded-2xl transition-[background-color,color,scale] duration-300 ease-spring active:scale-95 active:duration-100',
+                      current
+                        ? 'bg-primary text-on-primary'
+                        : other
+                          ? 'bg-surface text-fg shadow-[inset_0_0_0_1px_var(--line-strong)]'
+                          : 'bg-surface text-fg hover:bg-surface-hover',
+                    )}
+                  >
+                    <PickGlyph entry={entry} variant={variant} />
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+        ) : (
+          <p className="grid h-24 place-items-center rounded-2xl bg-surface text-[12px] text-muted">No icons match “{query}”</p>
+        )}
+      </div>
+    </section>
+  )
+}
+
+/** A picker icon in our own look, drawn once it scrolls into view. */
+function PickGlyph({ entry, variant }: { entry: LucideIcon; variant: SoftIconVariant }) {
+  const ref = useRef<HTMLSpanElement>(null)
+  const [live, setLive] = useState(false)
+  useEffect(() => (live || !ref.current ? undefined : whenVisible(ref.current, () => setLive(true))), [live])
+  const shape = useMemo(() => (live ? glyph(...pathsFor(entry, variant)) : null), [live, entry, variant])
+  return <span ref={ref} className="grid size-6 place-items-center">{shape && <SoftGlyph icon={shape} variant={variant} size={24} />}</span>
+}

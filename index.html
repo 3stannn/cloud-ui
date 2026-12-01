@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en" data-theme="light" data-mode="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ThockUI</title>
+    <meta name="description" content="Synthesized UI sounds for React, built on the Web Audio API." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet" />
+    <!-- Apply the saved theme before first paint so there is no flash. Keep the mode map in sync with src/lib/themes.ts. -->
+    <script>
+      ;(function () {
+        try {
+          var modes = { light: 'light', dark: 'dark', paper: 'light', ember: 'dark' }
+          var t = localStorage.getItem('thock-ui:theme') || 'system'
+          if (!modes[t]) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+          var r = document.documentElement
+          r.dataset.theme = t
+          r.dataset.mode = modes[t]
+          r.style.colorScheme = modes[t]
+          var a = localStorage.getItem('thock-ui:accent')
+          if (a) r.style.setProperty('--accent', a)
+        } catch (e) {}
+      })()
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

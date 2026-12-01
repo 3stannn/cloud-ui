@@ -1,0 +1,163 @@
+/* ─────────────────────────────────────────────────────────────
+   KDKZ brand — tokens + base reset
+   Import this FIRST (before brand.css), once, at the app root.
+   Font: Inter Tight (variable, 100–900 + italics) via Google Fonts.
+   ───────────────────────────────────────────────────────────── */
+:root {
+  /* Color — near-black ink on white, one electric blue accent */
+  --ink: #0b0b0f;        /* headings, primary text, dark buttons, footer bg */
+  --ink-2: #3a3a42;      /* secondary text: ledes, nav links, answers */
+  --muted: #6b6b75;      /* tertiary: captions, fine print, meta */
+  --line: #e7e7ec;       /* hairlines, dividers */
+  --bg: #ffffff;
+  --bg-soft: #f5f5f7;    /* FAQ rows, hover pills, quiet-button hover */
+  --blue: #2f5bff;       /* focus ring, check icons — the only accent */
+  --subtle: var(--muted);     /* hero note */
+  --card: #f5f5f7;            /* showcase and pricing cards */
+  --card-radius: 24px;
+  --card-text: var(--ink-2);
+  --dark-hover: #26262e;
+  --focus: var(--blue);
+  --footer-bg: #0b0b0f;
+
+  /* Type */
+  --sans: 'Inter Tight', system-ui, 'Segoe UI', sans-serif;
+  --display: var(--sans);
+
+  /* Size scale. Every size on the site (type, spacing, radius, icons, control heights) is one of
+     2, 4, 8, 12, 16, 24, 32, then steps of 16 above that (48, 64, 80, 96, 112, 128...).
+     Text uses only 12, 16, 24 and 32. Hairline borders stay 1px. */
+
+  /* Type sizes. Big type steps up from 24 to 32 at 720px; nothing fluid. Don't set sizes anywhere else. */
+  --fs-closing: 24px;                            /* footer CTA; 32 from 720px */
+  --fs-display: 24px;                            /* hero h1; 32 from 720px */
+  --fs-display-center: 24px;                     /* centered hero h1; 32 from 720px */
+  --fs-headline: 24px;                           /* section openers that sell; 32 from 720px */
+  --fs-figure: 24px;                             /* price */
+  --fs-heading: 24px;                            /* section titles that answer */
+  --fs-card: 16px;                               /* showcase card title */
+  --fs-lede: 16px;
+  --fs-item: 16px;                               /* item titles, FAQ questions, menu links */
+  --fs-body: 16px;
+  --fs-small: 12px;                              /* card body, answers, buttons */
+  --fs-caption: 12px;                            /* nav links, footer links */
+  --fs-fine: 12px;                               /* smallest text on a page */
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.3, 0.5, 1);
+
+  /* Layout */
+  --nav-height: 64px;
+  --announce-height: 0px;     /* brand.css sets 32px when a .launch-bar is present */
+  --section-space: 64px;      /* 96 from 720px, 112 from 1040px */
+
+  font-family: var(--sans);
+  font-size: var(--fs-body);
+  line-height: 1.55;
+  -webkit-text-size-adjust: 100%;   /* iOS: don't inflate text in landscape */
+  text-size-adjust: 100%;
+  color: var(--ink);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Gray ground (the Tally look): <html data-ground="gray">. White cards on a light gray page. */
+:root[data-ground='gray'] {
+  --ink: #171717;
+  --ink-2: #3b3b3b;
+  --muted: #5f5f5f;
+  --subtle: #8a8a8a;
+  --line: #dedede;
+  --bg: #f4f4f4;
+  --bg-soft: #eaeaea;
+  --card: #ffffff;
+  --card-radius: 28px;
+  --card-text: var(--muted);
+  --dark-hover: #3b3b3b;
+  --focus: currentColor;
+  --section-space: 80px;      /* 112 from 720px, 144 from 1040px */
+}
+
+@media (min-width: 720px) {
+  :root {
+    --fs-closing: 32px;
+    --fs-display: 32px;
+    --fs-display-center: 32px;
+    --fs-headline: 32px;
+    --section-space: 96px;
+  }
+  :root[data-ground='gray'] {
+    --section-space: 112px;
+  }
+}
+@media (min-width: 1040px) {
+  :root {
+    --section-space: 112px;
+  }
+  :root[data-ground='gray'] {
+    --section-space: 144px;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 80px;
+  scrollbar-width: none;
+}
+
+html::-webkit-scrollbar {
+  display: none;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  overflow-x: hidden;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

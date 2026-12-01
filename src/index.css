@@ -1,0 +1,84 @@
+@import 'tailwindcss';
+@import './styles/thock-ui.css';
+
+/* ───────── Docs site only (not part of the copyable library) ───────── */
+
+/* KDKZ brand, verbatim. Layered so Tailwind utilities on the same element still win,
+   and so the brand reset never beats a utility like mt-6 or bg-soft. */
+@import './docs/styles/tokens.css' layer(base);
+@import './docs/styles/brand.css' layer(components);
+
+/* brand.css owns .container; keep Tailwind from generating its own breakpoint max-widths. */
+@source not inline('container');
+
+/* Brand roles follow the active theme. Declared on every theme scope so ThemeScope previews mix their own. */
+:root,
+[data-theme] {
+  --ink: var(--fg);
+  --ink-2: var(--fg-2);
+  --bg: var(--canvas);
+  --bg-soft: var(--soft);
+  --blue: var(--accent);
+  --subtle: var(--muted);
+  --card: var(--surface);
+  --card-text: var(--fg-2);
+  --dark-hover: var(--primary-hover);
+  --focus: var(--accent);
+}
+
+/* The brand is light-only; these keep its pieces readable on the dark themes. */
+.btn-dark {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+.btn-dark:hover {
+  background: var(--primary-hover);
+}
+[data-mode='dark'] .nav-menu {
+  background: color-mix(in oklab, var(--raised) 88%, transparent);
+}
+/* The page you are on reads as ink, like SiteHeader's current link. */
+.nav-group a[aria-current='page'] {
+  color: var(--ink);
+  font-weight: 500;
+}
+.nav-actions {
+  display: flex;
+  margin-left: 8px;
+  align-items: center;
+}
+/* No logo mark, so the name stays visible on phones (brand.css hides it there). */
+@media (max-width: 420px) {
+  .brand-name {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+  }
+}
+
+@layer base {
+  /* No visible scrollbars anywhere; everything still scrolls with wheel, touch and keys. */
+  * {
+    scrollbar-width: none;
+  }
+  *::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@layer components {
+  .code-keyword {
+    color: var(--accent);
+  }
+  .code-string {
+    color: var(--success);
+  }
+  .code-comment {
+    color: var(--muted);
+  }
+  .code-tag {
+    color: var(--warning);
+  }
+}

@@ -1,0 +1,56 @@
+/* Rim Button: a dark, lit-from-above button with a bright top rim and a dark outer edge. */
+
+/* Tailwind's layer order, stated here too: this file can load before Tailwind's CSS, and the first
+   file to name a layer fixes its order. Without this, base resets (button { background: none }) win. */
+@layer theme, base, components, utilities;
+
+/* Registered so the gradient can fade between hover and press instead of jumping. */
+@property --rim-top {
+  syntax: '<color>';
+  inherits: false;
+  initial-value: #2a2a30;
+}
+@property --rim-bottom {
+  syntax: '<color>';
+  inherits: false;
+  initial-value: #0b0b0f;
+}
+
+@layer components {
+  .rim-button {
+    /* The same near-black with white text in every theme, light or dark: the look is the point. */
+    --rim-base: #0b0b0f;
+    --rim-text: #ffffff;
+    --rim-top: color-mix(in oklab, var(--rim-base), white 14%);
+    --rim-bottom: var(--rim-base);
+
+    color: var(--rim-text);
+    background: linear-gradient(to bottom, var(--rim-top), var(--rim-bottom));
+    text-shadow: 0 1px 2px rgb(0 0 0 / 0.4);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.24),
+      inset 0 0 0 1px rgb(255 255 255 / 0.04),
+      0 0 0 1px rgb(0 0 0 / 0.8),
+      0 2px 4px -2px rgb(0 0 0 / 0.4),
+      0 8px 16px -8px rgb(0 0 0 / 0.4);
+    transition-property: --rim-top, --rim-bottom, box-shadow, scale;
+  }
+
+  @media (hover: hover) {
+    .rim-button:hover {
+      --rim-top: color-mix(in oklab, var(--rim-base), white 20%);
+      --rim-bottom: color-mix(in oklab, var(--rim-base), white 4%);
+    }
+  }
+
+  /* Pressed: the light flips to the bottom and the top rim sinks into shadow. */
+  .rim-button:active {
+    --rim-top: var(--rim-base);
+    --rim-bottom: color-mix(in oklab, var(--rim-base), white 8%);
+    box-shadow:
+      inset 0 2px 4px rgb(0 0 0 / 0.4),
+      inset 0 0 0 1px rgb(255 255 255 / 0.04),
+      0 0 0 1px rgb(0 0 0 / 0.8),
+      0 1px 2px rgb(0 0 0 / 0.24);
+  }
+}

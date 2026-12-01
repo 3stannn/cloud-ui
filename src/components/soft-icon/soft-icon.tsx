@@ -1,0 +1,581 @@
+import { useEffect, useId, useRef, type ComponentProps } from 'react'
+import { useControllableState } from '@/hooks/use-controllable-state'
+import { cn } from '@/lib/cn'
+import { prefersReducedMotion } from '@/lib/motion'
+import { playSquish } from '@/sounds/squish/squish'
+
+/**
+ * Two states of one icon, each a list of SVG paths on a 24 × 24 grid, like Lucide's icons.
+ * Closed paths (ending in Z) are filled; open ones are drawn as lines. A path with several
+ * parts (more than one M) is split into its parts. Parts without a partner shrink away to a point.
+ */
+export interface SoftIconShape {
+  from: string[]
+  to: string[]
+  /**
+   * How parts find their partner. 'order' (default): part n of `from` becomes part n of `to`,
+   * for hand-made pairs. 'nearest': each part becomes the closest one of a similar size,
+   * for any two icons that weren't drawn to go together.
+   */
+  match?: 'order' | 'nearest'
+}
+
+/**
+ * soft: shapes are filled and traced with a thick round stroke, which softens the corners. Whatever
+ * sits inside a filled shape is cut out of it (the check in a circle, the pupil of an eye), and a line
+ * that crosses a filled shape (the slash of an "off" icon) gets a gap cut around it.
+ * line: outlines only, at Lucide's own weight.
+ */
+export type SoftIconVariant = 'soft' | 'line'
+
+const STROKE: Record<SoftIconVariant, number> = { soft: 2.5, line: 2 }
+/** Width of a cut-out inside a filled shape. */
+const CUT = 2
+/** Clear space either side of a line that crosses a filled shape. */
+const GAP = 1.5
+
+/* ───────── The set ───────── */
+
+// Sun rays: eight short lines from radius 7.5 to 9.5.
+const rays = Array.from({ length: 8 }, (_, i) => {
+  const a = (i * Math.PI) / 4
+  const p = (r: number) => `${(12 + Math.sin(a) * r).toFixed(2)} ${(12 - Math.cos(a) * r).toFixed(2)}`
+  return `M${p(7.5)} ${p(9.5)}`
+})
+
+export const softIcons = {
+  /** Menu to close: the top and bottom lines cross, the middle one shrinks away. */
+  menu: {
+    from: ['M5 7h14', 'M5 17h6', 'M5 12h10'],
+    to: ['M6.5 6.5 17.5 17.5', 'M6.5 17.5 17.5 6.5'],
+  },
+  /** Play to pause: each half of the triangle becomes a bar. */
+  play: {
+    from: ['M7 5 12.5 8.35v7.3L7 19Z', 'M12 8.04 18.5 12 12 15.96Z'],
+    to: ['M6.5 5H9v14H6.5Z', 'M15 5h2.5v14H15Z'],
+  },
+  /** Sun to moon: the rays pull in and the disc is bitten into a crescent. */
+  theme: {
+    from: ['M12 8.5a3.5 3.5 0 1 1 0 7a3.5 3.5 0 1 1 0-7Z', ...rays],
+    to: ['M10.74 5.11A7 7 0 1 0 18.89 13.26A6 6 0 0 1 10.74 5.11Z'],
+  },
+  /** Bolt to flame. */
+  spark: {
+    from: ['M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14Z'],
+    to: ['M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5Z'],
+  },
+  /** Lock to unlock: the shackle lifts and swings open. */
+  lock: {
+    from: ['M7.5 11h9a1.5 1.5 0 0 1 1.5 1.5v6a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 6 18.5v-6A1.5 1.5 0 0 1 7.5 11Z', 'M8.5 12V8.5a3.5 3.5 0 0 1 7 0V12'],
+    to: ['M7.5 11h9a1.5 1.5 0 0 1 1.5 1.5v6a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 6 18.5v-6A1.5 1.5 0 0 1 7.5 11Z', 'M8.5 12V6.5a3.5 3.5 0 0 1 7 0V7'],
+  },
+  /** Expand to collapse: the corners slide in along the arrows. */
+  expand: {
+    from: ['M14 5h5v5', 'M19 5 13.5 10.5', 'M5 19 10.5 13.5', 'M10 19H5v-5'],
+    to: ['M13.5 5.5v5h5', 'M19 5 13.5 10.5', 'M5 19 10.5 13.5', 'M10.5 18.5v-5h-5'],
+  },
+  /** Music to headphones: the beam bends into the band and the notes become the ear cups. */
+  music: {
+    from: ['M9 17.5V6l10-2v11.5', 'M6.5 15a2.5 2.5 0 1 1 0 5a2.5 2.5 0 1 1 0-5Z', 'M16.5 13a2.5 2.5 0 1 1 0 5a2.5 2.5 0 1 1 0-5Z'],
+    to: ['M5 15v-3a7 7 0 0 1 14 0v3', 'M4 14h3v5H4Z', 'M17 14h3v5h-3Z'],
+  },
+  /** Add to added: the plus folds into a check. */
+  add: {
+    from: ['M12 5v14', 'M5 12h14'],
+    to: ['M9.5 17 19 7', 'M5 12.5 9.5 17'],
+  },
+  /** Volume to mute: the sound waves cross into an X. */
+  volume: {
+    from: ['M4.5 9.5H7l4-3.5v12l-4-3.5H4.5Z', 'M15 9.5a3.5 3.5 0 0 1 0 5', 'M17.5 6.5a7 7 0 0 1 0 11'],
+    to: ['M4.5 9.5H7l4-3.5v12l-4-3.5H4.5Z', 'M15.5 9.5l5 5', 'M15.5 14.5l5-5'],
+  },
+} satisfies Record<string, SoftIconShape>
+
+/* ───────── Morphing ───────── */
+
+type Point = [number, number]
+
+// Every path is walked at this many evenly spaced points, so any two paths can be blended point by point.
+const POINTS = 80
+const SVG_NS = 'http://www.w3.org/2000/svg'
+
+let probe: SVGPathElement | null = null
+const samples = new Map<string, Point[]>()
+
+/** A hidden path element, used to measure paths. */
+function measure(d: string) {
+  if (!probe) {
+    const svg = document.createElementNS(SVG_NS, 'svg')
+    svg.setAttribute('aria-hidden', 'true')
+    svg.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden;visibility:hidden;pointer-events:none'
+    probe = document.createElementNS(SVG_NS, 'path')
+    svg.appendChild(probe)
+    document.body.appendChild(svg)
+  }
+  probe.setAttribute('d', d)
+  return probe
+}
+
+const area = (pts: Point[]) => pts.reduce((sum, [x, y], i) => {
+  const [nx, ny] = pts[(i + 1) % pts.length]
+  return sum + x * ny - nx * y
+}, 0) / 2
+
+const NUMBER = String.raw`-?(?:\d*\.\d+|\d+\.?\d*)(?:e[-+]?\d+)?`
+const RELATIVE_MOVE = new RegExp(String.raw`^m\s*(${NUMBER})\s*,?\s*(${NUMBER})\s*,?\s*`, 'i')
+
+/** Splits a path at each M into parts that stand on their own. A relative m is made absolute. */
+function split(d: string): string[] {
+  const starts = [...d.matchAll(/[Mm]/g)].map((m) => m.index ?? 0)
+  if (starts.length <= 1) return [d.trim()]
+  return starts.map((start, i) => {
+    let part = d.slice(start, starts[i + 1]).trim()
+    const move = i > 0 && part[0] === 'm' ? RELATIVE_MOVE.exec(part) : null
+    if (move) {
+      // A relative move starts from wherever the path before it ended.
+      const before = measure(d.slice(0, start))
+      const end = before.getPointAtLength(before.getTotalLength())
+      let rest = part.slice(move[0].length)
+      // Numbers straight after a move are relative lines.
+      if (/^[-.\d]/.test(rest)) rest = `l${rest}`
+      part = `M${end.x + Number(move[1])} ${end.y + Number(move[2])}${rest}`
+    }
+    return part
+  })
+}
+
+/** Points along a path. A line is walked there and back, so it closes into a loop with no area. */
+function sample(d: string): Point[] {
+  const cached = samples.get(d)
+  if (cached) return cached
+  const path = measure(d)
+  const length = path.getTotalLength()
+  const at = (l: number): Point => {
+    const p = path.getPointAtLength(l)
+    return [p.x, p.y]
+  }
+  let pts: Point[]
+  // Closed: it ends in Z, or it ends where it started (Lucide often leaves the Z off).
+  const [start, end] = [at(0), at(length)]
+  if (/z\s*$/i.test(d) || (length > 0 && Math.hypot(start[0] - end[0], start[1] - end[1]) < 0.1)) {
+    pts = Array.from({ length: POINTS }, (_, i) => at((length * i) / POINTS))
+    // One winding for every filled shape, so overlapping shapes add up instead of cutting holes.
+    if (area(pts) < 0) pts.reverse()
+  } else {
+    const half = POINTS / 2
+    const there = Array.from({ length: half + 1 }, (_, i) => at((length * i) / half))
+    pts = [...there, ...there.slice(1, -1).reverse()]
+  }
+  samples.set(d, pts)
+  return pts
+}
+
+const centre = (pts: Point[]): Point => [pts.reduce((s, p) => s + p[0], 0) / pts.length, pts.reduce((s, p) => s + p[1], 0) / pts.length]
+const span = (pts: Point[]) => pts.reduce((s, p, i) => s + Math.hypot(p[0] - pts[(i + 1) % pts.length][0], p[1] - pts[(i + 1) % pts.length][1]), 0)
+
+/** A path that has nothing to turn into shrinks to a point a little toward the middle. */
+function collapse(pts: Point[]): Point[] {
+  const [cx, cy] = centre(pts)
+  const point: Point = [cx + (12 - cx) * 0.35, cy + (12 - cy) * 0.35]
+  return pts.map(() => point)
+}
+
+/** Partners by position: closest centres of a similar size pair up first. Returns index pairs; a missing side is undefined. */
+function nearest(from: Point[][], to: Point[][]) {
+  const candidates = from.flatMap((a, i) =>
+    to.map((b, j) => {
+      const [ax, ay] = centre(a)
+      const [bx, by] = centre(b)
+      return { i, j, cost: (ax - bx) ** 2 + (ay - by) ** 2 + ((span(a) - span(b)) / 4) ** 2 }
+    }),
+  )
+  candidates.sort((x, y) => x.cost - y.cost)
+  const partnerOf = new Map<number, number>()
+  const taken = new Set<number>()
+  for (const { i, j } of candidates) {
+    if (partnerOf.has(i) || taken.has(j)) continue
+    partnerOf.set(i, j)
+    taken.add(j)
+  }
+  return [
+    ...from.map((_, i) => [i, partnerOf.get(i)] as Pair),
+    ...to.flatMap((_, j) => (taken.has(j) ? [] : [[undefined, j] as Pair])),
+  ]
+}
+
+type Pair = [number | undefined, number | undefined]
+
+/** Rotates (and, for lines, reverses) `b` so each point travels as short a way as possible. */
+function align(a: Point[], b: Point[]): [Point[], Point[]] {
+  const options: [Point[], Point[]][] = [[a, b]]
+  if (flat(b)) options.push([a, [...b].reverse()])
+  else if (flat(a)) options.push([[...a].reverse(), b])
+  let best: [Point[], Point[]] = [a, b]
+  let bestCost = Infinity
+  for (const [pa, pb] of options) {
+    for (let shift = 0; shift < POINTS; shift++) {
+      let cost = 0
+      for (let i = 0; i < POINTS && cost < bestCost; i++) {
+        const q = pb[(i + shift) % POINTS]
+        cost += (pa[i][0] - q[0]) ** 2 + (pa[i][1] - q[1]) ** 2
+      }
+      if (cost < bestCost) {
+        bestCost = cost
+        best = [pa, pb.map((_, i) => pb[(i + shift) % POINTS])]
+      }
+    }
+  }
+  return best
+}
+
+/* ───────── Looks ───────── */
+
+/** A line has no area: it was walked there and back. */
+const flat = (pts: Point[]) => Math.abs(area(pts)) < 0.01
+
+/**
+ * How a part is drawn, as weights from 0 to 1 so one look can blend into another:
+ * filled, drawn as a line, cut out of the filled shapes, or cleared around (a halo).
+ */
+interface Look {
+  fill: number
+  line: number
+  cut: number
+  halo: number
+}
+
+const HIDDEN: Look = { fill: 0, line: 0, cut: 0, halo: 0 }
+
+function contains(poly: Point[], [x, y]: Point) {
+  let hit = false
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [xi, yi] = poly[i]
+    const [xj, yj] = poly[j]
+    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) hit = !hit
+  }
+  return hit
+}
+
+function closeTo(poly: Point[], [x, y]: Point, tolerance: number) {
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [ax, ay] = poly[j]
+    const [bx, by] = poly[i]
+    const dx = bx - ax
+    const dy = by - ay
+    const t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)))
+    if (Math.hypot(x - ax - t * dx, y - ay - t * dy) < tolerance) return true
+  }
+  return false
+}
+
+type Box = [number, number, number, number]
+const box = (pts: Point[]): Box =>
+  pts.reduce<Box>(([a, b, c, d], [x, y]) => [Math.min(a, x), Math.min(b, y), Math.max(c, x), Math.max(d, y)], [Infinity, Infinity, -Infinity, -Infinity])
+const overlaps = (a: Box, b: Box) => a[0] <= b[2] && b[0] <= a[2] && a[1] <= b[3] && b[1] <= a[3]
+
+/**
+ * The look of each part of one icon. In soft, closed shapes fill. A part lying inside a filled
+ * shape is cut out of it instead; a line that only partly enters one is drawn with a gap around it.
+ */
+function looksFor(parts: Point[][], variant: SoftIconVariant): Look[] {
+  if (variant === 'line') return parts.map(() => ({ ...HIDDEN, line: 1 }))
+  const closed = parts.map((p) => !flat(p))
+  const areas = parts.map((p) => Math.abs(area(p)))
+  const boxes = parts.map(box)
+  // Share of part i inside closed part j: counting its edge (to tell what lies within it), and not (to tell what crosses it).
+  const within = (i: number, j: number) => {
+    if (!overlaps(boxes[i], boxes[j])) return { loose: 0, strict: 0 }
+    let loose = 0
+    let strict = 0
+    for (let k = 0; k < POINTS; k += 2) {
+      const p = parts[i][k]
+      const inside = contains(parts[j], p)
+      const edge = closeTo(parts[j], p, 0.6)
+      if (inside || edge) loose++
+      if (inside && !edge) strict++
+    }
+    return { loose: loose / (POINTS / 2), strict: strict / (POINTS / 2) }
+  }
+  return parts.map((_, i) => {
+    let lies = 0
+    let crosses = 0
+    parts.forEach((_, j) => {
+      if (j === i || !closed[j] || areas[j] <= areas[i]) return
+      const w = within(i, j)
+      lies = Math.max(lies, w.loose)
+      crosses = Math.max(crosses, w.strict)
+    })
+    if (lies >= 0.97) return { ...HIDDEN, cut: 1 }
+    if (closed[i]) return { ...HIDDEN, fill: 1 }
+    // A line that only touches a shape's edge (a lock's shackle) is left alone; one that runs into it (a slash) gets its gap.
+    if (crosses >= 0.15) return { ...HIDDEN, line: 1, halo: 1 }
+    return { ...HIDDEN, line: 1 }
+  })
+}
+
+/* ───────── Frames ───────── */
+
+/** One part of the icon, blended from `a` to `b`, with its look at each end. A side it doesn't exist on hides it, so it shrinks to nothing. */
+interface Part {
+  a: Point[]
+  b: Point[]
+  lookA: Look
+  lookB: Look
+}
+
+const parts = new WeakMap<SoftIconShape, Map<string, Part[]>>()
+
+function partsFor(icon: SoftIconShape, from: SoftIconVariant, to: SoftIconVariant) {
+  let byLook = parts.get(icon)
+  if (!byLook) parts.set(icon, (byLook = new Map()))
+  const key = `${from}>${to}`
+  let list = byLook.get(key)
+  if (!list) {
+    const a = icon.from.flatMap(split).map(sample)
+    const b = icon.to.flatMap(split).map(sample)
+    const looksA = looksFor(a, from)
+    const looksB = looksFor(b, to)
+    const pairs: Pair[] =
+      icon.match === 'nearest'
+        ? nearest(a, b)
+        : Array.from({ length: Math.max(a.length, b.length) }, (_, i) => [i < a.length ? i : undefined, i < b.length ? i : undefined])
+    list = pairs.map(([i, j]) => {
+      const pa = i === undefined ? undefined : a[i]
+      const pb = j === undefined ? undefined : b[j]
+      const [ma, mb] = align(pa ?? collapse(pb!), pb ?? collapse(pa!))
+      return { a: ma, b: mb, lookA: i === undefined ? HIDDEN : looksA[i], lookB: j === undefined ? HIDDEN : looksB[j] }
+    })
+    byLook.set(key, list)
+  }
+  return list
+}
+
+/** Each part at `t`: 0 is `from`, 1 is `to`. A spring may carry the shapes a little past either; the looks stay in between. */
+function frameAt(icon: SoftIconShape, from: SoftIconVariant, to: SoftIconVariant, t: number): { d: string; look: Look }[] {
+  if (typeof document === 'undefined') {
+    return (t < 0.5 ? icon.from : icon.to).map((d) => ({ d, look: { ...HIDDEN, line: 1 } }))
+  }
+  const k = Math.min(1, Math.max(0, t))
+  const mix = (a: number, b: number) => a + (b - a) * k
+  return partsFor(icon, from, to).map(({ a, b, lookA, lookB }) => ({
+    d: a.map(([x, y], i) => `${i ? 'L' : 'M'}${(x + (b[i][0] - x) * t).toFixed(2)} ${(y + (b[i][1] - y) * t).toFixed(2)}`).join('') + 'Z',
+    look: { fill: mix(lookA.fill, lookB.fill), line: mix(lookA.line, lookB.line), cut: mix(lookA.cut, lookB.cut), halo: mix(lookA.halo, lookB.halo) },
+  }))
+}
+
+/** Stroke widths for one part: its filled outline, its line, and what it clears from the filled shapes. */
+const widths = (look: Look, stroke: number) => ({
+  fill: look.fill * stroke,
+  line: look.line * stroke,
+  cut: look.cut * CUT + look.halo * (stroke + 2 * GAP),
+})
+
+// A slightly bouncy spring: settles in about 400 ms, overshooting by a few percent.
+const STIFFNESS = 340
+const DAMPING = 22
+
+/* ───────── Glyph ───────── */
+
+/** One icon that stays as it is: both states the same paths. */
+export const glyph = (...paths: string[]): SoftIconShape => ({ from: paths, to: paths })
+
+export interface SoftGlyphProps extends Omit<ComponentProps<'svg'>, 'children'> {
+  /** The shape to draw: a pair from `softIcons`, your own pair, or one icon made with `glyph(...)`. */
+  icon: SoftIconShape
+  /** Shows `to` when true, `from` when false, morphing between them on a spring. */
+  on?: boolean
+  /** soft: filled shapes, with cut-outs where parts sit inside them. line: outlines, like Lucide. */
+  variant?: SoftIconVariant
+  /**
+   * The look while on, if not `variant`. With `from` and `to` the same icon, this alone is the
+   * change: an outline that fills in, like a star or a bookmark.
+   */
+  onVariant?: SoftIconVariant
+  /** Width and height in px. Leave it out to size it with className. */
+  size?: number
+}
+
+/**
+ * The drawing on its own, without a button: for icons inside your own buttons, links and labels.
+ * Decorative by default (aria-hidden); the control around it carries the name.
+ */
+export function SoftGlyph({ icon, on = false, variant = 'soft', onVariant = variant, size, className, ...props }: SoftGlyphProps) {
+  const svg = useRef<SVGSVGElement>(null)
+  const maskId = `soft-icon-${useId().replace(/[^\w-]/g, '')}`
+  // Where the morph is (0 off, 1 on) and how fast it is moving, kept across renders.
+  const spring = useRef({ t: on ? 1 : 0, v: 0, frame: 0, key: '' })
+  const key = `${variant}>${onVariant}:${icon.from.join()}|${icon.to.join()}`
+  // Lines and outlines are as thick as the look they're in; mid-morph, somewhere between.
+  const strokeAt = (t: number) => STROKE[variant] + (STROKE[onVariant] - STROKE[variant]) * Math.min(1, Math.max(0, t))
+
+  useEffect(() => {
+    const sp = spring.current
+    const target = on ? 1 : 0
+    // Drawn straight onto the paths each frame, without re-rendering. Each part has three paths:
+    // what it cuts from the filled shapes (in the mask), its fill, and its line.
+    const draw = () => {
+      const paths = svg.current?.querySelectorAll('path')
+      if (!paths) return
+      const frame = frameAt(icon, variant, onVariant, sp.t)
+      const stroke = strokeAt(sp.t)
+      frame.forEach(({ d, look }, i) => {
+        const w = widths(look, stroke)
+        const [cut, fill, line] = [paths[i], paths[frame.length + i], paths[2 * frame.length + i]]
+        cut?.setAttribute('d', d)
+        cut?.setAttribute('stroke-width', String(w.cut))
+        fill?.setAttribute('d', d)
+        fill?.setAttribute('fill-opacity', String(look.fill))
+        fill?.setAttribute('stroke-width', String(w.fill))
+        line?.setAttribute('d', d)
+        line?.setAttribute('stroke-width', String(w.line))
+      })
+    }
+    // A new icon or look, or no motion wanted: jump straight there.
+    if (sp.key !== '' && (sp.key !== key || prefersReducedMotion())) {
+      cancelAnimationFrame(sp.frame)
+      Object.assign(sp, { t: target, v: 0, key })
+      draw()
+      return
+    }
+    sp.key = key
+    if (sp.t === target && sp.v === 0) return
+
+    svg.current?.animate([{ scale: 0.86 }, { scale: 1 }], { duration: 420, easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)' })
+    cancelAnimationFrame(sp.frame)
+    let last = performance.now()
+    const step = (now: number) => {
+      // Small fixed steps keep the spring steady however long a frame takes.
+      let dt = Math.min((now - last) / 1000, 0.05)
+      last = now
+      while (dt > 0) {
+        const h = Math.min(dt, 1 / 240)
+        sp.v += (STIFFNESS * (target - sp.t) - DAMPING * sp.v) * h
+        sp.t += sp.v * h
+        dt -= h
+      }
+      if (Math.abs(target - sp.t) < 0.001 && Math.abs(sp.v) < 0.01) {
+        sp.t = target
+        sp.v = 0
+      } else {
+        sp.frame = requestAnimationFrame(step)
+      }
+      draw()
+    }
+    sp.frame = requestAnimationFrame(step)
+    // `key` covers the icon and both looks, which is all strokeAt and frameAt read.
+  }, [on, key])
+
+  useEffect(() => () => cancelAnimationFrame(spring.current.frame), [])
+
+  const frame = frameAt(icon, variant, onVariant, spring.current.t)
+  const stroke = strokeAt(spring.current.t)
+  const round = { strokeLinecap: 'round', strokeLinejoin: 'round' } as const
+
+  return (
+    <svg
+      ref={svg}
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      width={size}
+      height={size}
+      className={cn('shrink-0 overflow-visible', className)}
+      {...props}
+    >
+      {/* White keeps, black cuts: parts inside a filled shape, and the gap around a line that crosses one. */}
+      <mask id={maskId} maskUnits="userSpaceOnUse" x="-4" y="-4" width="32" height="32">
+        <rect x="-4" y="-4" width="32" height="32" fill="white" />
+        {frame.map(({ d, look }, i) => (
+          <path key={i} d={d} fill="none" stroke="black" strokeWidth={widths(look, stroke).cut} {...round} />
+        ))}
+      </mask>
+      <g mask={`url(#${maskId})`}>
+        {frame.map(({ d, look }, i) => (
+          <path key={i} d={d} fill="currentColor" fillOpacity={look.fill} stroke="currentColor" strokeWidth={widths(look, stroke).fill} {...round} />
+        ))}
+      </g>
+      <g>
+        {frame.map(({ d, look }, i) => (
+          <path key={i} d={d} fill="none" stroke="currentColor" strokeWidth={widths(look, stroke).line} {...round} />
+        ))}
+      </g>
+    </svg>
+  )
+}
+
+/* ───────── Component ───────── */
+
+const sizes = {
+  sm: { button: 'size-6', icon: 'size-4' },
+  md: { button: 'size-8', icon: 'size-6' },
+  lg: { button: 'size-12', icon: 'size-8' },
+} as const
+
+export interface SoftIconProps extends Omit<ComponentProps<'button'>, 'children' | 'onChange'> {
+  /** The two states to morph between, e.g. `softIcons.play`, or your own. */
+  icon: SoftIconShape
+  /** On shows `to`, off shows `from`. */
+  pressed?: boolean
+  defaultPressed?: boolean
+  onPressedChange?: (pressed: boolean) => void
+  size?: keyof typeof sizes
+  /** soft: filled shapes, with cut-outs where parts sit inside them. line: outlines, like Lucide. */
+  variant?: SoftIconVariant
+  /**
+   * The look while pressed, if not `variant`. With `from` and `to` the same icon, this alone is the
+   * change: an outline that fills in when pressed, like a star or a bookmark.
+   */
+  pressedVariant?: SoftIconVariant
+  /**
+   * Plays the Squish sound as it toggles: bending up as it turns on, down and a little lower as it
+   * turns off. Default true; pass false to keep it silent.
+   */
+  sound?: boolean
+}
+
+/**
+ * An icon button that toggles between two related icons, like play and pause or lock and
+ * unlock, morphing one shape into the other on a spring, with a squish you can hear.
+ * Name it with `aria-label`.
+ */
+export function SoftIcon({
+  icon,
+  pressed: pressedProp,
+  defaultPressed = false,
+  onPressedChange,
+  size = 'md',
+  variant = 'soft',
+  pressedVariant = variant,
+  sound = true,
+  disabled,
+  className,
+  onClick,
+  ...props
+}: SoftIconProps) {
+  const [pressed, setPressed] = useControllableState({ value: pressedProp, defaultValue: defaultPressed, onChange: onPressedChange })
+  const s = sizes[size]
+
+  return (
+    <button
+      type="button"
+      aria-pressed={pressed}
+      data-pressed={pressed || undefined}
+      disabled={disabled}
+      onClick={(e) => {
+        onClick?.(e)
+        if (e.defaultPrevented) return
+        if (sound) playSquish(pressed ? { bend: -3, pitch: -2 } : undefined, e.currentTarget)
+        setPressed(!pressed)
+      }}
+      className={cn(
+        'inline-flex shrink-0 cursor-pointer select-none items-center justify-center rounded-full text-fg',
+        'transition-[background-color,scale] duration-300 ease-spring hover:bg-fill active:scale-90 active:duration-100 active:ease-glide',
+        'disabled:pointer-events-none disabled:opacity-50',
+        s.button,
+        className,
+      )}
+      {...props}
+    >
+      <SoftGlyph icon={icon} on={pressed} variant={variant} onVariant={pressedVariant} className={s.icon} />
+    </button>
+  )
+}

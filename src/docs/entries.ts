@@ -1,0 +1,81 @@
+// Shapes of the docs entries that each component and sound folder exports from its *.docs file.
+import type { ComponentType } from 'react'
+import type { Sound } from '@/lib/sound'
+
+export type OptionValues = Record<string, string>
+
+/* ───────── Components ───────── */
+
+export const componentCategories = ['Actions', 'Controls', 'Forms', 'Status'] as const
+export type ComponentCategory = (typeof componentCategories)[number]
+
+export interface ComponentOption {
+  id: string
+  label: string
+  choices: { value: string; label: string }[]
+  /** Left out of the usage snippet when picked. */
+  default: string
+}
+
+export interface ComponentEntry {
+  id: string
+  name: string
+  category: ComponentCategory
+  /** Main source file, relative to src/, e.g. 'components/button/button.tsx'. */
+  file: string
+  description: string
+  /** Controls shown under the preview; their values go to the demo and the usage snippet. */
+  options: ComponentOption[]
+  Demo: ComponentType<{ options: OptionValues }>
+  /** What its card on the Components page shows, if not the Demo (e.g. a menu shown open). Live, with its sound. */
+  Thumb?: ComponentType
+  /** The usage snippet for the picked options. */
+  usage: (options: OptionValues) => string
+  /** Id of the sound it plays (a SoundEntry id, e.g. 'click'), or several, if any. Sounds are added only when asked for. */
+  sound?: string | string[]
+  /** Keeps a component with a sound free instead of Pro. */
+  free?: boolean
+}
+
+/** Components that play a sound are Pro, unless marked `free`. */
+export const isPro = (entry: Pick<ComponentEntry, 'sound' | 'free'>) => !entry.free && [entry.sound ?? []].flat().length > 0
+
+/** Props that differ from the defaults, as JSX attributes. */
+export function attrs(entry: Pick<ComponentEntry, 'options'>, values: OptionValues) {
+  return entry.options
+    .filter((o) => values[o.id] && values[o.id] !== o.default)
+    .map((o) => ` ${o.id}="${values[o.id]}"`)
+    .join('')
+}
+
+export function defaultOptions(entry: ComponentEntry): OptionValues {
+  return Object.fromEntries(entry.options.map((o) => [o.id, o.default]))
+}
+
+/* ───────── Sounds ───────── */
+
+export const soundCategories = ['Actions', 'Feedback', 'Navigation', 'Notifications', 'Selection', 'Movement', 'Progress', 'System'] as const
+export type SoundCategory = (typeof soundCategories)[number]
+
+export interface SoundSpec {
+  label: string
+  value: string
+}
+
+export interface SoundEntry {
+  id: string
+  name: string
+  category: SoundCategory
+  /** One short line on what it sounds like and when to use it. */
+  description: string
+  /** Key numbers shown next to the description, e.g. Length and Pitch. */
+  specs: SoundSpec[]
+  /** When it plays, e.g. 'On select'. */
+  trigger: string
+  /** Main source file, relative to src/, e.g. 'sounds/click/click.ts'. */
+  file: string
+  sound: Sound<never>
+}
+
+export const ms = (seconds: number) => `${Math.round(seconds * 1000)}ms`
+export const hz = (frequency: number) => `${Math.round(frequency)}Hz`

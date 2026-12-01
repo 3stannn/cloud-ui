@@ -1,0 +1,293 @@
+import { useEffect, useId, useRef, useState, type ComponentProps, type KeyboardEvent } from 'react'
+import { useClickOutside } from '@/hooks/use-click-outside'
+import { useControllableState } from '@/hooks/use-controllable-state'
+import { useRovingFocus } from '@/hooks/use-roving-focus'
+import { cn } from '@/lib/cn'
+
+export interface DropdownOption {
+  value: string
+  label: string
+  disabled?: boolean
+}
+
+// Trigger radii match Button. Menu items round at menu radius minus menu padding.
+const sizes = {
+  sm: { wrap: 'w-44', trigger: 'h-6 gap-2 rounded-lg pl-2 pr-1 text-[12px]', menu: 'rounded-xl p-1', item: 'h-6 rounded-lg px-2 text-[12px]', icon: 12 },
+  md: { wrap: 'w-56', trigger: 'h-8 gap-2 rounded-lg pl-3 pr-2 text-[12px]', menu: 'rounded-xl p-1', item: 'h-8 rounded-lg px-2 text-[12px]', icon: 16 },
+  lg: { wrap: 'w-64', trigger: 'h-12 gap-2 rounded-xl pl-4 pr-3 text-[16px]', menu: 'rounded-2xl p-1', item: 'h-8 rounded-xl px-3 text-[16px]', icon: 16 },
+} as const
+
+const variants = {
+  outline: 'bg-raised shadow-[inset_0_0_0_1px_var(--line-strong)] hover:bg-fill',
+  soft: 'bg-fill hover:bg-fill-hover',
+} as const
+
+type Size = keyof typeof sizes
+
+function Icon({ d, size, className }: { d: string; size: number; className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width={size}
+      height={size}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.8}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className={cn('shrink-0', className)}
+    >
+      <path d={d} />
+    </svg>
+  )
+}
+
+/* ───────── Menu ───────── */
+
+export interface DropdownMenuProps extends Omit<ComponentProps<'div'>, 'children'> {
+  options: DropdownOption[]
+  /** The picked value; its row gets a check. */
+  value?: string
+  /** Index of the highlighted row (hover or keyboard). */
+  active?: number
+  open?: boolean
+  size?: Size
+  onActiveChange?: (index: number) => void
+  onPick?: (index: number) => void
+  /** Receives each row element, e.g. for focus management. */
+  onItemRef?: (index: number, el: HTMLElement | null) => void
+}
+
+/**
+ * The floating list on its own. Dropdown positions and drives it; render it directly
+ * (with className="static") to show the list inline.
+ */
+export function DropdownMenu({
+  options,
+  value,
+  active = -1,
+  open = true,
+  size = 'md',
+  onActiveChange,
+  onPick,
+  onItemRef,
+  className,
+  ...props
+}: DropdownMenuProps) {
+  const s = sizes[size]
+  return (
+    <div
+      role="listbox"
+      tabIndex={-1}
+      inert={!open}
+      data-open={open || undefined}
+      className={cn(
+        'absolute left-0 top-full z-50 mt-2 max-h-96 w-full origin-top overflow-y-auto bg-raised shadow-[0_1px_4px_rgb(var(--shadow-rgb)/0.05),0_8px_24px_-8px_rgb(var(--shadow-rgb)/0.14)] ring-1 ring-line outline-none',
+        'pointer-events-none -translate-y-1 scale-[0.96] opacity-0 transition-[opacity,scale,translate] duration-150 ease-glide',
+        'data-open:pointer-events-auto data-open:translate-y-0 data-open:scale-100 data-open:opacity-100 data-open:duration-300 data-open:ease-spring',
+        s.menu,
+        className,
+      )}
+      {...props}
+    >
+      {options.map((o, i) => {
+        const isSelected = o.value === value
+        return (
+          <div
+            key={o.value}
+            ref={(el) => onItemRef?.(i, el)}
+            role="option"
+            aria-selected={isSelected}
+            aria-disabled={o.disabled || undefined}
+            data-active={i === active || undefined}
+            tabIndex={i === active ? 0 : -1}
+            onFocus={() => onActiveChange?.(i)}
+            onPointerMove={(e) => !o.disabled && e.currentTarget.focus()}
+            onClick={() => onPick?.(i)}
+            className={cn(
+              'flex cursor-pointer select-none items-center justify-between gap-3 text-fg-2 outline-none transition-colors duration-150',
+              'data-active:bg-fill data-active:text-fg aria-selected:font-medium aria-selected:text-fg',
+              'aria-disabled:cursor-default aria-disabled:opacity-50',
+              s.item,
+            )}
+          >
+            <span className="min-w-0 truncate">{o.label}</span>
+            {isSelected && <Icon d="M20 6 9 17l-5-5" size={s.icon} />}
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
+/* ───────── Dropdown ───────── */
+
+export interface DropdownProps {
+  options: DropdownOption[]
+  value?: string
+  defaultValue?: string
+  onValueChange?: (value: string) => void
+  /** Called when the highlight moves to another option, by pointer or arrow keys (not when the menu opens). E.g. to play a hover sound. */
+  onHighlightChange?: (value: string) => void
+  /** Shown while nothing is picked. */
+  placeholder?: string
+  /** Accessible name for the trigger and the list, e.g. 'Sort by'. */
+  label?: string
+  /** Adds a hidden input so the value submits with a form. */
+  name?: string
+  size?: Size
+  variant?: keyof typeof variants
+  disabled?: boolean
+  /** Goes on the wrapper; set a width here, e.g. 'w-full'. */
+  className?: string
+}
+
+/**
+ * Pick one value from a short list. The menu springs open under the trigger and
+ * works fully from the keyboard: arrows, Home/End, type to jump, Enter to pick, Escape to close.
+ */
+export function Dropdown({
+  options,
+  value: valueProp,
+  defaultValue = '',
+  onValueChange,
+  onHighlightChange,
+  placeholder = 'Select',
+  label,
+  name,
+  size = 'md',
+  variant = 'soft',
+  disabled,
+  className,
+}: DropdownProps) {
+  const [value, setValue] = useControllableState({ value: valueProp, defaultValue, onChange: onValueChange })
+  const [open, setOpen] = useState(false)
+  const triggerRef = useRef<HTMLButtonElement>(null)
+  const listId = useId()
+  const s = sizes[size]
+
+  const isDisabled = (i: number) => !!options[i]?.disabled
+  const roving = useRovingFocus({ count: options.length, isDisabled })
+  const selected = options.findIndex((o) => o.value === value)
+  const first = options.findIndex((o) => !o.disabled)
+  const last = options.length - 1 - [...options].reverse().findIndex((o) => !o.disabled)
+
+  const ref = useClickOutside<HTMLDivElement>(() => setOpen(false), open)
+
+  // Focus the active option once the menu is open.
+  const { active, getItem } = roving
+  useEffect(() => {
+    if (open) getItem(active)?.focus()
+  }, [open]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const openAt = (index: number) => {
+    if (index < 0 || index >= options.length) return
+    roving.setActive(index)
+    setOpen(true)
+  }
+  const close = (refocus: boolean) => {
+    setOpen(false)
+    if (refocus) triggerRef.current?.focus()
+  }
+  const choose = (i: number) => {
+    if (isDisabled(i)) return
+    setValue(options[i].value)
+    close(true)
+  }
+
+  const onTriggerKeyDown = (e: KeyboardEvent) => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault()
+      openAt(selected >= 0 && !isDisabled(selected) ? selected : e.key === 'ArrowDown' ? first : last)
+    }
+  }
+
+  // Type to jump: matches the start of a label; typing the same letter again cycles.
+  const typed = useRef({ text: '', timer: 0 })
+  const typeahead = (key: string) => {
+    const t = typed.current
+    window.clearTimeout(t.timer)
+    t.text += key.toLowerCase()
+    t.timer = window.setTimeout(() => (t.text = ''), 500)
+    const from = t.text.length === 1 ? roving.active + 1 : roving.active
+    for (let n = 0; n < options.length; n++) {
+      const i = (from + n) % options.length
+      if (!isDisabled(i) && options[i].label.toLowerCase().startsWith(t.text)) {
+        roving.getItem(i)?.focus()
+        return
+      }
+    }
+  }
+
+  const onListKeyDown = (e: KeyboardEvent) => {
+    if (e.key === 'Escape') {
+      e.preventDefault()
+      e.stopPropagation()
+      close(true)
+    } else if (e.key === 'Tab') {
+      setOpen(false)
+    } else if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault()
+      choose(roving.active)
+    } else if (e.key.length === 1 && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      typeahead(e.key)
+    } else {
+      roving.onKeyDown(e)
+    }
+  }
+
+  const current = options[selected]
+
+  return (
+    <div
+      ref={ref}
+      className={cn('relative inline-flex', s.wrap, className)}
+      onBlur={(e) => {
+        // Keyboard focus leaving the dropdown (e.g. Tab) closes it.
+        if (open && e.relatedTarget && !e.currentTarget.contains(e.relatedTarget as Node)) setOpen(false)
+      }}
+    >
+      <button
+        ref={triggerRef}
+        type="button"
+        disabled={disabled}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-controls={listId}
+        aria-label={label}
+        onClick={() => (open ? close(false) : openAt(selected >= 0 && !isDisabled(selected) ? selected : first))}
+        onKeyDown={onTriggerKeyDown}
+        className={cn(
+          'flex w-full cursor-pointer select-none items-center justify-between text-left font-medium leading-none text-fg',
+          'transition-[background-color,box-shadow,scale] duration-300 ease-spring active:scale-[0.97] active:duration-100 active:ease-glide',
+          'disabled:pointer-events-none disabled:opacity-50',
+          variants[variant],
+          s.trigger,
+        )}
+      >
+        <span className={cn('min-w-0 truncate', !current && 'text-muted')}>{current ? current.label : placeholder}</span>
+        <Icon d="m6 9 6 6 6-6" size={s.icon} className={cn('text-muted transition-[rotate] duration-300 ease-spring', open && 'rotate-180')} />
+      </button>
+
+      <DropdownMenu
+        id={listId}
+        aria-label={label}
+        options={options}
+        value={value}
+        active={roving.active}
+        open={open}
+        size={size}
+        onActiveChange={(i) => {
+          if (open && i !== roving.active) onHighlightChange?.(options[i].value)
+          roving.setActive(i)
+        }}
+        onPick={choose}
+        onItemRef={(i, el) => roving.getItemProps(i).ref(el)}
+        onKeyDown={onListKeyDown}
+      />
+
+      {name && <input type="hidden" name={name} value={value} />}
+    </div>
+  )
+}

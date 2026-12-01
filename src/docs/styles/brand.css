@@ -1,0 +1,1088 @@
+/* ─────────────────────────────────────────────────────────────
+   KDKZ brand — layout, typography, buttons, heroes, nav, sections, footer
+   Requires tokens.css to be loaded first.
+   Every size is on the scale in tokens.css (2, 4, 8, 12, 16, 24, 32, then steps of 16). Type sizes live in tokens.css.
+   ───────────────────────────────────────────────────────────── */
+
+/* ───────── Layout ───────── */
+.container {
+  width: min(1040px, 100% - 32px);
+  margin-inline: auto;
+}
+.container.narrow {
+  width: min(720px, 100% - 32px);
+}
+.container.wide {
+  width: min(1120px, 100% - 32px);
+}
+.section {
+  padding: var(--section-space) 0 0;
+}
+.muted {
+  color: var(--muted);
+}
+
+/* ───────── Typography hierarchy ─────────
+   Sizes are the --fs-* tokens. Bigger type is heavier and tighter; reading sizes stay 400 and step down by color.
+   Page weights: 400, 500, 600, 700 (650 only for Inter in the centered hero). Never 300 or 800+. */
+.t-closing,
+.footer-cta h2 {
+  font-family: var(--display);
+  font-size: var(--fs-closing);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+.t-display,
+.hero-title {
+  font-family: var(--display);
+  font-size: var(--fs-display);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+  overflow-wrap: break-word;
+}
+.t-headline {
+  font-family: var(--display);
+  font-size: var(--fs-headline);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+/* On the gray ground, give back the word gaps the tight tracking takes. */
+:root[data-ground='gray'] .t-headline {
+  word-spacing: 0.06em;
+}
+.t-figure {
+  font-family: var(--display);
+  font-size: var(--fs-figure);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+}
+.h2 {
+  font-family: var(--display);
+  font-size: var(--fs-heading);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+.t-lede,
+.hero-lede {
+  max-width: 480px;
+  font-size: var(--fs-lede);
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+.t-h3 {
+  font-size: var(--fs-item);
+  font-weight: 500;
+}
+.t-small {
+  font-size: var(--fs-small);
+  color: var(--muted);
+}
+.t-caption {
+  font-size: var(--fs-caption);
+  color: var(--muted);
+}
+.t-fine {
+  font-size: var(--fs-fine);
+  color: var(--muted);
+}
+.t-fine a {
+  color: var(--ink);
+}
+
+/* ───────── Buttons ───────── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 48px;
+  padding: 0 24px;
+  border-radius: 999px;
+  font-size: var(--fs-small);
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  transition:
+    background-color 0.2s,
+    transform 0.2s var(--ease-out);
+}
+/* Icons are vertically centered with the label: arrows sit right of it, other icons left. */
+.btn svg,
+.footer-cta-button svg,
+.text-action svg {
+  display: block;
+  flex: none;
+}
+.btn:active {
+  transform: scale(0.97);
+}
+.btn.sm {
+  height: 32px;
+  padding: 0 16px;
+  font-size: var(--fs-caption);
+}
+.btn.block {
+  display: flex;
+  width: 100%;
+}
+.btn-dark {
+  background: var(--ink);
+  color: #fff;
+}
+.btn-dark:hover {
+  background: var(--dark-hover);
+}
+.btn:disabled {
+  background: #e4e4e4;
+  color: var(--muted);
+  cursor: not-allowed;
+}
+.btn:disabled:active {
+  transform: none;
+}
+.btn-quiet {
+  color: var(--ink);
+}
+.btn-quiet:hover {
+  background: var(--bg-soft);
+}
+.btn-quiet svg {
+  transition: transform 0.25s var(--ease-out);
+}
+.btn-quiet:hover svg {
+  transform: translateY(2px);
+}
+/* Arrow-variant quiet button: the → turns to point down (used for in-page "explore" links). */
+.btn-quiet.btn-turn:is(:hover, :focus-visible) svg {
+  transform: rotate(90deg);
+}
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* ───────── Launch bar ───────── */
+/* Thin ink strip above the header. It scrolls away; a sticky nav under it stays. */
+:root:has(.launch-bar) {
+  --announce-height: 32px;
+}
+.launch-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 32px;
+  padding: 4px 16px;
+  background: var(--ink);
+  color: #e0e0e0;
+  font-size: var(--fs-fine);
+}
+.launch-bar:hover,
+.launch-bar:focus-visible,
+.launch-bar strong {
+  color: #fff;
+}
+.launch-bar:focus-visible {
+  outline-offset: -4px;
+}
+.launch-bar-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* ───────── Hero ───────── */
+/* Fills the first screen under the nav; content sits vertically centered, left-aligned. */
+.hero {
+  display: grid;
+  align-items: center;
+  min-height: calc(100svh - var(--announce-height) - var(--nav-height));
+  padding-block: 48px;
+}
+@media (min-width: 720px) {
+  .hero {
+    padding-block: 64px;
+  }
+}
+@media (min-width: 1040px) {
+  .hero {
+    padding-block: 96px;
+  }
+}
+.hero-lede {
+  margin-top: 24px;
+  font-size: var(--fs-small);
+}
+.hero-actions {
+  margin-top: 32px;
+}
+.hero-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  font-size: var(--fs-fine);
+  color: var(--muted);
+}
+/* Cloud hero: a dithered sky (DitherClouds.tsx) behind the content, reaching up under the nav.
+   The gradient is the no-WebGL fallback and what shows for the first frame. */
+.hero-clouds {
+  position: relative;
+  isolation: isolate;
+}
+.hero-sky {
+  position: absolute;
+  inset: calc(-1 * var(--nav-height)) 0 0;
+  z-index: -1;
+  display: block;
+  width: 100%;
+  height: calc(100% + var(--nav-height));
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--fg) 6%, var(--canvas)) 60%,
+    var(--canvas)
+  );
+}
+/* Centered hero (Tally): Inter's display cut, two tight lines, everything on the center axis. */
+.hero-center {
+  grid-template-columns: minmax(0, 1fr);
+  padding-block: 32px;
+  text-align: center;
+}
+.hero-center .hero-title {
+  color: #000;
+  font-family: 'Inter', var(--sans);
+  font-size: var(--fs-display-center);
+  font-weight: 650;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.hero-center .hero-lede {
+  max-width: 36ch;
+  margin: 24px auto 0;
+  color: var(--muted);
+}
+.hero-center .hero-actions {
+  justify-content: center;
+  gap: 12px;
+  margin-top: 24px;
+}
+.hero-center .hero-actions .btn {
+  height: 48px;
+  padding: 0 16px;
+  gap: 8px;
+}
+.hero-center .hero-note {
+  justify-content: center;
+  margin-top: 16px;
+  color: var(--subtle);
+}
+@media (max-width: 720px) {
+  .hero-center .hero-title br {
+    display: none;
+  }
+}
+@media (max-width: 700px) {
+  .hero-center .hero-actions {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
+    gap: 8px;
+    width: min(100%, 400px);
+    margin-inline: auto;
+  }
+  .hero-center .hero-actions .btn {
+    height: auto;
+    min-height: 48px;
+    padding-inline: 12px;
+    white-space: normal;
+  }
+}
+/* ───────── Nav ───────── */
+.nav-wrap {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+/* Progressive blur: four stacked backdrop-filter layers, each masked to fade out
+   lower down. Blur is strongest at the very top and dissolves with no hard edge.
+   No color wash on purpose, so it works over white, photos and colored sections. */
+.nav-blur {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 80px;
+  pointer-events: none;
+}
+.nav-blur > div {
+  position: absolute;
+  inset: 0;
+}
+.nav-blur > div:nth-child(1) {
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 35%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 35%, transparent 100%);
+}
+.nav-blur > div:nth-child(2) {
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 20%, transparent 85%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 20%, transparent 85%);
+}
+.nav-blur > div:nth-child(3) {
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 8%, transparent 65%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 8%, transparent 65%);
+}
+.nav-blur > div:nth-child(4) {
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 45%);
+  mask-image: linear-gradient(to bottom, #000 0%, transparent 45%);
+}
+.nav {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--nav-height);
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--fs-small);
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.logo {
+  border-radius: 8px;
+}
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+/* Desktop links share one pill that glides to whichever link is hovered or focused. */
+.nav-group {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.nav-group a {
+  position: relative;
+  z-index: 1;
+  padding: 8px 12px;
+  font-size: var(--fs-caption);
+  color: var(--ink-2);
+  transition: color 0.25s var(--ease-out);
+}
+.nav-group a:hover,
+.nav-group a:focus-visible {
+  color: var(--ink);
+}
+.nav-group a:focus-visible {
+  outline: none;
+}
+.nav-pill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  border-radius: 999px;
+  background: var(--bg-soft);
+  box-shadow: inset 0 0 0 1px rgba(11, 11, 15, 0.04);
+  opacity: 0;
+  scale: 0.85;
+  pointer-events: none;
+  transition:
+    transform 0.45s var(--ease-spring),
+    width 0.45s var(--ease-spring),
+    opacity 0.2s,
+    scale 0.3s var(--ease-out);
+}
+.nav-pill.on {
+  opacity: 1;
+  scale: 1;
+}
+.nav-pill.nav-pill-instant {
+  transition:
+    opacity 0.2s,
+    scale 0.3s var(--ease-out);
+}
+/* CTA: an arrow slides out on the RIGHT of the label on hover. */
+.nav-cta {
+  margin-left: 8px;
+  gap: 0;
+  overflow: hidden;
+  transition:
+    background-color 0.2s,
+    transform 0.2s var(--ease-out),
+    padding 0.35s var(--ease-out);
+}
+.nav-cta-arrow {
+  display: inline-flex;
+  align-items: center;
+  max-width: 0;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateX(-8px);
+  transition:
+    max-width 0.35s var(--ease-out),
+    opacity 0.25s,
+    transform 0.35s var(--ease-out),
+    margin 0.35s var(--ease-out);
+}
+.nav-cta:hover .nav-cta-arrow,
+.nav-cta:focus-visible .nav-cta-arrow {
+  max-width: 1em;
+  margin-left: 8px;
+  opacity: 1;
+  transform: none;
+}
+
+/* Hamburger: two bars that rotate into an X. */
+.nav-toggle {
+  display: none;
+  position: relative;
+  width: 32px;
+  height: 32px;
+  margin-left: 8px;
+  border-radius: 999px;
+  transition: background-color 0.2s;
+}
+.nav-toggle:hover,
+.menu-open .nav-toggle {
+  background: var(--bg-soft);
+}
+.nav-toggle span {
+  position: absolute;
+  left: 8px;
+  width: 16px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--ink);
+  transition:
+    transform 0.4s var(--ease-out),
+    top 0.4s var(--ease-out);
+}
+.nav-toggle span:first-child {
+  top: 12px;
+}
+.nav-toggle span:last-child {
+  top: 18px;
+}
+.menu-open .nav-toggle span:first-child {
+  top: 15px;
+  transform: rotate(45deg);
+}
+.menu-open .nav-toggle span:last-child {
+  top: 15px;
+  transform: rotate(-45deg);
+}
+
+/* Mobile dropdown: a frosted rounded sheet that springs open from the toggle's corner. */
+.nav-menu-wrap {
+  position: relative;
+  height: 0;
+}
+.nav-menu {
+  display: none;
+  position: absolute;
+  top: 4px;
+  right: 0;
+  left: 0;
+  padding: 8px;
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.86);
+  -webkit-backdrop-filter: blur(24px) saturate(1.6);
+  backdrop-filter: blur(24px) saturate(1.6);
+  border: 1px solid var(--line);
+  box-shadow:
+    0 1px 2px rgba(11, 11, 15, 0.04),
+    0 16px 48px -12px rgba(11, 11, 15, 0.18);
+  transform-origin: top right;
+  opacity: 0;
+  transform: translateY(-8px) scale(0.96);
+  pointer-events: none;
+  transition:
+    opacity 0.2s,
+    transform 0.35s var(--ease-out);
+}
+.menu-open .nav-menu {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+  transition:
+    opacity 0.25s,
+    transform 0.5s cubic-bezier(0.34, 1.25, 0.5, 1);
+}
+.nav-menu a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  /* Sheet is 24px with 8px padding (and a 1px hairline): 24 - 8. */
+  border-radius: 16px;
+  font-size: var(--fs-item);
+  font-weight: 500;
+  color: var(--ink);
+  opacity: 0;
+  transform: translateY(-8px);
+  transition:
+    background-color 0.2s,
+    opacity 0.2s,
+    transform 0.3s var(--ease-out);
+}
+.nav-menu a + a {
+  margin-top: 2px;
+}
+.nav-menu a span {
+  color: var(--muted);
+  transition: transform 0.25s var(--ease-out);
+}
+.nav-menu a:hover,
+.nav-menu a:focus-visible {
+  background: var(--bg-soft);
+}
+.nav-menu a:hover span {
+  transform: translateX(4px);
+}
+/* Staggered entrance: each link gets --i from the component. */
+.menu-open .nav-menu a {
+  opacity: 1;
+  transform: none;
+  transition:
+    background-color 0.2s,
+    opacity 0.3s calc(0.06s + var(--i) * 0.05s),
+    transform 0.45s var(--ease-out) calc(0.06s + var(--i) * 0.05s);
+}
+
+@media (max-width: 640px) {
+  .nav-group {
+    display: none;
+  }
+  .nav-toggle,
+  .nav-menu {
+    display: block;
+  }
+  .nav-cta {
+    margin-left: 0;
+  }
+  /* Invisible 48px hit areas; nothing about the bar's look changes. */
+  .brand {
+    position: relative;
+  }
+  .brand::after,
+  .nav-toggle::after {
+    content: '';
+    position: absolute;
+    inset: -8px;
+  }
+  .nav-toggle::after {
+    inset: -8px;
+  }
+}
+/* Phones: the logo alone carries the brand so the links never collide with it. */
+@media (max-width: 420px) {
+  .brand-name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* ───────── Site header (Tally look) ───────── */
+/* Logo left, links on the page's center axis, CTA right. Not sticky, no blur. */
+:root:has(.site-header) {
+  --nav-height: 80px;
+}
+.site-header {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 16px;
+  min-height: var(--nav-height);
+}
+.site-header-brand {
+  display: inline-flex;
+  align-items: center;
+  width: max-content;
+  min-height: 48px;
+}
+.site-header nav {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  font-size: var(--fs-caption);
+  color: var(--muted);
+}
+.site-header nav a {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+}
+.site-header nav a:hover,
+.site-header nav a[aria-current='page'] {
+  color: var(--ink);
+}
+.site-header .btn {
+  justify-self: end;
+  height: 48px;
+  padding: 0 16px;
+  gap: 8px;
+  font-size: var(--fs-caption);
+}
+@media (max-width: 700px) {
+  :root:has(.site-header) {
+    --nav-height: 64px;
+  }
+  .site-header {
+    grid-template-columns: 1fr auto;
+  }
+  .site-header nav {
+    gap: 4px;
+  }
+  .site-header nav a {
+    justify-content: center;
+    min-width: 48px;
+    padding-inline: 8px;
+  }
+  .site-header .btn {
+    display: none;
+  }
+}
+
+/* ───────── Showcase ───────── */
+/* Centered headline and lede, then big flat cards: text on top, product snapshots pinned to the bottom. */
+.showcase-head {
+  text-align: center;
+}
+.showcase-head p {
+  max-width: 400px;
+  margin: 24px auto 0;
+  font-size: var(--fs-lede);
+  color: var(--ink-2);
+  text-wrap: balance;
+}
+.showcase-grid {
+  display: grid;
+  gap: 24px;
+  margin-top: 48px;
+}
+.showcase-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border-radius: var(--card-radius);
+  background: var(--card);
+}
+.showcase-card h3 {
+  font-family: var(--display);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+.showcase-card > p {
+  font-size: var(--fs-small);
+  color: var(--card-text);
+  text-wrap: pretty;
+}
+.showcase-media {
+  margin-top: auto;
+  padding-top: 32px;
+}
+/* 3-up: 360px cards in the 1120px container; 32px of padding leaves 296px for a snapshot. */
+.showcase-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.showcase-3 .showcase-card {
+  padding: 32px;
+}
+.showcase-3 h3 {
+  font-size: var(--fs-card);
+  line-height: 1.15;
+}
+.showcase-3 .showcase-card > p {
+  margin-top: 16px;
+}
+.showcase-3 .showcase-media {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+/* Side by side, the stacks share the tallest one's height so their tops and bottoms line up. */
+@media (min-width: 1152px) {
+  .showcase-3 .showcase-media {
+    justify-content: space-between;
+    min-height: var(--media-height, auto);
+  }
+}
+@media (max-width: 1151px) {
+  .showcase-3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .showcase-3 .showcase-media {
+    flex-flow: row wrap;
+    align-items: flex-start;
+  }
+}
+@media (max-width: 720px) {
+  .showcase-3 .showcase-card {
+    padding: 24px 16px;
+  }
+  .showcase-3 .showcase-media {
+    justify-content: center;
+  }
+}
+/* Narrow phones: scale snapshots only where 300px no longer fits the card. */
+@media (max-width: 371px) {
+  .showcase-3 .showcase-media {
+    zoom: 0.82;
+  }
+}
+/* 2-up: 550px cards; 32px of padding leaves room for rows of two snapshots up to 480px. */
+.showcase-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.showcase-2 .showcase-card {
+  padding: 32px;
+}
+.showcase-2 h3 {
+  font-size: var(--fs-card);
+  line-height: 1.2;
+}
+.showcase-2 .showcase-card > p {
+  margin-top: 12px;
+}
+@media (max-width: 960px) {
+  .showcase-2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* Rows of snapshots. Widths share the row in proportion, so both keep the same height. */
+.snap-rows {
+  display: grid;
+  gap: 8px;
+  max-width: 480px;
+}
+.snap-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.snap-row > * {
+  flex: var(--w) 1 0;
+  min-width: 0;
+}
+.snap-row img {
+  display: block;
+  height: auto;
+}
+/* A tile built in HTML instead of an image. */
+.snap {
+  display: flex;
+  align-items: center;
+  height: 64px;
+  padding: 0 16px;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #18181a;
+  color: #f4f4f6;
+  font-size: var(--fs-fine);
+  line-height: 1.3;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.snap.tall {
+  height: 144px;
+  padding: 16px;
+}
+/* Too narrow for pairs: show each snapshot near its real size. */
+@media (max-width: 540px) {
+  .snap-rows {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .snap-row {
+    display: contents;
+  }
+  .snap-row > * {
+    flex: none;
+    width: calc(var(--w) * 1px);
+    max-width: 100%;
+  }
+}
+
+/* ───────── FAQ ───────── */
+/* Title on the left, one soft rounded row per question on the right. */
+.faq {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 64px;
+}
+.faq-list {
+  display: grid;
+  gap: 8px;
+}
+.faq-item {
+  border-radius: 16px;
+  background: var(--bg-soft);
+}
+.faq-item button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 16px;
+  border-radius: inherit;
+  font-size: var(--fs-item);
+  font-weight: 500;
+  line-height: 1.35;
+  text-align: left;
+}
+.faq-icon {
+  flex: none;
+  transition: transform 0.3s var(--ease-out);
+}
+.faq-item.is-open .faq-icon {
+  transform: rotate(45deg);
+}
+/* grid-rows trick: animates height without measuring in JS. Hidden answers can't be tabbed into. */
+.faq-a {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition:
+    grid-template-rows 0.35s var(--ease-out),
+    visibility 0.35s;
+}
+.faq-a > div {
+  overflow: hidden;
+}
+.faq-item.is-open .faq-a {
+  grid-template-rows: 1fr;
+  visibility: visible;
+}
+.faq-a p {
+  max-width: 52ch;
+  padding: 0 16px 16px;
+  font-size: var(--fs-small);
+  color: var(--muted);
+  text-wrap: pretty;
+}
+@media (max-width: 720px) {
+  .faq {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+  .faq-item button {
+    min-height: 48px;
+    padding: 12px;
+  }
+  .faq-a p {
+    padding: 0 12px 12px;
+  }
+}
+
+/* ───────── Footer ───────── */
+/* Dark closing band: a centered CTA, a hairline, then brand · link columns · aside in one row. */
+.site-footer {
+  --footer-ink: #f4f4f6;
+  --footer-muted: #a9a9b2;
+  margin-top: var(--section-space);
+  background: var(--footer-bg);
+  color: var(--footer-ink);
+}
+.footer-cta {
+  display: grid;
+  justify-items: center;
+  padding-block: 80px 64px;
+  text-align: center;
+}
+.footer-eyebrow {
+  margin-bottom: 16px;
+  font-size: var(--fs-fine);
+  color: var(--footer-muted);
+}
+.footer-cta h2 {
+  max-width: 16ch;
+}
+.footer-cta-body {
+  max-width: 44ch;
+  margin-top: 16px;
+  font-size: var(--fs-lede);
+  color: var(--footer-muted);
+  text-wrap: pretty;
+}
+.footer-cta-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 24px;
+  margin-top: 32px;
+}
+.footer-cta-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 24px;
+  border-radius: 999px;
+  background: var(--footer-ink);
+  color: var(--footer-bg);
+  font-size: var(--fs-small);
+  font-weight: 500;
+  white-space: nowrap;
+  transition:
+    background-color 0.2s,
+    transform 0.2s var(--ease-out);
+}
+.footer-cta-button:hover {
+  background: #dcdce2;
+}
+.footer-cta-button:active {
+  transform: scale(0.97);
+}
+.text-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  font-size: var(--fs-small);
+  font-weight: 500;
+  white-space: nowrap;
+}
+.footer-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: 32px 64px;
+  padding-block: 32px 48px;
+}
+.footer-brand {
+  margin-right: auto;
+}
+/* No CTA above: the row opens the band, so give it more room on top. */
+.footer-main:first-child {
+  padding-top: 48px;
+}
+.footer-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--display);
+  font-size: var(--fs-body);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+.footer-logo img {
+  border-radius: 8px;
+}
+.footer-brand p,
+.site-footer .text-action {
+  font-size: var(--fs-caption);
+  color: var(--footer-muted);
+}
+.footer-cta .text-action {
+  font-size: var(--fs-small);
+}
+.footer-brand p {
+  margin-top: 8px;
+}
+.footer-nav {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: max-content;
+  align-self: flex-start;
+  gap: 48px;
+}
+.footer-nav h2 {
+  margin-bottom: 8px;
+  font-size: var(--fs-fine);
+  font-weight: 400;
+  color: var(--footer-muted);
+}
+.footer-nav ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.footer-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  font-size: var(--fs-caption);
+  font-weight: 500;
+  color: var(--footer-ink);
+  transition: color 0.2s;
+}
+.site-footer .text-action:is(:hover, :focus-visible) {
+  color: var(--footer-ink);
+}
+.footer-nav a:is(:hover, :focus-visible) {
+  color: var(--footer-muted);
+}
+.site-footer :focus-visible {
+  outline-color: var(--footer-ink);
+}
+/* The copyright sits at the far left of the row, across from the nav. */
+.footer-aside {
+  order: -1;
+  margin-right: auto;
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+}
+.footer-copy {
+  font-size: var(--fs-fine);
+  color: var(--footer-muted);
+}
+@media (min-width: 1040px) {
+  .footer-cta {
+    padding-block: 128px 96px;
+  }
+  .footer-main:first-child {
+    padding-top: 64px;
+  }
+}
+@media (max-width: 760px) {
+  .footer-main {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .footer-nav {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-auto-columns: auto;
+    gap: 24px 16px;
+  }
+  .footer-nav a {
+    min-height: 48px;
+  }
+  /* Stacked, it goes back under the nav. */
+  .footer-aside {
+    order: 0;
+    margin-right: 0;
+  }
+}

@@ -1,0 +1,45 @@
+import type { ComponentProps } from 'react'
+import { cn } from '@/lib/cn'
+
+const variants = {
+  solid: 'bg-primary text-on-primary hover:bg-primary-hover',
+  soft: 'bg-fill text-fg hover:bg-fill-hover',
+  outline: 'bg-transparent text-fg shadow-[inset_0_0_0_1px_var(--line-strong)] hover:bg-fill',
+  ghost: 'bg-transparent text-fg hover:bg-fill',
+} as const
+
+const sizes = {
+  sm: 'h-6 gap-1 px-2 text-[12px]',
+  md: 'h-8 gap-2 px-3 text-[12px]',
+  lg: 'h-12 gap-2 px-6 text-[16px]',
+} as const
+
+const shapes = {
+  rounded: { sm: 'rounded-lg', md: 'rounded-lg', lg: 'rounded-xl' },
+  pill: { sm: 'rounded-full', md: 'rounded-full', lg: 'rounded-full' },
+} as const
+
+export interface ButtonProps extends ComponentProps<'button'> {
+  variant?: keyof typeof variants
+  size?: keyof typeof sizes
+  shape?: keyof typeof shapes
+}
+
+/** A monochrome button that squeezes slightly when pressed and springs back on release. */
+export function Button({ variant = 'solid', size = 'md', shape = 'rounded', type = 'button', className, ...props }: ButtonProps) {
+  return (
+    <button
+      type={type}
+      className={cn(
+        'inline-flex shrink-0 cursor-pointer select-none items-center justify-center whitespace-nowrap font-medium leading-none',
+        'transition-[background-color,box-shadow,scale] duration-300 ease-spring active:scale-[0.95] active:duration-100 active:ease-glide',
+        'disabled:pointer-events-none disabled:opacity-50',
+        variants[variant],
+        sizes[size],
+        shapes[shape][size],
+        className,
+      )}
+      {...props}
+    />
+  )
+}
