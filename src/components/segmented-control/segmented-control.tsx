@@ -64,7 +64,7 @@ export function SegmentedControl<T extends string = string>({
     defaultValue: defaultValue ?? firstEnabled,
     onChange: (v) => v !== undefined && onValueChange?.(v),
   })
-  const { containerRef, rect, animate } = useIndicator<HTMLDivElement>(value ?? null)
+  const { containerRef, rect, animate } = useIndicator<HTMLDivElement>(value ?? null, `${variant}-${size}-${shape}`)
   const s = sizes[size]
   const pill = shape === 'pill'
   const current = options.findIndex((o) => o.value === value)

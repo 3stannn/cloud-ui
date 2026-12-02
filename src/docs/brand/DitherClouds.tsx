@@ -1,7 +1,8 @@
 // Dithered cloud bank for the hero backdrop: a WebGL fragment shader draws cumulus puffs lit from
 // the upper left, then an 8x8 Bayer matrix snaps every 4px cell to one of three theme colors (sky, cloud, shade).
-// Monochrome: colors are --canvas mixed toward --fg, so it follows the active theme. The clouds drift slowly;
-// with reduced motion they hold still. Without WebGL the hero keeps its flat sky color.
+// Monochrome: colors are --canvas mixed toward --fg, so it follows the active theme. The clouds drift slowly
+// (faster while `boost` is on).
+// With reduced motion everything holds still. Without WebGL the hero keeps its flat sky color.
 import { useEffect, useRef } from 'react'
 import { useReducedMotion } from '@/hooks/use-reduced-motion'
 
@@ -20,7 +21,7 @@ precision highp float;
 uniform vec2 u_res;     // canvas size in device pixels
 uniform float u_cell;   // dither cell in device pixels
 uniform float u_scale;  // cloud bank size; 1 = sized to the canvas height
-uniform float u_time;
+uniform float u_drift;  // seconds scaled by drift speed, for moving the clouds
 uniform vec3 u_sky;
 uniform vec3 u_cloud;
 uniform vec3 u_shade;
@@ -65,7 +66,7 @@ const vec2 LIGHT = vec2(-0.6, 0.8); // from the upper left
 // on top for towers. x: density (> 0 inside), y: how much the nearest puff faces away from the
 // light, z: crevice between two puffs. p is in canvas heights, y = 0 at the bottom edge.
 vec3 clouds(vec2 p) {
-  float x = p.x + u_time * 0.012;
+  float x = p.x + u_drift * 0.012;
   // Wobble the sample point so every puff edge gets small cauliflower bumps.
   vec2 b = vec2(x + (billow(vec2(x, p.y) * 7.0) - 0.35) * 0.07,
                 p.y + (billow(vec2(x, p.y) * 7.0 + vec2(3.0, 7.0)) - 0.35) * 0.07);
@@ -172,12 +173,19 @@ export interface DitherCloudsProps {
   /** Size of the cloud bank relative to the canvas height. Below 1 the clouds sit lower and smaller. */
   scale?: number
   tones?: CloudTones
+  /** Drift speed relative to the hero's. */
+  speed?: number
+  /** Eases the drift up to triple speed while true, e.g. while the card it sits in is hovered. */
+  boost?: boolean
 }
 
-export default function DitherClouds({ className, scale = 1, tones = PAGE_TONES }: DitherCloudsProps) {
+export default function DitherClouds({ className, scale = 1, tones = PAGE_TONES, speed = 1, boost = false }: DitherCloudsProps) {
   const ref = useRef<HTMLCanvasElement>(null)
   const reduced = useReducedMotion()
   const { sky, cloud, shade } = tones
+  // Read every frame, so changing them doesn't rebuild the GL program.
+  const drive = useRef({ speed, boost })
+  drive.current = { speed, boost }
 
   useEffect(() => {
     const canvas = ref.current
@@ -206,7 +214,7 @@ export default function DitherClouds({ className, scale = 1, tones = PAGE_TONES 
       res: gl.getUniformLocation(prog, 'u_res'),
       cell: gl.getUniformLocation(prog, 'u_cell'),
       scale: gl.getUniformLocation(prog, 'u_scale'),
-      time: gl.getUniformLocation(prog, 'u_time'),
+      drift: gl.getUniformLocation(prog, 'u_drift'),
       sky: gl.getUniformLocation(prog, 'u_sky'),
       cloud: gl.getUniformLocation(prog, 'u_cloud'),
       shade: gl.getUniformLocation(prog, 'u_shade'),
@@ -219,9 +227,10 @@ export default function DitherClouds({ className, scale = 1, tones = PAGE_TONES 
       gl.uniform3fv(u.shade, c.shade)
     }
 
-    let time = 0
+    let drift = 0
+    let gear = 1 // eased boost multiplier
     const draw = () => {
-      gl.uniform1f(u.time, time)
+      gl.uniform1f(u.drift, drift)
       gl.drawArrays(gl.TRIANGLES, 0, 3)
     }
 
@@ -272,7 +281,8 @@ export default function DitherClouds({ className, scale = 1, tones = PAGE_TONES 
       last = now
       if (!visible || document.hidden) return
       acc += dt
-      time += dt / 1000
+      gear += ((drive.current.boost ? 3 : 1) - gear) * Math.min(1, dt / 400)
+      drift += (dt / 1000) * drive.current.speed * gear
       if (acc < 1000 / FPS) return
       acc = 0
       draw()

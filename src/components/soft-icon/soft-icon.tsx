@@ -506,8 +506,8 @@ export function SoftGlyph({ icon, on = false, variant = 'soft', onVariant = vari
 
 const sizes = {
   sm: { button: 'size-6', icon: 'size-4' },
-  md: { button: 'size-8', icon: 'size-6' },
-  lg: { button: 'size-12', icon: 'size-8' },
+  md: { button: 'size-8', icon: 'size-4' },
+  lg: { button: 'size-12', icon: 'size-4' },
 } as const
 
 export interface SoftIconProps extends Omit<ComponentProps<'button'>, 'children' | 'onChange'> {

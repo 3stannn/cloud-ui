@@ -6,9 +6,9 @@ import { prefersReducedMotion } from '@/lib/motion'
 // Icon only: a circle. With a label or count: a pill the same heights as Button.
 // Both are fully round, so the ring that pops out of the heart stays concentric with the button.
 const sizes = {
-  sm: { icon: 'size-6', pill: 'h-6 gap-1 px-2 text-[12px]', heart: 'size-3' },
+  sm: { icon: 'size-6', pill: 'h-6 gap-1 px-2 text-[12px]', heart: 'size-4' },
   md: { icon: 'size-8', pill: 'h-8 gap-2 px-3 text-[12px]', heart: 'size-4' },
-  lg: { icon: 'size-12', pill: 'h-12 gap-2 px-6 text-[16px]', heart: 'size-6' },
+  lg: { icon: 'size-12', pill: 'h-12 gap-2 px-6 text-[16px]', heart: 'size-4' },
 } as const
 
 // Lucide "heart".

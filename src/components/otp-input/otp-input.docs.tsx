@@ -28,7 +28,7 @@ function OtpInputDemo({ options }: { options: OptionValues }) {
         onResult={(accepted) => {
           if (accepted) {
             playDing()
-            window.setTimeout(() => setRound((r) => r + 1), 1600)
+            window.setTimeout(() => setRound((r) => r + 1), 2800)
           } else playBuzz()
         }}
       />
@@ -47,7 +47,7 @@ const otpInput: ComponentEntry = {
   name: 'OTP Input',
   category: 'Forms',
   file: 'components/otp-input/otp-input.tsx',
-  description: 'A one-time code, one digit per slot, with paste and autofill. A right code fills the slots in with a ding; a wrong one shakes the row clear with a buzz.',
+  description: 'A one-time code, one digit per slot, with paste and autofill. A right code fills the slots in with a ding and draws them together into a verified check; a wrong one shakes the row clear with a buzz.',
   options: [
     {
       id: 'length',

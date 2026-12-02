@@ -45,3 +45,7 @@ desktop.ini
 
 # Claude Code (shared config like launch.json stays tracked)
 .claude/settings.local.json
+
+# Package build (npm run build:lib) and npm pack tarballs
+lib/
+*.tgz

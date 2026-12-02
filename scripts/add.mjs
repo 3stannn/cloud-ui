@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Copy ThockUI components, sounds or hooks, with everything they import, into another project.
+// Copy CloudUI components, sounds or hooks, with everything they import, into another project.
 //
 //   npm run add -- button --to ../my-app/src
 //   npm run add -- click --to ../my-app/src
@@ -19,7 +19,7 @@ import { dirname, join, posix, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const SRC = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'src')
-const THEME = 'styles/thock-ui.css'
+const THEME = 'styles/cloud-ui.css'
 
 const args = process.argv.slice(2)
 const flag = (name) => args.includes(name)
@@ -108,5 +108,5 @@ for (const file of [...files].sort()) {
 
 console.log(`\n${copied} file(s) copied.`)
 if (packages.size) console.log(`Install: npm i ${[...packages].join(' ')}`)
-console.log(`Import the tokens once, after Tailwind:  @import "tailwindcss";  @import "./styles/thock-ui.css";`)
+console.log(`Import the tokens once, after Tailwind:  @import "tailwindcss";  @import "./styles/cloud-ui.css";`)
 console.log(`Imports use the "@/" alias for src/ (tsconfig "paths" + your bundler's alias).`)

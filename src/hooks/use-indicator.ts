@@ -13,12 +13,30 @@ export interface IndicatorRect {
  * `animate` turns true one frame after the first measurement, so the indicator
  * appears in place on load and only glides on later changes.
  *
- *   const { containerRef, rect, animate } = useIndicator<HTMLDivElement>(value)
+ * Pass `look` (e.g. `${variant}-${size}`) and a change to it snaps instead of gliding: the
+ * indicator's shape and colour swap at once, so its position and width must too. `snapping` is true
+ * for those frames, to turn off other transitions that would lag behind (like text colour).
+ *
+ *   const { containerRef, rect, animate } = useIndicator<HTMLDivElement>(value, `${variant}-${size}`)
  */
-export function useIndicator<T extends HTMLElement>(activeKey: string | null) {
+export function useIndicator<T extends HTMLElement>(activeKey: string | null, look?: string) {
   const containerRef = useRef<T>(null)
   const [rect, setRect] = useState<IndicatorRect | null>(null)
-  const [animate, setAnimate] = useState(false)
+  const [ready, setReady] = useState(false)
+
+  // Set during render (not in an effect) so the first commit with the new look already has motion off.
+  const [prevLook, setPrevLook] = useState(look)
+  const [snap, setSnap] = useState(0) // > 0 while snapping; bumps on each switch so a quick second one restarts the frames
+  if (prevLook !== look) {
+    setPrevLook(look)
+    setSnap((n) => n + 1)
+  }
+  useEffect(() => {
+    if (!snap) return
+    // Two frames: the first lets the resize observer re-measure, the second turns motion back on.
+    let id = requestAnimationFrame(() => (id = requestAnimationFrame(() => setSnap(0))))
+    return () => cancelAnimationFrame(id)
+  }, [snap])
 
   const measure = useCallback(() => {
     const container = containerRef.current
@@ -37,7 +55,8 @@ export function useIndicator<T extends HTMLElement>(activeKey: string | null) {
     const container = containerRef.current
     if (!container) return
     const ro = new ResizeObserver(measure)
-    ro.observe(container)
+    // Border box, so a padding change (which moves every child) also re-measures.
+    ro.observe(container, { box: 'border-box' })
     container.querySelectorAll('[data-indicator-key]').forEach((el) => ro.observe(el))
     // Fonts change label widths after load.
     document.fonts?.ready.then(measure).catch(() => {})
@@ -45,10 +64,10 @@ export function useIndicator<T extends HTMLElement>(activeKey: string | null) {
   }, [measure])
 
   useEffect(() => {
-    if (!rect || animate) return
-    const id = requestAnimationFrame(() => setAnimate(true))
+    if (!rect || ready) return
+    const id = requestAnimationFrame(() => setReady(true))
     return () => cancelAnimationFrame(id)
-  }, [rect, animate])
+  }, [rect, ready])
 
-  return { containerRef, rect, animate }
+  return { containerRef, rect, animate: ready && snap === 0, snapping: snap > 0 }
 }

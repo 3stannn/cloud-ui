@@ -1,8 +1,44 @@
-# ThockUI
+# CloudUI
 
 Synthesized UI sounds for React, built on the Web Audio API. No audio files: every sound is a few lines of code you copy into your project and own.
 
 Components are being added one at a time, monochrome, starting with Button. Components have no sound unless one is added on purpose.
+
+## Install
+
+CloudUI needs React 19 and Tailwind CSS v4.
+
+```sh
+npm i cloud-ui
+# or: pnpm add cloud-ui / yarn add cloud-ui / bun add cloud-ui
+```
+
+Add the styles to your main CSS file, right after Tailwind:
+
+```css
+@import "tailwindcss";
+@import "cloud-ui/styles";
+```
+
+Use the components:
+
+```tsx
+import { Button } from 'cloud-ui'
+
+function App() {
+  return <Button>My Button</Button>
+}
+```
+
+## Publish the package
+
+```sh
+npm run build:lib   # builds lib/ (index.js, types, styles.css)
+npm pack            # optional: a .tgz to install into a test app first
+npm publish         # runs typecheck and build:lib first
+```
+
+`src/index.ts` lists everything the package exports. `lib/styles.css` is made from `src/styles/cloud-ui.css` plus any component CSS, with an `@source` line so the user's Tailwind builds the classes the components use.
 
 ## Run the playground
 
@@ -261,7 +297,7 @@ The **Icons** page (`/icons`) shows all 2,000+ Lucide icons as Soft Icons. Press
 
 **Engine** (`src/lib/sound.ts`): shared AudioContext, global mute and volume, stereo placement, offline rendering, `.wav` export, envelope, noise and material helpers.
 
-**Components** (`src/components/<name>/`): Badge, Button, Checkbox, Dropdown, Input, Like Button, OTP Input, Rolling Counter, Segmented Control, Slider, Soft Icon, Status Dot, Toggle.
+**Components** (`src/components/<name>/`): Accordion, Alert, Avatar, Badge, Button, Checkbox, Color Picker, Copy Button, Dropdown, Input, Kbd, Like Button, Modal, Number Field, OTP Input, Pagination, Popover, Progress Bar, Radio Group, Rim Button, Rolling Counter, Segmented Control, Select, Separator, Skeleton, Slider, Soft Icon, Spinner, Status Dot, Tabs, Textarea, Toast, Toggle, Tooltip.
 
 **Sounds** (`src/sounds/<name>/`): Buzz, Click, Ding, Hover, Pop, Slider, Squish, Thock.
 

@@ -13,17 +13,14 @@ const sortOptions = [
 
 function DropdownDemo({ options }: { options: OptionValues }) {
   return (
-    // Sits a little above center so the open menu stays inside the preview.
-    <div className="mb-28">
-      <Dropdown
-        options={sortOptions}
-        placeholder="Sort by"
-        label="Sort by"
-        size={options.size as DropdownProps['size']}
-        variant={options.variant as DropdownProps['variant']}
-        onHighlightChange={() => playHover()}
-      />
-    </div>
+    <Dropdown
+      options={sortOptions}
+      placeholder="Sort by"
+      label="Sort by"
+      size={options.size as DropdownProps['size']}
+      variant={options.variant as DropdownProps['variant']}
+      onHighlightChange={() => playHover()}
+    />
   )
 }
 
@@ -72,6 +69,7 @@ const dropdown: ComponentEntry = {
     },
   ],
   sound: 'hover',
+  overlay: 160,
   Demo: DropdownDemo,
   Thumb: DropdownThumb,
   usage: (values) =>

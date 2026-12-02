@@ -11,9 +11,9 @@ const COPIED: SoftIconShape = { from: COPY, to: softIcons.add.to, match: 'neares
 
 // With a label: Button's own sizes. Icon only: a square the same height, or a circle as a pill.
 const sizes = {
-  sm: { icon: 'size-3', square: 'size-6 px-0' },
+  sm: { icon: 'size-4', square: 'size-6 px-0' },
   md: { icon: 'size-4', square: 'size-8 px-0' },
-  lg: { icon: 'size-6', square: 'size-12 px-0' },
+  lg: { icon: 'size-4', square: 'size-12 px-0' },
 } as const
 
 export interface CopyButtonProps extends Omit<ButtonProps, 'children' | 'onCopy'> {

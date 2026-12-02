@@ -4,6 +4,7 @@ import { Input } from '@/components/input/input'
 import { SegmentedControl } from '@/components/segmented-control/segmented-control'
 import { glyph, SoftGlyph, SoftIcon, softIcons, type SoftIconShape, type SoftIconVariant } from '@/components/soft-icon/soft-icon'
 import { cn } from '@/lib/cn'
+import { playSquish } from '@/sounds/squish/squish'
 import { Snippet } from './code-viewer'
 import { findPartners, label, lucideIcons, softPaths, toPaths, type LucideIcon } from './lucide'
 
@@ -24,6 +25,33 @@ const SET: { key: keyof typeof softIcons; from: string; to: string }[] = [
 /** One icon on its own square: 80px, rounded 16px, on the surface gray. */
 const TILE = 'size-20 rounded-2xl bg-surface text-fg hover:bg-surface-hover [&>svg]:size-6'
 
+/** Square tiles that share a row evenly: at least 80px, stretched so the row reaches the edge. */
+const GRID = 'grid grid-cols-[repeat(auto-fill,minmax(80px,1fr))] gap-2'
+
+/**
+ * Caps a grid's scroll area at five rows of tiles. Tiles are square and stretch with the width,
+ * so a row's height is measured from a tile whenever the area resizes. Until then, 5 × 88px.
+ */
+function useFiveRows() {
+  const ref = useRef<HTMLDivElement>(null)
+  const [maxHeight, setMaxHeight] = useState<number>()
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const observer = new ResizeObserver(() => {
+      const tile = el.querySelector('li')
+      // A row is one tile plus the 8px gap below it.
+      if (tile) setMaxHeight(5 * (tile.getBoundingClientRect().height + 8))
+    })
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
+  return { ref, style: maxHeight ? { maxHeight } : undefined }
+}
+
+type IconSize = '16' | '24'
+const ICON_SIZE: Record<IconSize, string> = { '16': '[&>svg]:size-4', '24': '[&>svg]:size-6' }
+
 const byName = new Map(lucideIcons.map((i) => [i.name, i]))
 const partners = findPartners(lucideIcons.map((i) => i.name))
 
@@ -31,9 +59,9 @@ export default function IconsPage() {
   const [variant, setVariant] = useState<SoftIconVariant>('soft')
 
   useEffect(() => {
-    document.title = 'Icons · ThockUI'
+    document.title = 'Icons · CloudUI'
     return () => {
-      document.title = 'ThockUI'
+      document.title = 'CloudUI'
     }
   }, [])
 
@@ -88,6 +116,8 @@ export default function IconsPage() {
 
 function AllIcons({ variant }: { variant: SoftIconVariant }) {
   const [query, setQuery] = useState('')
+  const [size, setSize] = useState<IconSize>('24')
+  const rows = useFiveRows()
   const search = useDeferredValue(query.trim().toLowerCase().replace(/\s+/g, '-'))
   const shown = useMemo(() => (search ? lucideIcons.filter((i) => i.name.includes(search)) : lucideIcons), [search])
 
@@ -97,22 +127,27 @@ function AllIcons({ variant }: { variant: SoftIconVariant }) {
         All icons
       </h2>
       <p className="mt-1 max-w-[60ch] text-[12px] text-muted text-pretty">
-        Every Lucide icon, made soft: shapes fill in, and whatever sits inside them is cut out. Press one and it turns into its other state, like bell to bell off or lock to unlocked. Icons without one fill
-        in or empty out.
+        Every Lucide icon, made soft: shapes fill in, and whatever sits inside them is cut out. Press one and it turns into its other state, like bell to bell off or lock to unlocked.
       </p>
 
       <div className="mt-4 flex flex-wrap items-center gap-3">
-        <Input type="search" placeholder="Search icons" aria-label="Search icons" value={query} onChange={(e) => setQuery(e.target.value)} className="w-full sm:w-64" />
-        <span className="text-[12px] text-muted">
-          {shown.length.toLocaleString()} {shown.length === 1 ? 'icon' : 'icons'}
-        </span>
+        <SegmentedControl
+          label="Icon size"
+          options={[
+            { value: '16', label: '16px' },
+            { value: '24', label: '24px' },
+          ]}
+          value={size}
+          onValueChange={setSize}
+        />
+        <SearchBar query={query} onQueryChange={setQuery} count={shown.length} label="Search icons" />
       </div>
 
-      <div className="mt-4 max-h-[calc(5*88px)] overflow-y-auto">
+      <div {...rows} className="mt-4 max-h-[calc(5*88px)] overflow-y-auto">
         {shown.length ? (
-          <ul className="flex flex-wrap gap-2">
+          <ul className={GRID}>
             {shown.map((entry) => (
-              <IconTile key={entry.name} entry={entry} variant={variant} />
+              <IconTile key={entry.name} entry={entry} variant={variant} size={size} />
             ))}
           </ul>
         ) : (
@@ -120,6 +155,37 @@ function AllIcons({ variant }: { variant: SoftIconVariant }) {
         )}
       </div>
     </section>
+  )
+}
+
+const clearIcon = glyph('M18 6 6 18', 'M6 6l12 12')
+
+/** The icon count and search, pushed to the right end of a toolbar row. */
+function SearchBar({ query, onQueryChange, count, label }: { query: string; onQueryChange: (q: string) => void; count: number; label: string }) {
+  const input = useRef<HTMLInputElement>(null)
+  return (
+    <div className="flex w-full items-center gap-3 sm:ml-auto sm:w-auto">
+      <span className="shrink-0 text-[12px] text-muted">
+        {count.toLocaleString()} {count === 1 ? 'icon' : 'icons'}
+      </span>
+      <div className="relative min-w-0 flex-1 sm:w-64 sm:flex-none">
+        <Input ref={input} type="search" placeholder="Search icons" aria-label={label} value={query} onChange={(e) => onQueryChange(e.target.value)} className="w-full pr-8" />
+        {query && (
+          <button
+            type="button"
+            aria-label="Clear search"
+            onClick={(e) => {
+              playSquish({ bend: -3, pitch: -2 }, e.currentTarget)
+              onQueryChange('')
+              input.current?.focus()
+            }}
+            className="absolute right-1 top-1 inline-flex size-6 cursor-pointer items-center justify-center rounded-sm text-muted transition-[background-color,color,scale] duration-300 ease-spring hover:bg-fill hover:text-fg active:scale-90 active:duration-100"
+          >
+            <SoftGlyph icon={clearIcon} size={12} />
+          </button>
+        )}
+      </div>
+    </div>
   )
 }
 
@@ -145,15 +211,15 @@ function whenVisible(el: Element, run: () => void) {
   return () => observer?.unobserve(el)
 }
 
-function IconTile({ entry, variant }: { entry: LucideIcon; variant: SoftIconVariant }) {
+function IconTile({ entry, variant, size }: { entry: LucideIcon; variant: SoftIconVariant; size: IconSize }) {
   const ref = useRef<HTMLLIElement>(null)
   const [live, setLive] = useState(false)
 
   useEffect(() => (live || !ref.current ? undefined : whenVisible(ref.current, () => setLive(true))), [live])
 
   return (
-    <li ref={ref} className="size-20">
-      {live ? <LiveTile entry={entry} variant={variant} /> : <div className="size-20 rounded-2xl bg-surface" />}
+    <li ref={ref} className="aspect-square">
+      {live ? <LiveTile entry={entry} variant={variant} size={size} /> : <div className="size-full rounded-2xl bg-surface" />}
     </li>
   )
 }
@@ -161,24 +227,22 @@ function IconTile({ entry, variant }: { entry: LucideIcon; variant: SoftIconVari
 /** Soft paths fill the gaps Lucide leaves around badges and slashes; line keeps Lucide's own. */
 const pathsFor = (icon: LucideIcon, variant: SoftIconVariant) => (variant === 'soft' ? softPaths(icon) : toPaths(icon.node))
 
-function LiveTile({ entry, variant }: { entry: LucideIcon; variant: SoftIconVariant }) {
+function LiveTile({ entry, variant, size }: { entry: LucideIcon; variant: SoftIconVariant; size: IconSize }) {
   const partner = byName.get(partners.get(entry.name) ?? '')
-  // With a partner it morphs into it; without one, the same icon changes look: soft empties to line, line fills to soft.
-  const pressedVariant: SoftIconVariant = partner ? variant : variant === 'soft' ? 'line' : 'soft'
+  // With a partner it morphs into it; without one, it keeps its look and only gives a squish.
   const shape = useMemo<SoftIconShape>(
-    () => ({ from: pathsFor(entry, variant), to: pathsFor(partner ?? entry, pressedVariant), match: 'nearest' }),
-    [entry, partner, variant, pressedVariant],
+    () => ({ from: pathsFor(entry, variant), to: pathsFor(partner ?? entry, variant), match: 'nearest' }),
+    [entry, partner, variant],
   )
-  const title = partner ? `${label(entry.name)} to ${label(partner.name).toLowerCase()}` : `${label(entry.name)}, ${variant === 'soft' ? 'empties out' : 'fills in'}`
+  const title = partner ? `${label(entry.name)} to ${label(partner.name).toLowerCase()}` : label(entry.name)
 
   return (
     <SoftIcon
       icon={shape}
       variant={variant}
-      pressedVariant={pressedVariant}
       aria-label={label(entry.name)}
       title={title}
-      className={TILE}
+      className={cn(TILE, 'size-full', ICON_SIZE[size])}
     />
   )
 }
@@ -193,6 +257,7 @@ function Maker({ variant }: { variant: SoftIconVariant }) {
   const [slot, setSlot] = useState<Slot>('from')
   const [pressed, setPressed] = useState(false)
   const [query, setQuery] = useState('')
+  const rows = useFiveRows()
   const search = useDeferredValue(query.trim().toLowerCase().replace(/\s+/g, '-'))
   const shown = useMemo(() => (search ? lucideIcons.filter((i) => i.name.includes(search)) : lucideIcons), [search])
 
@@ -254,22 +319,20 @@ const ${id}: SoftIconShape = {
         <SegmentedControl
           label="Pick for"
           options={[
-            { value: 'from', label: `Start: ${label(names.from)}` },
-            { value: 'to', label: `End: ${label(names.to)}` },
+            { value: 'from', label: <span className="truncate" title={label(names.from)}>Start: {label(names.from)}</span> },
+            { value: 'to', label: <span className="truncate" title={label(names.to)}>End: {label(names.to)}</span> },
           ]}
           value={slot}
           onValueChange={setSlot}
+          className="w-full sm:w-120"
         />
-        <Input type="search" placeholder="Search icons" aria-label="Search icons to pick" value={query} onChange={(e) => setQuery(e.target.value)} className="w-full sm:w-64" />
-        <span className="text-[12px] text-muted">
-          {shown.length.toLocaleString()} {shown.length === 1 ? 'icon' : 'icons'}
-        </span>
+        <SearchBar query={query} onQueryChange={setQuery} count={shown.length} label="Search icons to pick" />
       </div>
 
       {/* Each icon is drawn the first time it scrolls into view, like the tiles in All icons. */}
-      <div className="mt-4 max-h-[calc(5*88px)] overflow-y-auto">
+      <div {...rows} className="mt-4 max-h-[calc(5*88px)] overflow-y-auto">
         {shown.length ? (
-          <ul className="flex flex-wrap gap-2">
+          <ul className={GRID}>
             {shown.map((entry) => {
               const { name } = entry
               const current = names[slot] === name
@@ -283,7 +346,7 @@ const ${id}: SoftIconShape = {
                     aria-pressed={current}
                     onClick={() => pick(name)}
                     className={cn(
-                      'grid size-20 cursor-pointer place-items-center rounded-2xl transition-[background-color,color,scale] duration-300 ease-spring active:scale-95 active:duration-100',
+                      'grid aspect-square w-full cursor-pointer place-items-center rounded-2xl transition-[background-color,color,scale] duration-300 ease-spring active:scale-95 active:duration-100',
                       current
                         ? 'bg-primary text-on-primary'
                         : other

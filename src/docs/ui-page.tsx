@@ -6,10 +6,12 @@ import { playClick } from '@/sounds/click/click'
 import { ThemeScope, useTheme } from '@/hooks/use-theme'
 import { cn } from '@/lib/cn'
 import { Button, Hero, Icon } from './brand'
+import { BuddyPerch } from './buddy'
 import DitherClouds, { NIGHT_TONES, PAGE_TONES, type CloudTones } from './brand/DitherClouds'
 import { Snippet } from './code-viewer'
 import { navigate } from './router'
 import { componentEntries, defaultOptions, isPro, type ComponentEntry } from './registry'
+import { Stage } from './stage'
 
 const NAV = [
   { title: 'Components', items: [{ id: 'components', label: 'All components' }] },
@@ -85,7 +87,7 @@ export function UiPage() {
         </div>
       </div>
       <div className="container wide mt-(--section-space)">
-        <Pricing />
+        <Pricing perched={onPricing} />
       </div>
     </>
   )
@@ -153,7 +155,7 @@ function SectionTitle({ id, title, lede }: { id: string; title: ReactNode; lede?
 
 const STEPS = [
   { title: 'Add the helpers', body: 'Two tiny packages merge class names. React 19 and Tailwind CSS v4 are assumed.', code: 'npm i clsx tailwind-merge' },
-  { title: 'Import the tokens', body: 'Copy src/styles/thock-ui.css and import it right after Tailwind.', code: '@import "tailwindcss";\n@import "./styles/thock-ui.css";' },
+  { title: 'Import the tokens', body: 'Copy src/styles/cloud-ui.css and import it right after Tailwind.', code: '@import "tailwindcss";\n@import "./styles/cloud-ui.css";' },
   { title: 'Copy what you need', body: 'Use the Code view on the docs, or copy a file with everything it imports from a clone of this repo.', code: 'npm run add -- click --to ../app/src' },
 ]
 
@@ -216,14 +218,14 @@ const PRO: Plan = {
   name: 'Pro',
   badge: 'Lifetime',
   blurb: 'Every component, now and later.',
-  price: '$20',
+  price: '$19.99',
   per: 'USD, one-time',
   features: ['Everything in Free', 'Every Pro component', 'All future Pro components', 'No subscription, no renewals'],
   cta: { label: 'Get Pro', href: '/pro', arrow: true },
   note: 'Pay once, yours for good',
 }
 
-function Pricing() {
+function Pricing({ perched }: { perched: boolean }) {
   const { mode } = useTheme()
   // Pro flips to the opposite theme, so it stands out while staying monochrome.
   const proTheme = mode === 'dark' ? 'light' : 'dark'
@@ -232,12 +234,14 @@ function Pricing() {
       <SectionTitle id="pricing-title" title="Pricing" lede="Start free. Pay once for Pro and keep it." />
       <ul className="mt-8 grid w-full gap-4 text-left sm:grid-cols-2">
         <li className="grid">
-          <PlanCard plan={FREE} className="bg-surface shadow-[inset_0_0_0_1px_var(--line)]" />
+          <PlanCard plan={FREE} className="bg-surface" />
         </li>
-        <li className="grid">
+        <li className="relative grid">
           <ThemeScope theme={proTheme} className="grid rounded-card">
             <PlanCard plan={PRO} clouds={proTheme === 'dark' ? NIGHT_TONES : PAGE_TONES} />
           </ThemeScope>
+          {/* While Pricing is on screen the site's cloud buddy flies up here and sits on the top edge, in the page's own colors (outside the card, so it isn't clipped). */}
+          <BuddyPerch active={perched} className="pointer-events-none absolute -top-8 right-8 z-10 pointer-coarse:hidden" />
         </li>
       </ul>
     </section>
@@ -246,13 +250,30 @@ function Pricing() {
 
 /**
  * Text sits 24px in (8 + 16); the button sits 8px in, so its corners are the card's minus 8.
- * With `clouds`, a dithered cloud bank rises behind the button.
+ * With `clouds`, a dithered cloud bank rises behind the button; it drifts faster while the card is hovered.
  */
 function PlanCard({ plan, clouds, className }: { plan: Plan; clouds?: CloudTones; className?: string }) {
   const featured = Boolean(clouds)
+  // Hovering or focusing the featured card speeds its clouds up.
+  const [lively, setLively] = useState(false)
   return (
-    <article aria-labelledby={`plan-${plan.id}`} className={cn('relative isolate flex flex-col overflow-hidden rounded-card p-2', className)}>
-      {clouds && <DitherClouds tones={clouds} className="absolute inset-0 -z-10 size-full" />}
+    <article
+      aria-labelledby={`plan-${plan.id}`}
+      className={cn('relative isolate flex flex-col overflow-hidden rounded-card p-2', className)}
+      onPointerEnter={featured ? () => setLively(true) : undefined}
+      onPointerLeave={featured ? () => setLively(false) : undefined}
+      onFocus={featured ? () => setLively(true) : undefined}
+      onBlur={featured ? () => setLively(false) : undefined}
+    >
+      {clouds && <DitherClouds tones={clouds} speed={2} boost={lively} className="absolute inset-0 -z-10 size-full" />}
+      {featured && (
+        // A soft glow along the top edge, with a faint highlight line. It takes the card's text color,
+        // so it's white on the dark card and dark on the light one.
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-32 bg-[radial-gradient(ellipse_at_top,color-mix(in_oklab,var(--fg)_22%,transparent),transparent_70%)] before:absolute before:inset-x-8 before:top-0 before:h-px before:bg-[linear-gradient(90deg,transparent,color-mix(in_oklab,var(--fg)_55%,transparent),transparent)]"
+        />
+      )}
       <div className="flex flex-1 flex-col p-4">
         <div className="flex items-center justify-between gap-2">
           <h3 id={`plan-${plan.id}`} className="t-h3">
@@ -293,7 +314,7 @@ function PlanCard({ plan, clouds, className }: { plan: Plan; clouds?: CloudTones
           href={plan.cta.href}
           variant="quiet"
           icon={plan.cta.arrow ? 'arrow' : undefined}
-          className="mt-24 flex w-full rounded-[calc(var(--card-radius)-8px)] bg-raised text-fg shadow-[inset_0_0_0_1px_var(--line-strong)] hover:bg-fill"
+          className="mt-24 flex w-full rounded-[calc(var(--card-radius)-8px)] bg-fill text-fg shadow-none hover:bg-fill-hover"
         >
           {plan.cta.label}
         </Button>
@@ -338,11 +359,17 @@ function Components() {
 function ComponentCard({ entry }: { entry: ComponentEntry }) {
   const href = `/components/${entry.id}`
   return (
-    <article aria-labelledby={`card-${entry.id}`} className="group">
-      <div className="relative grid aspect-16/10 place-items-center overflow-hidden rounded-3xl bg-surface shadow-[inset_0_0_0_1px_var(--line)] transition-[background-color] duration-300 has-[>a:hover]:bg-surface-hover">
+    // Lifted while something inside has focus, so an opened menu floats over the cards below.
+    // At rest the card crops what runs past its edge (e.g. the Color Picker thumb).
+    <article aria-labelledby={`card-${entry.id}`} className="group relative focus-within:z-10">
+      <div className="relative aspect-16/10 rounded-3xl not-focus-within:overflow-clip bg-surface shadow-[inset_0_0_0_1px_var(--line)] transition-[background-color] duration-300 has-[>a:hover]:bg-surface-hover">
         {/* The card's background is a link too; it sits behind the component, so the component stays usable. */}
         <a href={href} tabIndex={-1} aria-hidden="true" className="absolute inset-0 rounded-[inherit]" />
-        <div className="relative">{entry.Thumb ? <entry.Thumb /> : <entry.Demo options={defaultOptions(entry)} />}</div>
+        {/* The same 32px clear on every side of every card; bigger demos shrink to fit inside it. pointer-events
+            pass through the empty stage to the link, and come back on the demo itself. */}
+        <Stage fitHeight className="pointer-events-none absolute inset-0 p-8 *:pointer-events-auto">
+          {entry.Thumb ? <entry.Thumb /> : <entry.Demo options={defaultOptions(entry)} />}
+        </Stage>
       </div>
       <div className="mt-2 flex items-center justify-between gap-3 px-1">
         <div className="flex min-w-0 items-center gap-2">

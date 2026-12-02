@@ -186,6 +186,37 @@ export function ColorPicker({
     update({ h: clamp(Math.round(by[e.key]), 0, 360) })
   }
 
+  /* Hex: typed digits show as they are; six valid ones apply right away, three apply on leaving. */
+  const [draft, setDraft] = useState<string | null>(null)
+
+  const applyHex = (digits: string) => {
+    const n = normalizeHex(digits)
+    if (!n) return
+    const next = hexToHsv(n, latest.current)!
+    latest.current = next
+    setHsv(next)
+    if (n !== hex) setValue(n)
+  }
+
+  const onHexChange = (raw: string) => {
+    const digits = raw.replace(/[^0-9a-f]/gi, '').slice(0, 6).toUpperCase()
+    setDraft(digits)
+    if (digits.length === 6) applyHex(digits)
+  }
+
+  const cancelHex = useRef(false)
+
+  const onHexBlur = () => {
+    if (!cancelHex.current && draft?.length === 3) applyHex(draft)
+    cancelHex.current = false
+    setDraft(null)
+  }
+
+  const onHexKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Escape') cancelHex.current = true
+    if (e.key === 'Enter' || e.key === 'Escape') e.currentTarget.blur()
+  }
+
   const color = hsvToHex(hsv)
   const pure = `hsl(${hsv.h} 100% 50%)`
 
@@ -232,7 +263,22 @@ export function ColorPicker({
       <div className="px-2 pb-2 pt-3">
         <div className="mb-3 flex items-center justify-between text-[14px] leading-none">
           <span className="font-medium text-fg">Hue</span>
-          <span className="tabular-nums text-muted">{Math.round(hsv.h)}°</span>
+          {/* The '#' stays put; only the six digits are typed. */}
+          <label className="flex items-center tabular-nums text-muted">
+            <span aria-hidden>#</span>
+            <input
+              aria-label={`${label} hex`}
+              value={draft ?? color.slice(1)}
+              onChange={(e) => onHexChange(e.target.value)}
+              onBlur={onHexBlur}
+              onKeyDown={onHexKeyDown}
+              maxLength={7}
+              size={6}
+              spellCheck={false}
+              autoComplete="off"
+              className="field-sizing-content select-text bg-transparent p-0 leading-none outline-none"
+            />
+          </label>
         </div>
         <div
           role="slider"

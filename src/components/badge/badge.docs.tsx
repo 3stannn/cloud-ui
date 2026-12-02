@@ -6,7 +6,7 @@ function BadgeDemo({ options }: { options: OptionValues }) {
   const size = options.size as BadgeProps['size']
   const fill = options.fill as BadgeProps['fill']
   return (
-    <div className="flex flex-wrap items-center justify-center gap-2">
+    <div className="flex max-w-64 flex-wrap items-center justify-center gap-2">
       <Badge size={size} fill={fill}>Default</Badge>
       <Badge tone="accent" size={size} fill={fill}>Accent</Badge>
       <Badge tone="success" size={size} fill={fill}>Success</Badge>

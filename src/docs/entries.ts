@@ -6,7 +6,7 @@ export type OptionValues = Record<string, string>
 
 /* ───────── Components ───────── */
 
-export const componentCategories = ['Actions', 'Controls', 'Forms', 'Status'] as const
+export const componentCategories = ['Actions', 'Controls', 'Forms', 'Navigation', 'Overlays', 'Display', 'Layout', 'Status'] as const
 export type ComponentCategory = (typeof componentCategories)[number]
 
 export interface ComponentOption {
@@ -29,16 +29,25 @@ export interface ComponentEntry {
   Demo: ComponentType<{ options: OptionValues }>
   /** What its card on the Components page shows, if not the Demo (e.g. a menu shown open). Live, with its sound. */
   Thumb?: ComponentType
+  /**
+   * Room in px a menu or panel needs past the demo's edge when it opens (e.g. a Dropdown's list).
+   * The page preview keeps that much clear above and below, so the demo stays centered and the
+   * open menu still fits inside. Cards ignore it: their menus float over the grid.
+   */
+  overlay?: number
   /** The usage snippet for the picked options. */
   usage: (options: OptionValues) => string
   /** Id of the sound it plays (a SoundEntry id, e.g. 'click'), or several, if any. Sounds are added only when asked for. */
   sound?: string | string[]
   /** Keeps a component with a sound free instead of Pro. */
   free?: boolean
+  /** Makes a component Pro even without a sound. */
+  pro?: boolean
 }
 
-/** Components that play a sound are Pro, unless marked `free`. */
-export const isPro = (entry: Pick<ComponentEntry, 'sound' | 'free'>) => !entry.free && [entry.sound ?? []].flat().length > 0
+/** Components that play a sound are Pro, unless marked `free`, and so is any marked `pro`. */
+export const isPro = (entry: Pick<ComponentEntry, 'sound' | 'free' | 'pro'>) =>
+  !!entry.pro || (!entry.free && [entry.sound ?? []].flat().length > 0)
 
 /** Props that differ from the defaults, as JSX attributes. */
 export function attrs(entry: Pick<ComponentEntry, 'options'>, values: OptionValues) {

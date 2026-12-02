@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { useCopyToClipboard } from '@/hooks/use-copy-to-clipboard'
 import { playSquish } from '@/sounds/squish/squish'
@@ -10,6 +10,7 @@ import { CodeViewer, Snippet } from './code-viewer'
 import { Close, CopyCheck, Expand } from './icons'
 import { componentCategories, componentEntries, defaultOptions, isPro, sounds, type ComponentEntry } from './registry'
 import { npmDeps, sources, withDeps } from './source'
+import { Stage } from './stage'
 
 type Stage = 'light' | 'dark'
 
@@ -28,11 +29,27 @@ function ComponentDetail({ entry }: { entry: ComponentEntry }) {
   const usage = entry.usage(options)
 
   useEffect(() => {
-    document.title = `${entry.name} · ThockUI`
+    document.title = `${entry.name} · CloudUI`
     return () => {
-      document.title = 'ThockUI'
+      document.title = 'CloudUI'
     }
   }, [entry.name])
+
+  // Changing an option swaps the demo's look at once, like a theme switch: with transitions on, parts
+  // would fade or glide from the old look (a toggle thumb springing to a new size, a button's fill lagging).
+  // Gliding pills (data-keep-motion) snap through useIndicator's `look` instead.
+  const stageRef = useRef<HTMLDivElement>(null)
+  const firstOptions = useRef(true)
+  useLayoutEffect(() => {
+    const el = stageRef.current
+    if (firstOptions.current || !el) {
+      firstOptions.current = false
+      return
+    }
+    el.setAttribute('data-theme-instant', '')
+    void el.offsetHeight // flush styles with transitions off
+    el.removeAttribute('data-theme-instant')
+  }, [options])
 
   const preview = <entry.Demo options={options} />
 
@@ -61,7 +78,7 @@ function ComponentDetail({ entry }: { entry: ComponentEntry }) {
         <p className="mt-2 max-w-[60ch] text-[12px] text-muted text-pretty">{entry.description}</p>
 
         {/* Preview */}
-        <ThemeScope theme={stage} className="relative mt-6 grid min-h-84 place-items-center rounded-card p-12 shadow-[inset_0_0_0_1px_var(--line)]">
+        <ThemeScope ref={stageRef} theme={stage} className="relative mt-6 rounded-card shadow-[inset_0_0_0_1px_var(--line)]">
           {/* 12px in from the stage's corner: controls round at card radius minus 12px. */}
           <div className="absolute right-3 top-3 flex items-center gap-2 [--seg-r:calc(var(--card-radius)-12px)]">
             <Button variant="soft" size="sm" className="h-8 gap-2 rounded-(--seg-r) px-3 text-[12px]" onClick={() => setFull(true)}>
@@ -78,7 +95,14 @@ function ComponentDetail({ entry }: { entry: ComponentEntry }) {
               ]}
             />
           </div>
-          {preview}
+          {/* 64px top and bottom clears the controls above (12px in + 32px tall + room) and keeps the
+              demo centered; 48px at the sides. A demo with an opening menu gets that much more. */}
+          <Stage
+            className="min-h-84 px-6 sm:px-12"
+            style={{ paddingBlock: Math.max(64, (entry.overlay ?? 0) + 32) }}
+          >
+            {preview}
+          </Stage>
         </ThemeScope>
 
         {/* Options */}

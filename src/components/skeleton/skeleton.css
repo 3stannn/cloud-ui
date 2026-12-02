@@ -1,0 +1,9 @@
+/* Skeleton: a soft band of light that sweeps across the placeholder. */
+@keyframes skeleton-shimmer {
+  from {
+    translate: -100% 0;
+  }
+  to {
+    translate: 100% 0;
+  }
+}

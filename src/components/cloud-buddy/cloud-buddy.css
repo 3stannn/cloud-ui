@@ -1,0 +1,30 @@
+/* The cloud is a few overlapping shapes in one fill, so it reads as a single puff. */
+.cloud-buddy-puff {
+  fill: color-mix(in oklab, var(--fg) 9%, var(--raised));
+  filter: drop-shadow(0 4px 12px rgb(var(--shadow-rgb) / 0.12));
+}
+
+/* Each puff spins and shrinks around its own middle when the cloud breaks up. */
+.cloud-buddy-puff > rect {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* Blinks squash the eyes from their own middle. */
+.cloud-buddy-lids {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* A slow bob, like it's floating. Off when the OS asks for less motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .cloud-buddy-float {
+    animation: cloud-buddy-float 3.2s ease-in-out infinite;
+  }
+}
+
+@keyframes cloud-buddy-float {
+  50% {
+    translate: 0 -4px;
+  }
+}

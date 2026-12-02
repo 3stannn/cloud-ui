@@ -1,0 +1,9 @@
+/* Progress Bar: the sweep for an indeterminate bar, a short piece that slides across and out. */
+@keyframes progress-bar-sweep {
+  from {
+    translate: -100% 0;
+  }
+  to {
+    translate: 250% 0;
+  }
+}

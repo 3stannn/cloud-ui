@@ -1,0 +1,22 @@
+/* Spinner: keyframes for the dots and bars styles. The ring uses Tailwind's animate-spin. */
+@keyframes spinner-dot {
+  0%,
+  80%,
+  100% {
+    scale: 0.5;
+    opacity: 0.3;
+  }
+  40% {
+    scale: 1;
+    opacity: 1;
+  }
+}
+
+@keyframes spinner-bar {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.15;
+  }
+}

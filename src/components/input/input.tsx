@@ -29,6 +29,8 @@ export function Input({ size = 'md', variant = 'soft', type = 'text', className,
         'min-w-0 outline-none font-medium leading-none text-fg placeholder:font-normal placeholder:text-muted',
         'transition-[background-color,box-shadow] duration-200 ease-glide',
         'disabled:pointer-events-none disabled:opacity-50',
+        // The browser's own clear button on type="search" doesn't match; bring your own.
+        '[&::-webkit-search-cancel-button]:appearance-none',
         variants[variant],
         sizes[size],
         className,

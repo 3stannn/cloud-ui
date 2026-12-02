@@ -12,7 +12,7 @@ export interface DropdownOption {
 
 // Trigger radii match Button. Menu items round at menu radius minus menu padding.
 const sizes = {
-  sm: { wrap: 'w-44', trigger: 'h-6 gap-2 rounded-lg pl-2 pr-1 text-[12px]', menu: 'rounded-xl p-1', item: 'h-6 rounded-lg px-2 text-[12px]', icon: 12 },
+  sm: { wrap: 'w-44', trigger: 'h-6 gap-2 rounded-lg pl-2 pr-1 text-[12px]', menu: 'rounded-xl p-1', item: 'h-6 rounded-lg px-2 text-[12px]', icon: 16 },
   md: { wrap: 'w-56', trigger: 'h-8 gap-2 rounded-lg pl-3 pr-2 text-[12px]', menu: 'rounded-xl p-1', item: 'h-8 rounded-lg px-2 text-[12px]', icon: 16 },
   lg: { wrap: 'w-64', trigger: 'h-12 gap-2 rounded-xl pl-4 pr-3 text-[16px]', menu: 'rounded-2xl p-1', item: 'h-8 rounded-xl px-3 text-[16px]', icon: 16 },
 } as const

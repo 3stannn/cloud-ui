@@ -1,4 +1,4 @@
-import { useRef, useState, type ChangeEvent, type SyntheticEvent } from 'react'
+import { useLayoutEffect, useRef, useState, type ChangeEvent, type SyntheticEvent } from 'react'
 import { useControllableState } from '@/hooks/use-controllable-state'
 import { cn } from '@/lib/cn'
 import { prefersReducedMotion, shake } from '@/lib/motion'
@@ -32,6 +32,8 @@ export interface OtpInputProps {
   split?: boolean
   /** Accessible name, e.g. 'Verification code'. */
   label?: string
+  /** What the row turns into once the code is accepted. Default 'Verified'. */
+  verifiedLabel?: string
   autoFocus?: boolean
   disabled?: boolean
   className?: string
@@ -40,7 +42,8 @@ export interface OtpInputProps {
 /**
  * A one-time code, one digit per slot. Typing, pasting and the phone's code autofill all go
  * into a single hidden field, so it behaves like one input. Once every slot is filled it
- * checks the code: right fills the slots in, wrong shakes the row and clears it.
+ * checks the code: right fills the slots in, then they merge into one bar that draws in to a
+ * check and the verified label; wrong shakes the row and clears it.
  */
 export function OtpInput({
   length = 6,
@@ -52,6 +55,7 @@ export function OtpInput({
   variant = 'soft',
   split = true,
   label = 'Verification code',
+  verifiedLabel = 'Verified',
   autoFocus,
   disabled,
   className,
@@ -59,8 +63,11 @@ export function OtpInput({
   const [value, setValue] = useControllableState({ value: valueProp, defaultValue, onChange: onValueChange })
   const [status, setStatus] = useState<Status>('idle')
   const [focused, setFocused] = useState(false)
+  // Set once the accepted slots have landed: the row becomes the verified pill.
+  const [verified, setVerified] = useState(false)
   const rowRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
+  const pillRef = useRef<HTMLSpanElement>(null)
   // Bumped on every check, so a slow answer for an old code is ignored.
   const check = useRef(0)
 
@@ -82,6 +89,12 @@ export function OtpInput({
     if (accepted) {
       setStatus('accepted')
       land()
+      // Timed to Ding: the slots fill on its first strike, merge on its second (70 ms later),
+      // and the pill settles as the bar rings out (~420 ms).
+      const wait = prefersReducedMotion() ? 0 : 70
+      window.setTimeout(() => {
+        if (id === check.current) setVerified(true)
+      }, wait)
     } else {
       setStatus('rejected')
       shake(rowRef.current)
@@ -101,12 +114,46 @@ export function OtpInput({
     if (!slots || prefersReducedMotion()) return
     slots.forEach((el, i) =>
       el.animate([{ transform: 'scale(1)' }, { transform: 'scale(0.9)' }, { transform: 'scale(1)' }], {
-        duration: 380,
-        delay: i * 35,
+        duration: 220,
+        delay: i * 12,
         easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)',
       }),
     )
   }
+
+  /**
+   * The pill starts as wide as the row, so it reads as the gaps between the filled slots
+   * closing up. Then it springs in to fit its label while the check draws and the label rises.
+   */
+  useLayoutEffect(() => {
+    const pill = pillRef.current
+    const row = rowRef.current
+    if (!verified || !pill || !row || prefersReducedMotion()) return
+    // Starts as the whole filled row, ends as a small pill about two slots wide.
+    const from = { width: `${row.offsetWidth}px`, height: `${row.offsetHeight}px` }
+    const to = { width: `${pill.offsetWidth}px`, height: `${pill.offsetHeight}px` }
+    pill.animate(
+      [
+        { ...from, opacity: 0, easing: 'ease-out' },
+        { ...from, opacity: 1, offset: 0.15, easing: 'cubic-bezier(0.34, 1.3, 0.5, 1)' },
+        { ...to, opacity: 1 },
+      ],
+      { duration: 360 },
+    )
+    pill.querySelector('path')?.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], {
+      duration: 220,
+      delay: 110,
+      easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+      fill: 'backwards',
+    })
+    pill.querySelector('[data-label]')?.animate(
+      [
+        { opacity: 0, transform: 'translateY(4px)' },
+        { opacity: 1, transform: 'none' },
+      ],
+      { duration: 200, delay: 140, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'backwards' },
+    )
+  }, [verified])
 
   function onChange(e: ChangeEvent<HTMLInputElement>) {
     if (locked) return
@@ -138,16 +185,26 @@ export function OtpInput({
         const accepted = status === 'accepted'
         return (
           <span key={i} className="contents">
-            {i === half && <span aria-hidden className="mx-1 h-0.5 w-2.5 rounded-full bg-line-strong" />}
+            {i === half && (
+              <span
+                aria-hidden
+                className={cn(
+                  'mx-1 h-0.5 w-2.5 rounded-full bg-line-strong transition-opacity duration-150',
+                  verified && 'opacity-0',
+                )}
+              />
+            )}
             <span
               data-slot
               aria-hidden
-              style={accepted ? { transitionDelay: `${i * 35}ms` } : undefined}
+              // While verifying the slots wait under the pill until it has covered them.
+              style={verified ? { transitionDelay: '60ms' } : accepted ? { transitionDelay: `${i * 12}ms` } : undefined}
               className={cn(
                 'relative grid h-12 w-10 place-items-center rounded-xl text-[20px] font-medium leading-none tabular-nums text-fg',
                 'transition-[background-color,box-shadow,color,opacity] duration-200 ease-glide',
                 accepted ? 'bg-primary text-on-primary shadow-none' : i === active ? v.active : v.slot,
                 status === 'rejected' && 'opacity-60',
+                verified && 'opacity-0',
               )}
             >
               {digit ? (
@@ -161,6 +218,27 @@ export function OtpInput({
           </span>
         )
       })}
+
+      {verified && (
+        <span
+          ref={pillRef}
+          aria-hidden
+          className="absolute top-1/2 left-1/2 flex h-8 -translate-1/2 items-center justify-center overflow-hidden rounded-xl bg-primary px-3 text-on-primary"
+        >
+          <span className="flex shrink-0 items-center gap-1 whitespace-nowrap">
+            <svg viewBox="0 0 24 24" width={12} height={12} fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round">
+              {/* pathLength=1 lets the dash offset draw the mark from 0 to 1. Optically centered, as in Checkbox. */}
+              <path d="m5.25 11.75 4.5 4.5 9.5-9.5" pathLength={1} strokeDasharray={1} />
+            </svg>
+            <span data-label className="text-sm font-medium leading-none">
+              {verifiedLabel}
+            </span>
+          </span>
+        </span>
+      )}
+      <span role="status" className="sr-only">
+        {verified ? verifiedLabel : ''}
+      </span>
 
       {/* One real field over the slots: it takes typing, paste and code autofill. */}
       <input
@@ -183,7 +261,7 @@ export function OtpInput({
         disabled={disabled}
         autoFocus={autoFocus}
         spellCheck={false}
-        className="absolute inset-0 size-full cursor-text appearance-none bg-transparent text-transparent caret-transparent opacity-0 outline-none selection:bg-transparent"
+        className="absolute inset-0 size-full cursor-text appearance-none read-only:cursor-default bg-transparent text-transparent caret-transparent opacity-0 outline-none selection:bg-transparent"
       />
     </div>
   )

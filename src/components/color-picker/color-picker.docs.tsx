@@ -6,13 +6,11 @@ import { ColorPicker } from './color-picker'
 
 function ColorPickerDemo() {
   return (
-    // Taller than the preview's own padding allows for, so it gets room to clear the Full screen and theme buttons.
     <ColorPicker
       label="Accent"
       defaultValue="#1F6EF0"
       onDragStart={() => playLift()}
       onDragEnd={() => playThud()}
-      className="my-8"
     />
   )
 }
