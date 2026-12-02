@@ -21,9 +21,13 @@ export interface SoftIconShape {
 }
 
 /**
- * soft: shapes are filled and traced with a thick round stroke, which softens the corners. Whatever
- * sits inside a filled shape is cut out of it (the check in a circle, the pupil of an eye), and a line
- * that crosses a filled shape (the slash of an "off" icon) gets a gap cut around it.
+ * soft: one colour, drawn the way a logo is inverted: shapes fill, and details show as gaps in them
+ * rather than as outlines. Shapes are filled and traced with a thick round stroke, which softens the
+ * corners. Whatever sits inside a filled shape is cut out of it (the check in a circle, the pupil of
+ * an eye), whole if it's small (a contact card's head). A line that crosses a filled shape (the slash
+ * of an "off" icon), or a shape that sits across its edge (a clipboard's clip, a truck's
+ * wheels), gets a gap cut around it. A doorway, which would leave a sliver standing in a notch, is
+ * left out, and a line that runs along a shape's edge blends into it instead of being cut.
  * line: outlines only, at Lucide's own weight.
  */
 export type SoftIconVariant = 'soft' | 'line'
@@ -234,17 +238,47 @@ function align(a: Point[], b: Point[]): [Point[], Point[]] {
 const flat = (pts: Point[]) => Math.abs(area(pts)) < 0.01
 
 /**
- * How a part is drawn, as weights from 0 to 1 so one look can blend into another:
- * filled, drawn as a line, cut out of the filled shapes, or cleared around (a halo).
+ * How a part is drawn, as weights from 0 to 1 so one look can blend into another: filled, drawn as
+ * a line, its outline cut out of the filled shapes, cut out whole (a hole), cleared around (a halo),
+ * or filled on top of the rest (a badge, like a clipboard's clip).
  */
 interface Look {
   fill: number
   line: number
   cut: number
+  hole: number
   halo: number
+  badge: number
 }
 
-const HIDDEN: Look = { fill: 0, line: 0, cut: 0, halo: 0 }
+const HIDDEN: Look = { fill: 0, line: 0, cut: 0, hole: 0, halo: 0, badge: 0 }
+
+/**
+ * A cut-out shape keeps its own filled middle only if that middle is at least this wide once its
+ * outline is cut (in units). A smaller one is cut out whole, so it reads as one hole rather than a
+ * ring around a speck: a contact card's head, a small window.
+ */
+const MIDDLE = 3
+
+/** Roughly how wide a closed shape is: twice its area over its perimeter, which is a circle's diameter. */
+const breadth = (pts: Point[]) => (4 * Math.abs(area(pts))) / span(pts)
+
+/**
+ * A doorway: a line from the edge of a filled shape that comes back to the edge close by, like a
+ * house's door. Cut out, it leaves a sliver standing in a notch, so the soft look leaves it out.
+ * Big openings stay (a warehouse's loading bay), since the icon is about them.
+ */
+function isDoorway(line: Point[], host: Point[], hostArea: number) {
+  const half = POINTS / 2
+  const [start, end] = [line[0], line[half]]
+  // Its ends reach the edge, or stop just short of it.
+  if (!closeTo(host, start, 2) || !closeTo(host, end, 2)) return false
+  const length = span(line) / 2
+  const gap = Math.hypot(start[0] - end[0], start[1] - end[1])
+  // The line, closed along the edge between its ends, is the doorway.
+  const opening = Math.abs(area(line.slice(0, half + 1)))
+  return gap < 0.6 * length && opening < 0.25 * hostArea
+}
 
 function contains(poly: Point[], [x, y]: Point) {
   let hit = false
@@ -275,7 +309,9 @@ const overlaps = (a: Box, b: Box) => a[0] <= b[2] && b[0] <= a[2] && a[1] <= b[3
 
 /**
  * The look of each part of one icon. In soft, closed shapes fill. A part lying inside a filled
- * shape is cut out of it instead; a line that only partly enters one is drawn with a gap around it.
+ * shape is cut out of it instead (whole, if it's small), unless it's a doorway, which is left out;
+ * a line that only partly enters one is drawn with a gap around it, and so is a closed shape that
+ * sits across its edge.
  */
 function looksFor(parts: Point[][], variant: SoftIconVariant): Look[] {
   if (variant === 'line') return parts.map(() => ({ ...HIDDEN, line: 1 }))
@@ -296,17 +332,36 @@ function looksFor(parts: Point[][], variant: SoftIconVariant): Look[] {
     }
     return { loose: loose / (POINTS / 2), strict: strict / (POINTS / 2) }
   }
-  return parts.map((_, i) => {
+  // Where each part sits: how much of it lies within a bigger filled shape (and which one), and how much runs inside one.
+  const places = parts.map((_, i) => {
     let lies = 0
     let crosses = 0
+    let host = -1
     parts.forEach((_, j) => {
       if (j === i || !closed[j] || areas[j] <= areas[i]) return
       const w = within(i, j)
-      lies = Math.max(lies, w.loose)
+      if (w.loose > lies) {
+        lies = w.loose
+        host = j
+      }
       crosses = Math.max(crosses, w.strict)
     })
-    if (lies >= 0.97) return { ...HIDDEN, cut: 1 }
-    if (closed[i]) return { ...HIDDEN, fill: 1 }
+    return { lies, crosses, host }
+  })
+  return parts.map((part, i) => {
+    const { lies, crosses, host } = places[i]
+    if (lies >= 0.97) {
+      // A line that mostly runs along the shape's edge is drawn, and blends into it: cut, it would leave a ghost of an outline.
+      if (!closed[i] && crosses < 0.5) return { ...HIDDEN, line: 1 }
+      if (!closed[i]) return isDoorway(part, parts[host], areas[host]) ? HIDDEN : { ...HIDDEN, cut: 1 }
+      return { ...HIDDEN, cut: 1, hole: breadth(part) - CUT < MIDDLE ? 1 : 0 }
+    }
+    if (closed[i]) {
+      // Across a bigger shape's edge, with nothing cut out of it: set apart by a gap, like a clipboard's
+      // clip or a truck's wheels. Shapes that only meet edge to edge (the halves of a play button) merge.
+      const holds = places.some((p, k) => p.host === i && p.lies >= 0.97 && k !== i)
+      return crosses >= 0.15 && !holds ? { ...HIDDEN, badge: 1, halo: 1 } : { ...HIDDEN, fill: 1 }
+    }
     // A line that only touches a shape's edge (a lock's shackle) is left alone; one that runs into it (a slash) gets its gap.
     if (crosses >= 0.15) return { ...HIDDEN, line: 1, halo: 1 }
     return { ...HIDDEN, line: 1 }
@@ -359,20 +414,76 @@ function frameAt(icon: SoftIconShape, from: SoftIconVariant, to: SoftIconVariant
   const mix = (a: number, b: number) => a + (b - a) * k
   return partsFor(icon, from, to).map(({ a, b, lookA, lookB }) => ({
     d: a.map(([x, y], i) => `${i ? 'L' : 'M'}${(x + (b[i][0] - x) * t).toFixed(2)} ${(y + (b[i][1] - y) * t).toFixed(2)}`).join('') + 'Z',
-    look: { fill: mix(lookA.fill, lookB.fill), line: mix(lookA.line, lookB.line), cut: mix(lookA.cut, lookB.cut), halo: mix(lookA.halo, lookB.halo) },
+    look: {
+      fill: mix(lookA.fill, lookB.fill),
+      line: mix(lookA.line, lookB.line),
+      cut: mix(lookA.cut, lookB.cut),
+      hole: mix(lookA.hole, lookB.hole),
+      halo: mix(lookA.halo, lookB.halo),
+      badge: mix(lookA.badge, lookB.badge),
+    },
   }))
 }
 
-/** Stroke widths for one part: its filled outline, its line, and what it clears from the filled shapes. */
+/** Stroke widths for one part: its filled outline, its line (or a badge's outline), and what it clears from the filled shapes. */
 const widths = (look: Look, stroke: number) => ({
   fill: look.fill * stroke,
-  line: look.line * stroke,
+  line: (look.line + look.badge) * stroke,
   cut: look.cut * CUT + look.halo * (stroke + 2 * GAP),
 })
 
 // A slightly bouncy spring: settles in about 400 ms, overshooting by a few percent.
 const STIFFNESS = 340
 const DAMPING = 22
+
+/* ───────── Plain SVG ───────── */
+
+export interface SoftIconSvgOptions {
+  variant?: SoftIconVariant
+  /** Width and height in px. Default 24. */
+  size?: number
+  /** Names the soft look's cut-outs (an SVG mask). Give each icon on a page its own. */
+  id?: string
+}
+
+/**
+ * One state of an icon as plain SVG markup, to paste into a page or a design tool: no script and
+ * no morph, just the drawing in its look, drawn in currentColor. Its own paths are kept as they
+ * are, so the markup stays short and editable.
+ */
+export function softIconSvg(paths: string[], { variant = 'soft', size = 24, id = 'soft-icon' }: SoftIconSvgOptions = {}): string {
+  const head = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${STROKE[variant]}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">`
+  const path = (d: string, attrs = '') => `<path d="${d}"${attrs}/>`
+  if (variant === 'line' || typeof document === 'undefined') return [head, ...paths.map((d) => `  ${path(d)}`), '</svg>'].join('\n')
+
+  const parts = paths.flatMap(split)
+  const looks = looksFor(parts.map(sample), 'soft')
+  const cuts: string[] = []
+  const fills: string[] = []
+  const lines: string[] = []
+  parts.forEach((d, i) => {
+    const look = looks[i]
+    const w = widths(look, STROKE.soft)
+    if (w.cut) cuts.push(path(d, ` fill="${look.hole ? '#000' : 'none'}" stroke="#000" stroke-width="${w.cut}"`))
+    if (look.fill) fills.push(path(d, ' fill="currentColor"'))
+    // Badges and lines go on top of the cut-outs; doorways and other left-out parts go nowhere.
+    if (look.badge) lines.push(path(d, ' fill="currentColor"'))
+    else if (look.line) lines.push(path(d))
+  })
+  const body = cuts.length
+    ? [
+        // White keeps, black cuts.
+        `  <mask id="${id}" maskUnits="userSpaceOnUse" x="-4" y="-4" width="32" height="32">`,
+        '    <rect x="-4" y="-4" width="32" height="32" fill="#fff" stroke="none"/>',
+        ...cuts.map((c) => `    ${c}`),
+        '  </mask>',
+        `  <g mask="url(#${id})">`,
+        ...fills.map((f) => `    ${f}`),
+        '  </g>',
+      ]
+    : fills.map((f) => `  ${f}`)
+  return [head, ...body, ...lines.map((l) => `  ${l}`), '</svg>'].join('\n')
+}
 
 /* ───────── Glyph ───────── */
 
@@ -412,7 +523,7 @@ export function SoftGlyph({ icon, on = false, variant = 'soft', onVariant = vari
     const sp = spring.current
     const target = on ? 1 : 0
     // Drawn straight onto the paths each frame, without re-rendering. Each part has three paths:
-    // what it cuts from the filled shapes (in the mask), its fill, and its line.
+    // what it cuts from the filled shapes (in the mask), its fill, and its line or badge on top.
     const draw = () => {
       const paths = svg.current?.querySelectorAll('path')
       if (!paths) return
@@ -422,11 +533,13 @@ export function SoftGlyph({ icon, on = false, variant = 'soft', onVariant = vari
         const w = widths(look, stroke)
         const [cut, fill, line] = [paths[i], paths[frame.length + i], paths[2 * frame.length + i]]
         cut?.setAttribute('d', d)
+        cut?.setAttribute('fill-opacity', String(look.hole))
         cut?.setAttribute('stroke-width', String(w.cut))
         fill?.setAttribute('d', d)
         fill?.setAttribute('fill-opacity', String(look.fill))
         fill?.setAttribute('stroke-width', String(w.fill))
         line?.setAttribute('d', d)
+        line?.setAttribute('fill-opacity', String(look.badge))
         line?.setAttribute('stroke-width', String(w.line))
       })
     }
@@ -481,11 +594,11 @@ export function SoftGlyph({ icon, on = false, variant = 'soft', onVariant = vari
       className={cn('shrink-0 overflow-visible', className)}
       {...props}
     >
-      {/* White keeps, black cuts: parts inside a filled shape, and the gap around a line that crosses one. */}
+      {/* White keeps, black cuts: parts inside a filled shape, and the gap around a line or badge that crosses one. */}
       <mask id={maskId} maskUnits="userSpaceOnUse" x="-4" y="-4" width="32" height="32">
         <rect x="-4" y="-4" width="32" height="32" fill="white" />
         {frame.map(({ d, look }, i) => (
-          <path key={i} d={d} fill="none" stroke="black" strokeWidth={widths(look, stroke).cut} {...round} />
+          <path key={i} d={d} fill="black" fillOpacity={look.hole} stroke="black" strokeWidth={widths(look, stroke).cut} {...round} />
         ))}
       </mask>
       <g mask={`url(#${maskId})`}>
@@ -495,7 +608,7 @@ export function SoftGlyph({ icon, on = false, variant = 'soft', onVariant = vari
       </g>
       <g>
         {frame.map(({ d, look }, i) => (
-          <path key={i} d={d} fill="none" stroke="currentColor" strokeWidth={widths(look, stroke).line} {...round} />
+          <path key={i} d={d} fill="currentColor" fillOpacity={look.badge} stroke="currentColor" strokeWidth={widths(look, stroke).line} {...round} />
         ))}
       </g>
     </svg>

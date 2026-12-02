@@ -1,6 +1,6 @@
-// Docs-site chrome only: the buttons, tooltips and dialog the playground itself needs.
+// Docs-site chrome only: the buttons and dialog the playground itself needs (tooltips live in tooltips.tsx).
 // Not part of the copyable library.
-import { cloneElement, useEffect, useId, useRef, type ComponentProps, type ReactElement, type ReactNode } from 'react'
+import { useEffect, useId, useRef, type ComponentProps, type ReactNode } from 'react'
 import { useIndicator } from '@/hooks/use-indicator'
 import { cn } from '@/lib/cn'
 
@@ -38,46 +38,6 @@ export function Button({ variant = 'soft', size = 'md', leading, type = 'button'
       {leading}
       {children}
     </button>
-  )
-}
-
-const aligns = {
-  start: 'left-0',
-  center: 'left-1/2 -translate-x-1/2',
-  end: 'right-0',
-}
-
-/** CSS-only tooltip: waits 300 ms on hover, shows at once on keyboard focus. */
-export function Tooltip({
-  content,
-  side = 'top',
-  align = 'center',
-  children,
-}: {
-  content: ReactNode
-  side?: 'top' | 'bottom'
-  align?: keyof typeof aligns
-  children: ReactElement<{ 'aria-describedby'?: string }>
-}) {
-  const id = useId()
-  return (
-    <span className="group/tooltip relative inline-flex">
-      {cloneElement(children, { 'aria-describedby': id })}
-      <span
-        role="tooltip"
-        id={id}
-        className={cn(
-          aligns[align],
-          'pointer-events-none absolute z-40 w-max max-w-56 rounded-xl bg-primary px-3 py-2 text-[12px] font-medium leading-snug text-on-primary',
-          'scale-95 opacity-0 transition-[opacity,scale] delay-0 duration-200 ease-glide',
-          'group-hover/tooltip:scale-100 group-hover/tooltip:opacity-100 group-hover/tooltip:delay-300',
-          'group-has-focus-visible/tooltip:scale-100 group-has-focus-visible/tooltip:opacity-100',
-          side === 'top' ? 'bottom-full mb-2 origin-bottom' : 'top-full mt-2 origin-top',
-        )}
-      >
-        {content}
-      </span>
-    </span>
   )
 }
 
@@ -141,6 +101,67 @@ export function Dialog({
         {children && <div className="mt-6">{children}</div>}
         {footer && <div className="mt-8 flex flex-wrap justify-end gap-2">{footer}</div>}
       </div>
+    </dialog>
+  )
+}
+
+/**
+ * A panel that slides in from the right edge (up from the bottom on phones), over a dimmed page.
+ * Native <dialog>, so focus stays inside; Escape and a click on the dimmed page close it. Panel
+ * radius 24 with 8px padding, so the 16px cards inside sit concentric.
+ */
+export function Drawer({
+  open,
+  onOpenChange,
+  label,
+  children,
+  className,
+}: {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  /** The id of the element that names the drawer, usually its heading. */
+  label: string
+  children?: ReactNode
+  className?: string
+}) {
+  const ref = useRef<HTMLDialogElement>(null)
+
+  useEffect(() => {
+    const dialog = ref.current
+    if (!dialog) return
+    if (open && !dialog.open) dialog.showModal()
+    else if (!open && dialog.open) dialog.close()
+    if (!open) return
+    // The page behind stays put while the drawer is open.
+    const root = document.documentElement
+    const overflow = root.style.overflow
+    root.style.overflow = 'hidden'
+    return () => {
+      root.style.overflow = overflow
+    }
+  }, [open])
+
+  return (
+    <dialog
+      ref={ref}
+      aria-labelledby={label}
+      onClose={() => onOpenChange(false)}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onOpenChange(false)
+      }}
+      className={cn(
+        'fixed inset-x-2 bottom-2 top-auto m-0 max-h-[calc(100svh-16px)] w-auto max-w-none overflow-hidden rounded-(--card-radius) bg-raised p-0 text-fg shadow-pop outline-none ring-1 ring-line',
+        // A dialog is fit-content tall by default; from sm it stretches between its top and bottom insets instead.
+        'sm:inset-y-2 sm:left-auto sm:right-2 sm:h-auto sm:max-h-none sm:w-112',
+        'translate-y-full opacity-0 transition-[opacity,translate,display,overlay] transition-discrete duration-300 ease-glide sm:translate-x-full sm:translate-y-0',
+        'open:translate-x-0 open:translate-y-0 open:opacity-100 open:ease-spring',
+        'starting:open:translate-y-full starting:open:opacity-0 sm:starting:open:translate-x-full sm:starting:open:translate-y-0',
+        'backdrop:bg-black/0 backdrop:transition-[background-color,backdrop-filter,display,overlay] backdrop:transition-discrete backdrop:duration-300',
+        'open:backdrop:bg-black/40 open:backdrop:backdrop-blur-xs starting:open:backdrop:bg-black/0 starting:open:backdrop:backdrop-blur-none',
+      )}
+    >
+      {/* Fills the panel, so a click inside never lands on the dialog itself (which means the dimmed page). */}
+      <div className={cn('flex max-h-[inherit] flex-col overflow-y-auto p-2 sm:h-full sm:max-h-none', className)}>{children}</div>
     </dialog>
   )
 }

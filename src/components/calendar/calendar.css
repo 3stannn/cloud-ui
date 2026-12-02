@@ -1,0 +1,48 @@
+/* Calendar page changes. Short and small, and the page is already half visible on its first frame,
+   so clicking through months quickly never blinks the grid out. Only opacity, translate and scale
+   move, which the browser can run off the main thread. */
+
+/* A new month slides in from the side you moved toward. */
+@keyframes calendar-in-next {
+  from {
+    opacity: 0.4;
+    translate: 8px 0;
+  }
+}
+@keyframes calendar-in-prev {
+  from {
+    opacity: 0.4;
+    translate: -8px 0;
+  }
+}
+/* Switching between days, months and years zooms: out to a wider view, in to a closer one. */
+@keyframes calendar-zoom-out {
+  from {
+    opacity: 0.4;
+    scale: 1.04;
+  }
+}
+@keyframes calendar-zoom-in {
+  from {
+    opacity: 0.4;
+    scale: 0.96;
+  }
+}
+
+.calendar-page[data-dir] {
+  animation-duration: 0.24s;
+  animation-timing-function: var(--ease-glide);
+  animation-fill-mode: backwards;
+}
+.calendar-page[data-dir='next'] {
+  animation-name: calendar-in-next;
+}
+.calendar-page[data-dir='prev'] {
+  animation-name: calendar-in-prev;
+}
+.calendar-page[data-dir='out'] {
+  animation-name: calendar-zoom-out;
+}
+.calendar-page[data-dir='in'] {
+  animation-name: calendar-zoom-in;
+}

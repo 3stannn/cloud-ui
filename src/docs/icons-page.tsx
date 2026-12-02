@@ -6,6 +6,7 @@ import { glyph, SoftGlyph, SoftIcon, softIcons, type SoftIconShape, type SoftIco
 import { cn } from '@/lib/cn'
 import { playSquish } from '@/sounds/squish/squish'
 import { Snippet } from './code-viewer'
+import { IconDrawer, type IconState, type OpenIcon } from './icon-drawer'
 import { findPartners, label, lucideIcons, softPaths, toPaths, type LucideIcon } from './lucide'
 
 type Slot = 'from' | 'to'
@@ -55,8 +56,50 @@ const ICON_SIZE: Record<IconSize, string> = { '16': '[&>svg]:size-4', '24': '[&>
 const byName = new Map(lucideIcons.map((i) => [i.name, i]))
 const partners = findPartners(lucideIcons.map((i) => i.name))
 
+const stateOf = (icon: LucideIcon): IconState => ({ name: label(icon.name), paths: { soft: softPaths(icon), line: toPaths(icon.node) } })
+
+/** A Lucide icon for the drawer, with the icon it turns into, if it has one. */
+function openLucide(entry: LucideIcon): OpenIcon {
+  const partner = byName.get(partners.get(entry.name) ?? '')
+  return { from: stateOf(entry), to: partner && stateOf(partner), match: 'nearest', source: 'lucide' }
+}
+
+/** A hand-made Soft Icon for the drawer: the same paths in either look. */
+function openSet({ key, from, to }: (typeof SET)[number]): OpenIcon {
+  const shape = softIcons[key]
+  return {
+    from: { name: from, paths: { soft: shape.from, line: shape.from } },
+    to: { name: to, paths: { soft: shape.to, line: shape.to } },
+    source: 'set',
+  }
+}
+
+/** An icon on its tile. Pressing it opens the drawer, with a squish. */
+function TileButton({ name, icon, variant, onOpen, className }: { name: string; icon: SoftIconShape; variant: SoftIconVariant; onOpen: () => void; className?: string }) {
+  return (
+    <button
+      type="button"
+      aria-label={name}
+      aria-haspopup="dialog"
+      data-tooltip={name}
+      onClick={(e) => {
+        playSquish(undefined, e.currentTarget)
+        onOpen()
+      }}
+      className={cn(
+        'inline-flex shrink-0 cursor-pointer select-none items-center justify-center transition-[background-color,scale] duration-300 ease-spring active:scale-90 active:duration-100',
+        TILE,
+        className,
+      )}
+    >
+      <SoftGlyph icon={icon} variant={variant} />
+    </button>
+  )
+}
+
 export default function IconsPage() {
   const [variant, setVariant] = useState<SoftIconVariant>('soft')
+  const [opened, setOpened] = useState<OpenIcon | null>(null)
 
   useEffect(() => {
     document.title = 'Icons · CloudUI'
@@ -71,7 +114,7 @@ export default function IconsPage() {
         <div>
           <h1 className="text-[24px] font-medium leading-[1.15] tracking-[-0.02em]">Icons</h1>
           <p className="mt-2 max-w-[60ch] text-[12px] text-muted text-pretty">
-            Familiar controls with a softer touch. Every icon is a button that morphs into its other state on a spring, with a squish you can hear.
+            Familiar controls with a softer touch. Press any icon to watch it morph into its other state on a spring, and copy it as SVG or a React component.
           </p>
         </div>
         <SegmentedControl
@@ -85,36 +128,32 @@ export default function IconsPage() {
         />
       </div>
 
-      <AllIcons variant={variant} />
+      <AllIcons variant={variant} onOpen={setOpened} />
 
       <section aria-labelledby="set-title" className="mt-(--section-space)">
         <h2 id="set-title" className="text-[16px] font-medium">
           Soft Icons
         </h2>
-        <p className="mt-1 text-[12px] text-muted">Drawn to go together, so each part has a partner. Click, tap, or press Enter or Space.</p>
+        <p className="mt-1 text-[12px] text-muted">Drawn to go together, so each part has a partner. Press one to watch it morph and copy it.</p>
         <ul className="mt-4 flex flex-wrap gap-2">
-          {SET.map(({ key, from, to }) => (
-            <li key={key}>
-              <SoftIcon
-                icon={softIcons[key]}
-                variant={variant}
-                aria-label={from}
-                title={`${from} to ${to.toLowerCase()} · softIcons.${key}`}
-                className={TILE}
-              />
+          {SET.map((item) => (
+            <li key={item.key}>
+              <TileButton name={item.from} icon={glyph(...softIcons[item.key].from)} variant={variant} onOpen={() => setOpened(openSet(item))} />
             </li>
           ))}
         </ul>
       </section>
 
       <Maker variant={variant} />
+
+      <IconDrawer icon={opened} onClose={() => setOpened(null)} variant={variant} onVariantChange={setVariant} />
     </div>
   )
 }
 
 /* ───────── All icons ───────── */
 
-function AllIcons({ variant }: { variant: SoftIconVariant }) {
+function AllIcons({ variant, onOpen }: { variant: SoftIconVariant; onOpen: (icon: OpenIcon) => void }) {
   const [query, setQuery] = useState('')
   const [size, setSize] = useState<IconSize>('24')
   const rows = useFiveRows()
@@ -127,7 +166,7 @@ function AllIcons({ variant }: { variant: SoftIconVariant }) {
         All icons
       </h2>
       <p className="mt-1 max-w-[60ch] text-[12px] text-muted text-pretty">
-        Every Lucide icon, made soft: shapes fill in, and whatever sits inside them is cut out. Press one and it turns into its other state, like bell to bell off or lock to unlocked.
+        Every Lucide icon, made soft: shapes fill in, and whatever sits inside them is cut out. Press one to open it: watch it turn into its other state, like bell to bell off, and copy it as SVG or React.
       </p>
 
       <div className="mt-4 flex flex-wrap items-center gap-3">
@@ -147,7 +186,7 @@ function AllIcons({ variant }: { variant: SoftIconVariant }) {
         {shown.length ? (
           <ul className={GRID}>
             {shown.map((entry) => (
-              <IconTile key={entry.name} entry={entry} variant={variant} size={size} />
+              <IconTile key={entry.name} entry={entry} variant={variant} size={size} onOpen={onOpen} />
             ))}
           </ul>
         ) : (
@@ -174,6 +213,7 @@ function SearchBar({ query, onQueryChange, count, label }: { query: string; onQu
           <button
             type="button"
             aria-label="Clear search"
+            data-tooltip="Clear search"
             onClick={(e) => {
               playSquish({ bend: -3, pitch: -2 }, e.currentTarget)
               onQueryChange('')
@@ -211,7 +251,9 @@ function whenVisible(el: Element, run: () => void) {
   return () => observer?.unobserve(el)
 }
 
-function IconTile({ entry, variant, size }: { entry: LucideIcon; variant: SoftIconVariant; size: IconSize }) {
+type TileProps = { entry: LucideIcon; variant: SoftIconVariant; size: IconSize; onOpen: (icon: OpenIcon) => void }
+
+function IconTile(props: TileProps) {
   const ref = useRef<HTMLLIElement>(null)
   const [live, setLive] = useState(false)
 
@@ -219,7 +261,7 @@ function IconTile({ entry, variant, size }: { entry: LucideIcon; variant: SoftIc
 
   return (
     <li ref={ref} className="aspect-square">
-      {live ? <LiveTile entry={entry} variant={variant} size={size} /> : <div className="size-full rounded-2xl bg-surface" />}
+      {live ? <LiveTile {...props} /> : <div className="size-full rounded-2xl bg-surface" />}
     </li>
   )
 }
@@ -227,24 +269,10 @@ function IconTile({ entry, variant, size }: { entry: LucideIcon; variant: SoftIc
 /** Soft paths fill the gaps Lucide leaves around badges and slashes; line keeps Lucide's own. */
 const pathsFor = (icon: LucideIcon, variant: SoftIconVariant) => (variant === 'soft' ? softPaths(icon) : toPaths(icon.node))
 
-function LiveTile({ entry, variant, size }: { entry: LucideIcon; variant: SoftIconVariant; size: IconSize }) {
-  const partner = byName.get(partners.get(entry.name) ?? '')
-  // With a partner it morphs into it; without one, it keeps its look and only gives a squish.
-  const shape = useMemo<SoftIconShape>(
-    () => ({ from: pathsFor(entry, variant), to: pathsFor(partner ?? entry, variant), match: 'nearest' }),
-    [entry, partner, variant],
-  )
-  const title = partner ? `${label(entry.name)} to ${label(partner.name).toLowerCase()}` : label(entry.name)
-
-  return (
-    <SoftIcon
-      icon={shape}
-      variant={variant}
-      aria-label={label(entry.name)}
-      title={title}
-      className={cn(TILE, 'size-full', ICON_SIZE[size])}
-    />
-  )
+/** A tile opens the drawer, where the icon morphs into its partner and its code is ready to copy. */
+function LiveTile({ entry, variant, size, onOpen }: TileProps) {
+  const icon = useMemo(() => glyph(...pathsFor(entry, variant)), [entry, variant])
+  return <TileButton name={label(entry.name)} icon={icon} variant={variant} onOpen={() => onOpen(openLucide(entry))} className={cn('size-full', ICON_SIZE[size])} />
 }
 
 /* ───────── Make your own ───────── */
@@ -319,8 +347,8 @@ const ${id}: SoftIconShape = {
         <SegmentedControl
           label="Pick for"
           options={[
-            { value: 'from', label: <span className="truncate" title={label(names.from)}>Start: {label(names.from)}</span> },
-            { value: 'to', label: <span className="truncate" title={label(names.to)}>End: {label(names.to)}</span> },
+            { value: 'from', label: <span className="truncate" data-tooltip={label(names.from)}>Start: {label(names.from)}</span> },
+            { value: 'to', label: <span className="truncate" data-tooltip={label(names.to)}>End: {label(names.to)}</span> },
           ]}
           value={slot}
           onValueChange={setSlot}
@@ -341,7 +369,7 @@ const ${id}: SoftIconShape = {
                 <li key={name}>
                   <button
                     type="button"
-                    title={label(name)}
+                    data-tooltip={label(name)}
                     aria-label={label(name)}
                     aria-pressed={current}
                     onClick={() => pick(name)}

@@ -58,6 +58,12 @@
   }
 }
 
+/* No focus rings anywhere on the site. Unlayered, so it beats the library's, the brand's and any outline utility.
+   Tab still moves focus as usual, and icon buttons show their tooltip on it. */
+* {
+  outline: none;
+}
+
 @layer base {
   /* No visible scrollbars anywhere; everything still scrolls with wheel, touch and keys. */
   * {

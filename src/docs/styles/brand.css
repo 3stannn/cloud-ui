@@ -309,6 +309,43 @@
     white-space: normal;
   }
 }
+/* ───────── Scroll fade ───────── */
+/* A scroll box whose top and bottom edges fade out, each only while there's more to scroll that
+   way: the top fade grows in over the first 32px of scroll, the bottom one fades away over the last 32px.
+   Without scroll-driven animations it keeps a still fade on the bottom edge. */
+@property --fade-top {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@property --fade-bottom {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+.scroll-fade {
+  --fade-bottom: 32px;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--fade-top), #000 calc(100% - var(--fade-bottom)), transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 var(--fade-top), #000 calc(100% - var(--fade-bottom)), transparent);
+}
+@supports (animation-timeline: scroll()) {
+  .scroll-fade {
+    --fade-bottom: 0px;
+    animation-name: scroll-fade-top, scroll-fade-bottom;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+    animation-timeline: scroll(self);
+    animation-range: 0px 32px, calc(100% - 32px) 100%;
+  }
+}
+@keyframes scroll-fade-top {
+  from { --fade-top: 0px; }
+  to { --fade-top: 32px; }
+}
+@keyframes scroll-fade-bottom {
+  from { --fade-bottom: 32px; }
+  to { --fade-bottom: 0px; }
+}
 /* ───────── Nav ───────── */
 .nav-wrap {
   position: sticky;
@@ -363,7 +400,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: var(--fs-small);
+  font-size: 16px;
   font-weight: 700;
   white-space: nowrap;
   flex-shrink: 0;

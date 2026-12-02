@@ -259,6 +259,29 @@ playPop({ rise: 0 })             // a flat pop, no climb
 
 `npm run add -- like-button pop` copies the like button and this sound.
 
+### The twinkle
+
+`src/sounds/twinkle/twinkle.ts` is the rating sound: the steel tines of a music box plucked one after another, a rising run with one note per star. How many stars you give is how far the run climbs, so one star is a single short, dark pluck and five is the whole run, brighter and ringing longer, with a glint on top:
+
+| Layer | What it is |
+|---|---|
+| Tine | A steel tongue clamped at one end: a clamped bar's modes at **1 : 6.27 : 17.55** of **784 Hz** (G5), the stiff overtones gone in a few ms. |
+| Pluck | High-passed noise above 6 kHz for 2 ms, the pin letting go of the tine. |
+| Run | One note per star, **50 ms** apart, up a major pentatonic: G5 B5 D6 E6 G6 for stars 1 to 5. |
+| Glint | At full marks only, two faint plucks an octave and a twelfth above the last note. |
+
+The rating sets more than the length of the run. The overtones, the ring (**310 to 600 ms** for a last note) and the level all grow with it, so a low rating sounds muted and a high one bright. Zero, a cleared rating, is one soft pluck below the run. The Rating's stars pop at the same pace as the notes, so each star lands with its note:
+
+```ts
+import { playTwinkle } from '@/sounds/twinkle/twinkle'
+
+<Rating label="Rate this" onValueChange={(stars) => playTwinkle({ stars })} />
+<Rating max={10} onValueChange={(stars) => playTwinkle({ stars, max: 10 })} />   // still one octave, played faster
+playTwinkle({ stars: 5, pitch: -5 })   // the whole run a fourth lower
+```
+
+`npm run add -- rating twinkle` copies the rating and this sound.
+
 ### The squish
 
 `src/sounds/squish/squish.ts` is the toggle sound for Soft Icon: a soft silicone key giving under a fingertip, like a button on a TV remote. It bends in pitch as the dome gives, up as an icon turns on and down as it turns off, so the sound moves the same way the shape does:
@@ -297,8 +320,8 @@ The **Icons** page (`/icons`) shows all 2,000+ Lucide icons as Soft Icons. Press
 
 **Engine** (`src/lib/sound.ts`): shared AudioContext, global mute and volume, stereo placement, offline rendering, `.wav` export, envelope, noise and material helpers.
 
-**Components** (`src/components/<name>/`): Accordion, Alert, Avatar, Badge, Button, Checkbox, Color Picker, Copy Button, Dropdown, Input, Kbd, Like Button, Modal, Number Field, OTP Input, Pagination, Popover, Progress Bar, Radio Group, Rim Button, Rolling Counter, Segmented Control, Select, Separator, Skeleton, Slider, Soft Icon, Spinner, Status Dot, Tabs, Textarea, Toast, Toggle, Tooltip.
+**Components** (`src/components/<name>/`): Accordion, Alert, Avatar, Badge, Button, Checkbox, Color Picker, Copy Button, Dropdown, Input, Kbd, Like Button, Modal, Number Field, OTP Input, Pagination, Popover, Progress Bar, Radio Group, Rating, Rim Button, Rolling Counter, Segmented Control, Select, Separator, Skeleton, Slider, Soft Icon, Spinner, Status Dot, Tabs, Textarea, Toast, Toggle, Tooltip.
 
-**Sounds** (`src/sounds/<name>/`): Buzz, Click, Ding, Hover, Pop, Slider, Squish, Thock.
+**Sounds** (`src/sounds/<name>/`): Buzz, Click, Ding, Hover, Pop, Slider, Squish, Thock, Twinkle.
 
 **Hooks** (`src/hooks`): useSound, plus the small helpers the playground uses.

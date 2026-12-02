@@ -206,6 +206,9 @@ export function encodeWav(buffer: AudioBuffer): Blob {
 
 /** Fast linear attack to `peak`, then an exponential fade that is silent by `end`. */
 export function envelope(param: AudioParam, start: number, attack: number, peak: number, end: number) {
+  // Silent before `start` too. A new gain is 1, and when `start` isn't a whole sample (0.05 × 3 is
+  // 0.15000000000000002) a source can begin a sample before this ramp does and click at full level.
+  param.value = 0
   param.setValueAtTime(0, start)
   param.linearRampToValueAtTime(peak, start + attack)
   param.exponentialRampToValueAtTime(Math.max(peak * 0.001, 1e-5), end)

@@ -9,9 +9,9 @@ import { CopyCheck } from './icons'
 import { npmDeps, sources } from './source'
 
 const TOKEN =
-  /(\/\/.*$|\/\*[\s\S]*?\*\/)|("(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|`(?:[^`\\]|\\.)*`)|\b(import|from|export|default|function|return|const|let|if|else|for|of|in|new|type|interface|extends|as|typeof|keyof|null|undefined|true|false|async|await|satisfies)\b|(<\/?[A-Z][\w.]*|<\/?[a-z]+(?=[\s>/]))/gm
+  /(\/\/.*$|\/\*[\s\S]*?\*\/|<!--[\s\S]*?-->)|("(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|`(?:[^`\\]|\\.)*`)|\b(import|from|export|default|function|return|const|let|if|else|for|of|in|new|type|interface|extends|as|typeof|keyof|null|undefined|true|false|async|await|satisfies)\b|(<\/?[A-Z][\w.]*|<\/?[a-z]+(?=[\s>/]))/gm
 
-/** A tiny highlighter: comments, strings, keywords, JSX tags. */
+/** A tiny highlighter: comments (HTML ones too), strings, keywords, JSX tags. */
 export function highlight(code: string): ReactNode[] {
   const out: ReactNode[] = []
   let last = 0

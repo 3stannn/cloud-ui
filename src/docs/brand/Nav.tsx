@@ -83,6 +83,7 @@ export default function Nav({ brand, links, cta, actions, mobileBreakpoint = 640
             type="button"
             className="nav-toggle"
             aria-label={open ? 'Close menu' : 'Open menu'}
+            data-tooltip={open ? 'Close menu' : 'Open menu'}
             aria-expanded={open}
             aria-controls="nav-menu"
             onClick={() => setOpen((o) => !o)}

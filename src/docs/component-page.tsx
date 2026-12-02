@@ -5,7 +5,7 @@ import { playSquish } from '@/sounds/squish/squish'
 import { ThemeScope, useTheme } from '@/hooks/use-theme'
 import { SegmentedControl } from '@/components/segmented-control/segmented-control'
 import { cn } from '@/lib/cn'
-import { Button, Segmented, Tooltip } from './chrome'
+import { Button, Segmented } from './chrome'
 import { CodeViewer, Snippet } from './code-viewer'
 import { Close, CopyCheck, Expand } from './icons'
 import { componentCategories, componentEntries, defaultOptions, isPro, sounds, type ComponentEntry } from './registry'
@@ -158,7 +158,7 @@ function SideList({ active }: { active: string }) {
   const groups = componentCategories.map((cat) => ({ cat, items: componentEntries.filter((c) => c.category === cat) })).filter((g) => g.items.length)
   return (
     <nav aria-label="Components" className="hidden lg:block">
-      <div className="sticky top-[calc(var(--nav-height)+16px)] grid max-h-[calc(100svh-var(--nav-height)-32px)] gap-6 overflow-y-auto pb-6">
+      <div className="scroll-fade sticky top-[calc(var(--nav-height)+16px)] grid max-h-[calc(100svh-var(--nav-height)-32px)] gap-6 overflow-y-auto pb-6">
         <a
           href="/#components"
           className="grid h-8 place-items-center rounded-xl bg-soft text-[12px] font-medium text-fg transition-colors duration-200 hover:bg-soft-hover"
@@ -277,11 +277,9 @@ function FullScreen({
               { value: 'dark', label: 'Dark' },
             ]}
           />
-          <Tooltip content="Close (Esc)" side="bottom" align="end">
-            <Button variant="soft" size="icon" className="size-8 rounded-xl" aria-label="Close full screen" autoFocus onClick={onClose}>
-              <Close width={12} height={12} />
-            </Button>
-          </Tooltip>
+          <Button variant="soft" size="icon" className="size-8 rounded-xl" aria-label="Close full screen" data-tooltip="Close (Esc)" autoFocus onClick={onClose}>
+            <Close width={12} height={12} />
+          </Button>
         </div>
       </div>
       {children}
