@@ -11,7 +11,8 @@
 //
 // See src/sounds/click/click.ts for a full example. The sounds are foley: modelled on real
 // materials with `ring` (how an object resonates) and `burst` (the noise of its surface),
-// and each one plays from where it happens on screen, between the speakers (`SoundPlace`).
+// and each one is heard from where it happens on screen (`SoundPlace`), through a model of
+// two ears (`ears`). Everything meets on a master bus that keeps the mix clean (`masterBus`).
 
 export interface Sound<O = undefined> {
   /** Length in seconds, tail included. Used to render it offline (waveforms, .wav export). */
@@ -80,10 +81,34 @@ function liveContext(): AudioContext | null {
   if (!ctx) {
     ctx = new AC({ latencyHint: 'interactive' })
     master = ctx.createGain()
-    master.connect(ctx.destination)
+    master.connect(masterBus(ctx))
   }
   if (ctx.state === 'suspended') void ctx.resume()
   return ctx
+}
+
+/*
+ * Making the context takes 40–50 ms on some systems, long enough to stall the press that plays the
+ * first sound. So it's made ahead, while the page is idle, once the browser lets it start: after the
+ * page's first click or key press. Made before that, it would start muted and the browser would log
+ * a warning. If that very first press is one that plays a sound, it's made right then, as before.
+ */
+if (typeof window !== 'undefined') {
+  const gestures = ['pointerdown', 'pointerup', 'keydown'] as const
+  const whenIdle = window.requestIdleCallback ?? ((fn: () => void) => window.setTimeout(fn, 200))
+  const warm = () =>
+    whenIdle(() => {
+      if (ctx || !prefs.enabled || prefs.volume <= 0) return
+      if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return listen()
+      liveContext()
+    })
+  const onGesture = () => {
+    gestures.forEach((type) => window.removeEventListener(type, onGesture, true))
+    warm()
+  }
+  const listen = () => gestures.forEach((type) => window.addEventListener(type, onGesture, { capture: true, passive: true }))
+  if (navigator.userActivation?.hasBeenActive) warm()
+  else listen()
 }
 
 /**
@@ -91,9 +116,9 @@ function liveContext(): AudioContext | null {
  * since browsers keep audio locked until then. Repeats of the same sound closer than
  * 18 ms apart are dropped so fast keyboard repeats don't pile up.
  *
- * The sound comes from where it happens on screen: left of the page plays from the left
- * speaker, right from the right. Leave `at` out and it follows the pointer (or, from the
- * keyboard, the focused element). See `SoundPlace` to set it yourself.
+ * The sound is heard from where it happens on screen: on the left of the page it reaches the
+ * left ear first, on the right the right. Leave `at` out and it follows the pointer (or, from
+ * the keyboard, the focused element). See `SoundPlace` to set it yourself.
  */
 export function playSound<O>(sound: Sound<O>, options?: O, at?: SoundPlace) {
   if (!prefs.enabled || prefs.volume <= 0) return
@@ -106,15 +131,115 @@ export function playSound<O>(sound: Sound<O>, options?: O, at?: SoundPlace) {
 
   let destination: AudioNode = master
   const pan = panFor(at)
-  if (pan !== 0 && typeof ac.createStereoPanner === 'function') {
-    // Equal-power panning, so a sound is just as loud at the edge as in the middle.
-    const panner = ac.createStereoPanner()
-    panner.pan.value = pan
-    panner.connect(master)
-    destination = panner
-    setTimeout(() => panner.disconnect(), (sound.duration + 0.2) * 1000)
+  // Dead centre needs no ears: both would hear the same thing.
+  if (Math.abs(pan) >= 0.01) {
+    const placed = ears(ac, master, pan)
+    destination = placed.input
+    setTimeout(placed.release, (sound.duration + 0.2) * 1000)
   }
   sound.schedule(ac, destination, ac.currentTime + 0.002, options)
+}
+
+/* ───────── Space: two ears, so a sound is heard from where it is ───────── */
+
+/** A head for the ears: its radius in metres, and the speed of sound in m/s. */
+const HEAD_RADIUS = 0.0875
+const SOUND_SPEED = 343
+
+/** How each ear hears a sound fully to one side, in dB: the treble above 1.5 kHz, and the whole level. */
+const NEAR_EAR = { treble: 4, level: 1 }
+const FAR_EAR = { treble: -10, level: -4 }
+
+/**
+ * Two ears for a sound `pan` of the way to one side, −1 left to 1 right. A plain pan only turns
+ * one side down, which on headphones sounds like it is inside your head, half in one ear. Real
+ * ears place a sound from three cues, and this gives it all three:
+ * - time: it reaches the far ear later, by up to 0.56 ms at the screen's edge (Woodworth's
+ *   formula for a round head), the cue the ear trusts most
+ * - shadow: the head blocks the treble from the far ear, so that side hears it duller, while the
+ *   near ear hears it a little brighter and clearer
+ * - level: a little quieter in the far ear, but only a little, since low sounds bend round a head
+ * On speakers the same cues still pull it clearly to that side.
+ */
+function ears(ac: AudioContext, destination: AudioNode, pan: number) {
+  const azimuth = (Math.abs(pan) * Math.PI) / 2
+  const side = Math.sin(azimuth)
+  // Mono in, whatever a sound sends: the ears do the stereo.
+  const input = ac.createGain()
+  input.channelCount = 1
+  input.channelCountMode = 'explicit'
+  const merger = ac.createChannelMerger(2)
+
+  const ear = (channel: number, delay: number, cues: { treble: number; level: number }) => {
+    let from: AudioNode = input
+    if (delay > 0) {
+      const late = ac.createDelay(0.01)
+      late.delayTime.value = delay
+      from = from.connect(late)
+    }
+    const shadow = ac.createBiquadFilter()
+    shadow.type = 'highshelf'
+    shadow.frequency.value = 1500
+    shadow.gain.value = cues.treble * side
+    const level = ac.createGain()
+    level.gain.value = 10 ** ((cues.level * side) / 20)
+    from.connect(shadow).connect(level).connect(merger, 0, channel)
+  }
+  const near = pan > 0 ? 1 : 0
+  ear(near, 0, NEAR_EAR)
+  ear(1 - near, (HEAD_RADIUS / SOUND_SPEED) * (azimuth + side), FAR_EAR)
+  merger.connect(destination)
+
+  return {
+    input,
+    release() {
+      input.disconnect()
+      merger.disconnect()
+    },
+  }
+}
+
+/* ───────── Master bus: every sound meets here on its way out ───────── */
+
+/** Levels under this pass through untouched; only peaks above it are rounded off. */
+const LIMIT_KNEE = 0.8
+/** How far over full scale the limiter still rounds off smoothly, rather than cutting flat. */
+const LIMIT_RANGE = 4
+
+/**
+ * The last stop before the speakers, to keep every sound clean:
+ * - a high-pass at 70 Hz takes out the rumble the low noise bursts carry down to 0 Hz. No sound
+ *   here needs it (the lowest note is a settling thud at 167 Hz), and small speakers turn it into
+ *   mud and buzz
+ * - a soft limiter: anything under 0.8 passes untouched, and the rare peak above it, from several
+ *   sounds landing at once at full volume, rounds off just under 1 instead of clipping to a crackle
+ */
+function masterBus(ac: AudioContext): AudioNode {
+  const input = ac.createGain()
+  const rumble = ac.createBiquadFilter()
+  rumble.type = 'highpass'
+  rumble.frequency.value = 70
+  // Flat, with no bump at the corner. A high-pass's Q is in dB here, and −3.01 dB is the Butterworth 0.707.
+  rumble.Q.value = 20 * Math.log10(Math.SQRT1_2)
+  // The shaper reads its input as −1 to 1, so scale down to fit the range in, and the curve scales back.
+  const fit = ac.createGain()
+  fit.gain.value = 1 / LIMIT_RANGE
+  const limit = ac.createWaveShaper()
+  limit.curve = softLimitCurve()
+  input.connect(rumble).connect(fit).connect(limit).connect(ac.destination)
+  return input
+}
+
+function softLimitCurve() {
+  const n = 8193
+  const curve = new Float32Array(n)
+  const room = 1 - LIMIT_KNEE
+  for (let i = 0; i < n; i++) {
+    const x = ((i / (n - 1)) * 2 - 1) * LIMIT_RANGE
+    const over = Math.abs(x) - LIMIT_KNEE
+    curve[i] = over <= 0 ? x : Math.sign(x) * (LIMIT_KNEE + room * Math.tanh(over / room))
+  }
+  return curve
 }
 
 /* ───────── Place: where on screen a sound comes from ───────── */
@@ -129,7 +254,7 @@ export function playSound<O>(sound: Sound<O>, options?: O, at?: SoundPlace) {
  */
 export type SoundPlace = number | { x: number } | Element | { element: Element; fraction: number }
 
-/** How far toward a speaker the screen's edge goes, 0–1. Not all the way, so nothing sounds like it is in one ear. */
+/** How far to the side the screen's edge goes, 0–1 of the way to right beside you. 0.8 is 72°: not all the way, so the edges stay in front of you. */
 const SPREAD = 0.8
 
 let pointerX: number | null = null

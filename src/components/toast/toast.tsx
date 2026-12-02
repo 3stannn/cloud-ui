@@ -56,11 +56,13 @@ export function dismissToast(id: number) {
 
 /* ───────── Toaster ───────── */
 
+// Centered with auto margins rather than a -50% translate, which would put the deck on a half pixel
+// (and blur it) whenever the window leaves it an odd width.
 const positions = {
   'bottom-right': 'bottom-4 right-4',
-  'bottom-center': 'bottom-4 left-1/2 -translate-x-1/2',
+  'bottom-center': 'bottom-4 inset-x-0 mx-auto',
   'top-right': 'top-4 right-4',
-  'top-center': 'top-4 left-1/2 -translate-x-1/2',
+  'top-center': 'top-4 inset-x-0 mx-auto',
 } as const
 
 type Position = keyof typeof positions

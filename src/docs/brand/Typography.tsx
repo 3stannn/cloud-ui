@@ -11,10 +11,10 @@ const make = (cls: string, defaultTag: ElementType) =>
 
 export const Display = make('t-display', 'h1') // hero headline, once per page
 export const Closing = make('t-closing', 'h2') // footer-sized closing headline
-export const Headline = make('t-headline', 'h2') // big centered section opener
-export const Heading = make('h2', 'h2') // section title
-export const Figure = make('t-figure', 'div') // big number / price
-export const Title = make('t-h3', 'h3') // card / item title
+export const Headline = make('t-headline font-black', 'h2') // big centered section opener
+export const Heading = make('h2 font-bold', 'h2') // section title
+export const Figure = make('t-figure font-bold', 'div') // big number / price
+export const Title = make('t-h3 font-bold', 'h3') // card / item title
 export const Lede = make('t-lede', 'p') // intro paragraph under Display
 export const Small = make('t-small', 'p') // card body
 export const Caption = make('t-caption', 'p')

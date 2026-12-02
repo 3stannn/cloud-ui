@@ -6,6 +6,7 @@ import { BuddyProvider } from './buddy'
 import { Button } from './chrome'
 import { ThemeIcon } from './icons'
 import { ComponentPage } from './component-page'
+import { DocsPage } from './docs-page'
 import { componentCategories, componentEntries } from './registry'
 import { scrollToHash, usePath } from './router'
 import { TooltipLayer } from './tooltips'
@@ -19,16 +20,18 @@ const firstComponent = componentCategories.flatMap((cat) => componentEntries.fil
 
 const PAGES = [
   { href: `/components/${firstComponent.id}`, label: 'Components' },
+  { href: '/docs', label: 'Docs' },
   { href: '/icons', label: 'Icons' },
-  { href: '/license', label: 'License' },
+  { href: '/#pricing', label: 'Pricing' },
   { href: '/sign-in', label: 'Sign in' },
 ]
 
 export function App() {
   const path = usePath()
-  const page = /^\/icons\/?$/.test(path) ? '/icons' : '/'
+  const docSlug = /^\/docs(?:\/([^/]+))?\/?$/.exec(path)
+  const page = /^\/icons\/?$/.test(path) ? '/icons' : docSlug ? '/docs' : '/'
   const componentId = /^\/components\/([^/]+)\/?$/.exec(path)?.[1]
-  const view = componentId ? `/components/${componentId}` : page
+  const view = componentId ? `/components/${componentId}` : docSlug ? path : page
 
   useEffect(() => {
     scrollToHash()
@@ -44,10 +47,12 @@ export function App() {
           cta={{ label: 'Go Pro', href: '/pro' }}
           actions={<NavActions />}
         />
-        {/* Keyed by page kind, not component id: switching components swaps content in place instead of replaying the page entrance. */}
+        {/* Keyed by page kind, not component id or docs page: switching between them swaps content in place instead of replaying the page entrance. */}
         <main key={componentId ? 'component' : page} className="animate-fade-up">
           {componentId ? (
             <ComponentPage id={componentId} />
+          ) : docSlug ? (
+            <DocsPage slug={docSlug[1] ?? 'introduction'} />
           ) : page === '/icons' ? (
             <Suspense fallback={<div className="min-h-svh" />}>
               <IconsPage />
@@ -67,12 +72,16 @@ export function App() {
             },
             {
               title: 'Docs',
-              links: [{ label: 'Get started', href: '/#start' }],
+              links: [
+                { label: 'Introduction', href: '/docs' },
+                { label: 'Quick start', href: '/docs/quick-start' },
+                { label: 'CLI', href: '/docs/cli' },
+              ],
             },
             {
               title: 'Pro',
               links: [
-                { label: 'License', href: '/license' },
+                { label: 'Pricing', href: '/#pricing' },
                 { label: 'Go Pro', href: '/pro' },
               ],
             },

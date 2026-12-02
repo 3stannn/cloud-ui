@@ -40,7 +40,6 @@
 /* The page you are on reads as ink, like SiteHeader's current link. */
 .nav-group a[aria-current='page'] {
   color: var(--ink);
-  font-weight: 500;
 }
 .nav-actions {
   display: flex;

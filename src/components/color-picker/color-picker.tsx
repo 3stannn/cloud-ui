@@ -1,4 +1,5 @@
 import { useRef, useState, type ComponentProps, type KeyboardEvent, type PointerEvent } from 'react'
+import { flushSync } from 'react-dom'
 import { useControllableState } from '@/hooks/use-controllable-state'
 import { cn } from '@/lib/cn'
 
@@ -146,7 +147,10 @@ export function ColorPicker({
       onDragStart?.()
     },
     onPointerMove: (e: PointerEvent<HTMLElement>) => {
-      if (e.currentTarget.hasPointerCapture(e.pointerId)) apply(target, e)
+      // React would render a move in a later task, after this frame is drawn, so the thumb would
+      // trail the pointer by a frame (and the cursor is hidden, so that lag is all you feel).
+      // Rendering now puts it under the pointer in the same frame.
+      if (e.currentTarget.hasPointerCapture(e.pointerId)) flushSync(() => apply(target, e))
     },
     onLostPointerCapture: () => {
       setDragging(null)

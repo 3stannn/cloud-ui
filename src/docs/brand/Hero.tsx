@@ -20,7 +20,7 @@ export interface HeroProps {
   lede?: ReactNode
   /** An action for the default dark pill, or a ready-made button element. */
   primary?: HeroAction | ReactElement
-  /** In-page jump; gets the turning arrow. */
+  /** Quiet arrow link; an in-page jump (#id) gets the turning arrow. */
   secondary?: HeroAction
   note?: { text: string; icon?: IconName }
   /** Defaults to "top"; the nav brand link points here. */
@@ -34,12 +34,12 @@ export default function Hero({ title, lede, primary, secondary, note, id = 'top'
     <section className={clouds ? 'hero hero-clouds' : 'hero'} id={id}>
       {clouds && <DitherClouds className="hero-sky" />}
       <div className="container">
-        <h1 className="hero-title">{title}</h1>
+        <h1 className="hero-title font-bold">{title}</h1>
         {lede && <p className="hero-lede">{lede}</p>}
         {(primary || secondary) && (
           <div className="btn-row hero-actions">
             {primary && (isValidElement(primary) ? primary : <HeroButton {...(primary as HeroAction)} />)}
-            {secondary && <HeroButton variant="quiet" icon="arrow" turn {...secondary} />}
+            {secondary && <HeroButton variant="quiet" icon="arrow" turn={secondary.href?.startsWith('#')} {...secondary} />}
           </div>
         )}
         {note && (

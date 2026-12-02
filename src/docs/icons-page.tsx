@@ -112,7 +112,7 @@ export default function IconsPage() {
     <div className="container wide pt-4 md:pt-8">
       <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
         <div>
-          <h1 className="text-[24px] font-medium leading-[1.15] tracking-[-0.02em]">Icons</h1>
+          <h1 className="text-[24px] font-bold leading-[1.15] tracking-[-0.02em]">Icons</h1>
           <p className="mt-2 max-w-[60ch] text-[12px] text-muted text-pretty">
             Familiar controls with a softer touch. Press any icon to watch it morph into its other state on a spring, and copy it as SVG or a React component.
           </p>
@@ -131,7 +131,7 @@ export default function IconsPage() {
       <AllIcons variant={variant} onOpen={setOpened} />
 
       <section aria-labelledby="set-title" className="mt-(--section-space)">
-        <h2 id="set-title" className="text-[16px] font-medium">
+        <h2 id="set-title" className="text-[16px] font-bold">
           Soft Icons
         </h2>
         <p className="mt-1 text-[12px] text-muted">Drawn to go together, so each part has a partner. Press one to watch it morph and copy it.</p>
@@ -162,7 +162,7 @@ function AllIcons({ variant, onOpen }: { variant: SoftIconVariant; onOpen: (icon
 
   return (
     <section aria-labelledby="all-title" className="mt-12">
-      <h2 id="all-title" className="text-[16px] font-medium">
+      <h2 id="all-title" className="text-[16px] font-bold">
         All icons
       </h2>
       <p className="mt-1 max-w-[60ch] text-[12px] text-muted text-pretty">
@@ -319,7 +319,7 @@ const ${id}: SoftIconShape = {
 
   return (
     <section aria-labelledby="maker-title" className="mt-(--section-space)">
-      <h2 id="maker-title" className="text-[16px] font-medium">
+      <h2 id="maker-title" className="text-[16px] font-bold">
         Make your own
       </h2>
       <p className="mt-1 max-w-[60ch] text-[12px] text-muted text-pretty">
@@ -337,7 +337,7 @@ const ${id}: SoftIconShape = {
             className="size-24 [&>svg]:size-16"
           />
           <p className="absolute inset-x-0 bottom-4 text-center text-[12px] text-muted">
-            <span className="font-medium text-fg">{label(names.from)}</span> to <span className="font-medium text-fg">{label(names.to)}</span>. Press it to morph.
+            <span className="font-bold text-fg">{label(names.from)}</span> to <span className="font-bold text-fg">{label(names.to)}</span>. Press it to morph.
           </p>
         </div>
         <Snippet code={code} radius="var(--card-radius)" className="max-h-84 overflow-y-auto bg-surface pl-4" />

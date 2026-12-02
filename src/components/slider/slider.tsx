@@ -188,14 +188,17 @@ export function Slider({
     const n = els.length
     if (!n) return
     const dpr = window.devicePixelRatio || 1
-    const width = Math.max(1, Math.round(s.barPx * dpr)) / dpr
+    // Under CSS zoom (a demo shrunk to fit, say) a px here is `zoom` px on screen, so widths and nudges,
+    // which are set in this px, are worked out on screen and divided back.
+    const zoom = (els[0] as { currentCSSZoom?: number }).currentCSSZoom || 1
+    const width = Math.max(1, Math.round(s.barPx * zoom * dpr)) / (zoom * dpr)
     for (const el of els) el.style.width = `${width}px`
-    // Where the flex row put each bar, without the nudge it already has.
-    const lefts = els.map((el, i) => el.getBoundingClientRect().left - (nudges.current[i] ?? 0))
+    // Where the flex row put each bar on screen, without the nudge it already has.
+    const lefts = els.map((el, i) => el.getBoundingClientRect().left - (nudges.current[i] ?? 0) * zoom)
     const pitch = n > 1 ? (lefts[n - 1] - lefts[0]) / (n - 1) : 0
     const snappedPitch = Math.floor(pitch * dpr + 1e-3) / dpr
     const start = Math.round(lefts[0] * dpr) / dpr
-    nudges.current = lefts.map((left, i) => start + i * snappedPitch - left)
+    nudges.current = lefts.map((left, i) => (start + i * snappedPitch - left) / zoom)
     els.forEach((el, i) => {
       const nudge = nudges.current[i]
       el.style.translate = Math.abs(nudge) < 1e-4 ? '' : `${nudge}px 0`

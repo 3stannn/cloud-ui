@@ -100,7 +100,7 @@ export function IconDrawer({
     <Drawer open={!!icon} onOpenChange={(open) => !open && onClose()} label={titleId}>
       <div className="flex items-start gap-2 p-2">
         <div className="min-w-0 flex-1 px-2 pt-1">
-          <h2 id={titleId} className="text-[16px] font-medium leading-6">
+          <h2 id={titleId} className="text-[16px] font-bold leading-6">
             {current.name}
           </h2>
           <p className="text-[12px] text-muted">{source === 'lucide' ? (variant === 'soft' ? 'Lucide, made soft' : 'Lucide') : 'Soft Icons, drawn by hand'}</p>
@@ -156,15 +156,15 @@ export function IconDrawer({
       </div>
 
       <section className="px-2 pt-6">
-        <h3 className="text-[14px] font-medium">How to use it</h3>
+        <h3 className="text-[14px] font-bold">How to use it</h3>
         <ol className="mt-3 grid gap-3">
           {STEPS[format].map((step, i) => (
             <li key={step.title} className="flex gap-3">
-              <span aria-hidden="true" className="grid size-6 shrink-0 place-items-center rounded-full bg-soft text-[12px] font-medium">
+              <span aria-hidden="true" className="grid size-6 shrink-0 place-items-center rounded-full bg-soft text-[12px] font-bold">
                 {i + 1}
               </span>
               <div className="min-w-0">
-                <p className="text-[14px] font-medium leading-6">{step.title}</p>
+                <p className="text-[14px] font-bold leading-6">{step.title}</p>
                 <p className="text-[12px] text-muted text-pretty">{step.text(name)}</p>
               </div>
             </li>

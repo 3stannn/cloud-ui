@@ -2,11 +2,14 @@ import { cloneElement, isValidElement, useEffect, useId, useRef, useState, type 
 import { cn } from '@/lib/cn'
 
 // Where the tip sits, and the side it slides in from (it travels 4px toward its trigger).
+// `frame` spans the trigger's side and centers the tip in it with flex, which can overflow evenly
+// both ways. Centering in layout keeps the tip on whole pixels; a -50% translate would land it on
+// a half pixel whenever its width is odd, and blur its text.
 const placements = {
-  top: { pos: 'bottom-full left-1/2 mb-2 -translate-x-1/2 origin-bottom', hidden: 'translate-y-1' },
-  bottom: { pos: 'top-full left-1/2 mt-2 -translate-x-1/2 origin-top', hidden: '-translate-y-1' },
-  left: { pos: 'right-full top-1/2 mr-2 -translate-y-1/2 origin-right', hidden: 'translate-x-1' },
-  right: { pos: 'left-full top-1/2 ml-2 -translate-y-1/2 origin-left', hidden: '-translate-x-1' },
+  top: { frame: 'inset-x-0 bottom-full mb-2 justify-center', origin: 'origin-bottom', hidden: 'translate-y-1' },
+  bottom: { frame: 'inset-x-0 top-full mt-2 justify-center', origin: 'origin-top', hidden: '-translate-y-1' },
+  left: { frame: 'inset-y-0 right-full mr-2 items-center', origin: 'origin-right', hidden: 'translate-x-1' },
+  right: { frame: 'inset-y-0 left-full ml-2 items-center', origin: 'origin-left', hidden: '-translate-x-1' },
 } as const
 
 const variants = {
@@ -80,21 +83,23 @@ export function Tooltip({ content, children, placement = 'top', variant = 'solid
       onBlur={hide}
     >
       {trigger}
-      <span
-        id={id}
-        role="tooltip"
-        data-open={open || undefined}
-        className={cn(
-          'pointer-events-none absolute z-50 w-max max-w-64 rounded-lg px-2 py-1 text-[12px] font-medium leading-4',
-          'scale-[0.96] opacity-0 transition-[opacity,scale,translate] duration-150 ease-glide',
-          'data-open:scale-100 data-open:opacity-100 data-open:duration-200',
-          p.pos,
-          !open && p.hidden,
-          variants[variant],
-          className,
-        )}
-      >
-        {content}
+      <span className={cn('pointer-events-none absolute z-50 flex', p.frame)}>
+        <span
+          id={id}
+          role="tooltip"
+          data-open={open || undefined}
+          className={cn(
+            'w-max max-w-64 shrink-0 rounded-lg px-2 py-1 text-[12px] font-medium leading-4',
+            'scale-[0.96] opacity-0 transition-[opacity,scale,translate] duration-150 ease-glide',
+            'data-open:scale-100 data-open:opacity-100 data-open:duration-200',
+            p.origin,
+            !open && p.hidden,
+            variants[variant],
+            className,
+          )}
+        >
+          {content}
+        </span>
       </span>
     </span>
   )

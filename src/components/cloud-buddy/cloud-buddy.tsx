@@ -2,7 +2,6 @@ import { useEffect, useRef, type ComponentProps } from 'react'
 import { cn } from '@/lib/cn'
 import { prefersReducedMotion } from '@/lib/motion'
 import { playPop } from '@/sounds/pop/pop'
-import { playPuff, type PuffOptions } from '@/sounds/puff/puff'
 import { playSquish, type SquishOptions } from '@/sounds/squish/squish'
 import './cloud-buddy.css'
 
@@ -21,9 +20,8 @@ export interface CloudBuddyProps extends Omit<ComponentProps<'span'>, 'children'
    */
   tricks?: boolean
   /**
-   * Plays sounds with its tricks: a Squish up as it hops or flips and down as it lands, a Puff of air
-   * as it blows apart and pulls back together, and a Pop as the pieces meet. Default true; pass false
-   * to keep it silent.
+   * Plays sounds with its tricks: a Squish up as it hops or flips and down as it lands, and a Pop as
+   * the pieces meet after it blows apart. Default true; pass false to keep it silent.
    */
   sound?: boolean
   /** Read out in place of the buddy. */
@@ -161,8 +159,10 @@ export function CloudBuddy({
       // Tilt into horizontal motion and stretch a little with speed, like a soft thing in the wind.
       const tilt = follow === 'cursor' ? clamp(bx.v * 0.025, -14, 14) : clamp(bx.x * 0.9, -6, 6)
       const speed = Math.min(Math.hypot(bx.v, by.v) * 0.00025, 0.1)
+      // A 2D transform with no will-change: the browser redraws the cloud at each new size, where a
+      // promoted layer would be stretched from its first bitmap and pixelate as it squashes.
       bodyEl.style.transform =
-        `translate3d(${bx.x.toFixed(2)}px, ${by.x.toFixed(2)}px, 0) rotate(${tilt.toFixed(2)}deg) ` +
+        `translate(${bx.x.toFixed(2)}px, ${by.x.toFixed(2)}px) rotate(${tilt.toFixed(2)}deg) ` +
         `scale(${(1 + speed).toFixed(3)}, ${(1 - speed * 0.6).toFixed(3)})`
     }
 
@@ -226,7 +226,6 @@ export function CloudBuddy({
       else play()
     }
     const squishAt = (ms: number, o: SquishOptions) => at(ms, () => playSquish(o, bodyEl))
-    const puffAt = (ms: number, o: PuffOptions) => at(ms, () => playPuff(o, bodyEl))
     const popAt = (ms: number, volume = 1) => at(ms, () => playPop({ pitch: -2, rise: 7, volume }, bodyEl))
     // Springing up, and plopping down.
     const TAKEOFF: SquishOptions = { bend: 5, pitch: 3, volume: 0.8 }
@@ -292,11 +291,8 @@ export function CloudBuddy({
     const scatter = (fade: boolean) => {
       const D = fade ? 1500 : 1700
       // The puffs snap home about two thirds of the way through their last stretch (the SNAP curve
-      // crosses 1 at ~0.67): 87% of the way through blown apart, 83% for a poof. Air rushes in ahead of
-      // that, and it closes with a pop.
+      // crosses 1 at ~0.67): 87% of the way through blown apart, 83% for a poof. It closes with a pop.
       const arrive = fade ? 0.835 : 0.875
-      puffAt(0, fade ? { duration: 0.3, volume: 0.6 } : { frequency: 1800, sweep: 20, duration: 0.34 })
-      puffAt(D * arrive - 360, { direction: 'in', duration: 0.36, volume: fade ? 0.5 : 0.7 })
       popAt(D * arrive + 10, fade ? 0.6 : 0.9)
       const runs = puffs.current.map((el, i) => {
         if (!el) return Promise.resolve()
@@ -448,7 +444,7 @@ export function CloudBuddy({
       style={{ width: px, height: h, ...style }}
       {...props}
     >
-      <span ref={body} className="absolute inset-0 will-change-transform origin-[50%_80%]">
+      <span ref={body} className="absolute inset-0 origin-[50%_80%]">
         <span ref={stunt} className="absolute inset-0">
           <span className="cloud-buddy-float absolute inset-0">
             <svg viewBox="0 0 112 80" width={px} height={h} aria-hidden="true" className="overflow-visible">

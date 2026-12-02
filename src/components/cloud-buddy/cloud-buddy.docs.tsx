@@ -28,7 +28,7 @@ const cloudBuddy: ComponentEntry = {
   file: 'components/cloud-buddy/cloud-buddy.tsx',
   description:
     'A little cloud that watches your cursor, or floats after it. Click it and it hops, double-click it and it flips, shake the cursor and it blows apart and pulls itself back together.',
-  sound: ['squish', 'puff', 'pop'],
+  sound: ['squish', 'pop'],
   options: [
     {
       id: 'follow',

@@ -27,7 +27,7 @@ export function Button({ variant = 'soft', size = 'md', leading, type = 'button'
     <button
       type={type}
       className={cn(
-        'relative inline-flex shrink-0 cursor-pointer select-none items-center justify-center whitespace-nowrap rounded-full font-medium leading-none',
+        'relative inline-flex shrink-0 cursor-pointer select-none items-center justify-center whitespace-nowrap rounded-full font-bold leading-none',
         'transition-[background-color,scale] duration-200 ease-glide active:scale-[0.97]',
         variants[variant],
         sizes[size],
@@ -90,7 +90,7 @@ export function Dialog({
       )}
     >
       <div className="p-6 sm:p-8">
-        <h2 id={titleId} className="text-[16px] font-semibold leading-tight tracking-[-0.02em]">
+        <h2 id={titleId} className="text-[16px] font-extrabold leading-tight tracking-[-0.02em]">
           {title}
         </h2>
         {description && (
@@ -220,7 +220,7 @@ export function Segmented<T extends string>({
           }}
           tabIndex={c.value === value ? 0 : -1}
           className={cn(
-            'relative shrink-0 cursor-pointer whitespace-nowrap rounded-[calc(var(--seg-r,12px)-4px)] font-medium transition-colors duration-200 focus-visible:outline-offset-0',
+            'relative shrink-0 cursor-pointer whitespace-nowrap rounded-[calc(var(--seg-r,12px)-4px)] font-bold transition-colors duration-200 focus-visible:outline-offset-0',
             size === 'sm' ? 'h-6 px-2 text-[12px]' : 'h-6 px-3 text-[12px]',
             c.value === value ? 'text-fg' : 'text-muted hover:text-fg',
           )}

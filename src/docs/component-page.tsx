@@ -67,8 +67,8 @@ function ComponentDetail({ entry }: { entry: ComponentEntry }) {
         </nav>
         <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
           <div className="flex items-center gap-2">
-            <h1 className="text-[24px] font-medium leading-[1.15] tracking-[-0.02em]">{entry.name}</h1>
-            {isPro(entry) && <span className="text-[12px] font-semibold">Pro</span>}
+            <h1 className="text-[24px] font-bold leading-[1.15] tracking-[-0.02em]">{entry.name}</h1>
+            {isPro(entry) && <span className="text-[12px] font-extrabold">Pro</span>}
           </div>
           <div className="flex gap-2">
             <CopyAction text={usage} label="Copy usage" variant="soft" />
@@ -108,7 +108,7 @@ function ComponentDetail({ entry }: { entry: ComponentEntry }) {
         {/* Options */}
         {entry.options.length > 0 && (
           <section aria-labelledby="options-title" className="mt-12">
-            <h2 id="options-title" className="text-[16px] font-medium">
+            <h2 id="options-title" className="text-[16px] font-bold">
               Options
             </h2>
             <div className="mt-3 grid gap-2">
@@ -130,7 +130,7 @@ function ComponentDetail({ entry }: { entry: ComponentEntry }) {
 
         {/* Code */}
         <section aria-labelledby="code-title" className="mt-12">
-          <h2 id="code-title" className="text-[16px] font-medium">
+          <h2 id="code-title" className="text-[16px] font-bold">
             Code
           </h2>
           <p className="mt-1 text-[12px] text-muted">Usage for the options above, then the file to copy into your project.</p>
@@ -161,7 +161,7 @@ function SideList({ active }: { active: string }) {
       <div className="scroll-fade sticky top-[calc(var(--nav-height)+16px)] grid max-h-[calc(100svh-var(--nav-height)-32px)] gap-6 overflow-y-auto pb-6">
         <a
           href="/#components"
-          className="grid h-8 place-items-center rounded-xl bg-soft text-[12px] font-medium text-fg transition-colors duration-200 hover:bg-soft-hover"
+          className="grid h-8 place-items-center rounded-xl bg-soft text-[12px] font-bold text-fg transition-colors duration-200 hover:bg-soft-hover"
         >
           All components
         </a>
@@ -176,11 +176,11 @@ function SideList({ active }: { active: string }) {
                     aria-current={c.id === active ? 'page' : undefined}
                     className={cn(
                       'flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-[12px] transition-colors duration-200',
-                      c.id === active ? 'bg-primary font-medium text-on-primary' : 'text-fg-2 hover:bg-soft hover:text-fg',
+                      c.id === active ? 'bg-primary font-bold text-on-primary' : 'text-fg-2 hover:bg-soft hover:text-fg',
                     )}
                   >
                     {c.name}
-                    {isPro(c) && <span className="text-[12px] font-semibold">Pro</span>}
+                    {isPro(c) && <span className="text-[12px] font-extrabold">Pro</span>}
                   </a>
                 </li>
               ))}
@@ -214,14 +214,14 @@ function InfoPanel({ entry, files }: { entry: ComponentEntry; files: string[] })
           {rows.map((r) => (
             <div key={r.label} className="flex items-center justify-between gap-4 py-2 text-[12px]">
               <dt className="text-muted">{r.label}</dt>
-              <dd className="text-right font-medium text-fg-2">{r.value}</dd>
+              <dd className="text-right font-bold text-fg-2">{r.value}</dd>
             </div>
           ))}
         </dl>
         {/* 8px frame so the snippet can round at card radius minus 8px; the text gets the other 12px. */}
         <div className="rounded-card bg-surface p-2">
           <div className="px-3 pt-2">
-            <p className="text-[12px] font-medium">Add it to your app</p>
+            <p className="text-[12px] font-bold">Add it to your app</p>
             <p className="mt-0.5 text-[12px] text-muted text-pretty">From a clone of this repo. It copies the file and everything it imports.</p>
           </div>
           <Snippet
@@ -264,9 +264,9 @@ function FullScreen({
 
   // Portaled: the page's fade-in transform would otherwise trap a fixed overlay inside <main>.
   return createPortal(
-    <ThemeScope theme={stage} role="dialog" aria-modal="true" aria-label={`${title} preview`} className="fixed inset-0 z-100 grid animate-fade-up place-items-center">
+    <ThemeScope theme={stage} role="dialog" aria-modal="true" aria-label={`${title} preview`} className="fixed inset-0 z-100 grid animate-fade-up place-items-center font-normal">
       <div className="absolute inset-x-0 top-0 flex items-center justify-between gap-3 p-4">
-        <p className="text-[12px] font-medium text-fg-2">{title}</p>
+        <p className="text-[12px] font-bold text-fg-2">{title}</p>
         <div className="flex items-center gap-2">
           <Segmented
             label="Preview theme"
@@ -317,7 +317,7 @@ function NotFound() {
     <div className="container wide pt-4 md:pt-8">
       <div className="grid min-h-80 place-items-center rounded-card bg-surface p-8 text-center">
         <div>
-          <h1 className="text-[16px] font-medium">No component here</h1>
+          <h1 className="text-[16px] font-bold">No component here</h1>
           <p className="mt-1 text-[12px] text-muted">
             It may have been renamed.{' '}
             <a href="/#components" className="text-fg">

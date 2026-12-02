@@ -150,7 +150,7 @@ export function TooltipLayer() {
       data-open={tip.open || undefined}
       style={{ left: pos.x, top: pos.y, transformOrigin: `${pos.origin}px ${pos.side === 'top' ? '100%' : '0'}`, ...pos.style }}
       className={cn(
-        'pointer-events-none fixed z-200 w-max max-w-64 rounded-lg bg-primary px-2 py-1 text-[12px] font-medium leading-4 text-on-primary',
+        'pointer-events-none fixed z-200 w-max max-w-64 rounded-lg bg-primary px-2 py-1 text-[12px] font-bold leading-4 text-on-primary',
         'scale-[0.96] opacity-0 transition-[opacity,scale,translate] duration-150 ease-glide',
         'data-open:scale-100 data-open:opacity-100 data-open:duration-200',
         !tip.open && (pos.side === 'top' ? 'translate-y-1' : '-translate-y-1'),

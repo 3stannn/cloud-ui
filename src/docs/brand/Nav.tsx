@@ -53,7 +53,7 @@ export default function Nav({ brand, links, cta, actions, mobileBreakpoint = 640
         <div />
       </div>
       <nav className="container wide nav" aria-label="Main">
-        <a href={brand.href ?? '#top'} className="brand">
+        <a href={brand.href ?? '#top'} className="brand font-bold">
           {brand.mark ?? (brand.logo && <img className="logo" src={brand.logo} alt="" width="32" height="32" />)}
           <span className="brand-name">{brand.name}</span>
         </a>
@@ -65,14 +65,14 @@ export default function Nav({ brand, links, cta, actions, mobileBreakpoint = 640
               aria-hidden="true"
             />
             {links.map(({ label, href, current }) => (
-              <a key={href} href={href} aria-current={current ? 'page' : undefined} onMouseEnter={hover} onFocus={hover}>
+              <a key={href} href={href} aria-current={current ? 'page' : undefined} className={current ? 'font-bold' : undefined} onMouseEnter={hover} onFocus={hover}>
                 {label}
               </a>
             ))}
           </div>
           {actions}
           {cta && (
-            <a href={cta.href} {...(cta.external ? EXT : {})} className="btn btn-dark sm nav-cta">
+            <a href={cta.href} {...(cta.external ? EXT : {})} className="btn btn-dark sm nav-cta font-bold">
               {cta.label}
               <span className="nav-cta-arrow" aria-hidden="true">
                 <Icon name="arrow" size={12} />
@@ -100,6 +100,7 @@ export default function Nav({ brand, links, cta, actions, mobileBreakpoint = 640
               key={href}
               href={href}
               aria-current={current ? 'page' : undefined}
+              className="font-bold"
               style={{ '--i': i } as CSSProperties}
               onClick={() => setOpen(false)}
             >

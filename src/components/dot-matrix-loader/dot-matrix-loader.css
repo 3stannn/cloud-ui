@@ -1,12 +1,6 @@
-/* Dot Matrix Loader: each dot flares as the pattern reaches it, then fades back to a dim glow. */
-@keyframes dot-matrix-flare {
-  0% {
-    opacity: 1;
-    scale: 1;
-  }
-  40%,
-  100% {
-    opacity: 0.15;
-    scale: 0.75;
+/* Dot Matrix Loader: the strip of frames slides left by its whole width over one turn, a frame at a time. */
+@keyframes dot-matrix-turn {
+  to {
+    translate: -100% 0;
   }
 }

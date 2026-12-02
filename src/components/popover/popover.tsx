@@ -9,10 +9,13 @@ const sides = {
   top: { pos: 'bottom-full mb-2', origin: 'origin-bottom', hidden: 'translate-y-1' },
 } as const
 
+// The panel is laid out in a frame as wide as its trigger, lined up by flex, which lets it run past
+// either edge. Centering in layout keeps it on whole pixels; a -50% translate would put a panel of
+// odd width on a half pixel and blur it.
 const aligns = {
-  start: 'left-0',
-  center: 'left-1/2 -translate-x-1/2',
-  end: 'right-0',
+  start: 'justify-start',
+  center: 'justify-center',
+  end: 'justify-end',
 } as const
 
 type TriggerProps = {
@@ -90,33 +93,33 @@ export function Popover({
       }}
     >
       {button}
-      <div
-        ref={panelRef}
-        id={id}
-        role="dialog"
-        aria-label={label}
-        tabIndex={-1}
-        inert={!open}
-        data-open={open || undefined}
-        onKeyDown={(e) => {
-          if (e.key === 'Escape') {
-            e.stopPropagation()
-            close(true)
-          }
-        }}
-        className={cn(
-          'absolute z-50 w-72 rounded-card bg-raised p-4 text-[14px] text-fg-2 outline-none ring-1 ring-line',
-          'shadow-[0_1px_4px_rgb(var(--shadow-rgb)/0.05),0_16px_48px_-16px_rgb(var(--shadow-rgb)/0.24)]',
-          'pointer-events-none scale-[0.96] opacity-0 transition-[opacity,scale,translate] duration-150 ease-glide',
-          'data-open:pointer-events-auto data-open:scale-100 data-open:opacity-100 data-open:duration-300 data-open:ease-spring',
-          s.pos,
-          s.origin,
-          aligns[align],
-          !open && s.hidden,
-          className,
-        )}
-      >
-        {children}
+      <div className={cn('pointer-events-none absolute inset-x-0 z-50 flex', s.pos, aligns[align])}>
+        <div
+          ref={panelRef}
+          id={id}
+          role="dialog"
+          aria-label={label}
+          tabIndex={-1}
+          inert={!open}
+          data-open={open || undefined}
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') {
+              e.stopPropagation()
+              close(true)
+            }
+          }}
+          className={cn(
+            'w-72 shrink-0 rounded-card bg-raised p-4 text-[14px] text-fg-2 outline-none ring-1 ring-line',
+            'shadow-[0_1px_4px_rgb(var(--shadow-rgb)/0.05),0_16px_48px_-16px_rgb(var(--shadow-rgb)/0.24)]',
+            'pointer-events-none scale-[0.96] opacity-0 transition-[opacity,scale,translate] duration-150 ease-glide',
+            'data-open:pointer-events-auto data-open:scale-100 data-open:opacity-100 data-open:duration-300 data-open:ease-spring',
+            s.origin,
+            !open && s.hidden,
+            className,
+          )}
+        >
+          {children}
+        </div>
       </div>
     </span>
   )

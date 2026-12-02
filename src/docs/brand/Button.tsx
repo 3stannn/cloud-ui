@@ -36,7 +36,7 @@ export default function Button({
   children,
   ...rest
 }: ButtonProps & Rest) {
-  const cls = ['btn', `btn-${variant}`, size === 'sm' && 'sm', block && 'block', turn && 'btn-turn', className].filter(Boolean).join(' ')
+  const cls = ['btn font-bold', `btn-${variant}`, size === 'sm' && 'sm', block && 'block', turn && 'btn-turn', className].filter(Boolean).join(' ')
   const iconEl = icon && <Icon name={icon} size={size === 'sm' ? 12 : 16} />
   const arrow = isArrow(icon)
   const content = (

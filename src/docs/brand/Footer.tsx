@@ -40,19 +40,19 @@ export default function Footer({ cta, brand, columns, aside, copyright }: Footer
         {cta && (
           <section className="footer-cta" aria-labelledby="footer-cta-title">
             {cta.eyebrow && <p className="footer-eyebrow">{cta.eyebrow}</p>}
-            <h2 id="footer-cta-title">{cta.title}</h2>
+            <h2 id="footer-cta-title" className="font-extrabold">{cta.title}</h2>
             {cta.body && <p className="footer-cta-body">{cta.body}</p>}
             {hasActions && (
               <div className="footer-cta-actions">
                 {cta.primary && (
-                  <a href={cta.primary.href} {...ext(cta.primary)} className="footer-cta-button">
+                  <a href={cta.primary.href} {...ext(cta.primary)} className="footer-cta-button font-bold">
                     {cta.primary.icon && !isArrow(cta.primary.icon) && <Icon name={cta.primary.icon} size={16} />}
                     {cta.primary.label}
                     {cta.primary.icon && isArrow(cta.primary.icon) && <Icon name={cta.primary.icon} size={16} />}
                   </a>
                 )}
                 {cta.secondary && (
-                  <a href={cta.secondary.href} {...ext(cta.secondary)} className="text-action">
+                  <a href={cta.secondary.href} {...ext(cta.secondary)} className="text-action font-bold">
                     {cta.secondary.label} <Icon name="arrowUpRight" size={16} />
                   </a>
                 )}
@@ -64,7 +64,7 @@ export default function Footer({ cta, brand, columns, aside, copyright }: Footer
         <div className="footer-main">
           {brand && (
             <div className="footer-brand">
-              <a href={brand.href ?? '#top'} className="footer-logo">
+              <a href={brand.href ?? '#top'} className="footer-logo font-bold">
                 {brand.mark ?? (brand.logo && <img src={brand.logo} alt="" width="32" height="32" />)}
                 {brand.name}
               </a>
@@ -78,7 +78,7 @@ export default function Footer({ cta, brand, columns, aside, copyright }: Footer
                 <ul>
                   {col.links.map((l) => (
                     <li key={l.href + l.label}>
-                      <a href={l.href} {...ext(l)}>
+                      <a href={l.href} {...ext(l)} className="font-bold">
                         {l.label}
                       </a>
                     </li>

@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, type ComponentProps } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ComponentProps } from 'react'
 import { useControllableState } from '@/hooks/use-controllable-state'
 import { cn } from '@/lib/cn'
 import { prefersReducedMotion } from '@/lib/motion'
@@ -101,32 +101,166 @@ type Point = [number, number]
 
 // Every path is walked at this many evenly spaced points, so any two paths can be blended point by point.
 const POINTS = 80
-const SVG_NS = 'http://www.w3.org/2000/svg'
 
-let probe: SVGPathElement | null = null
 const samples = new Map<string, Point[]>()
-
-/** A hidden path element, used to measure paths. */
-function measure(d: string) {
-  if (!probe) {
-    const svg = document.createElementNS(SVG_NS, 'svg')
-    svg.setAttribute('aria-hidden', 'true')
-    svg.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden;visibility:hidden;pointer-events:none'
-    probe = document.createElementNS(SVG_NS, 'path')
-    svg.appendChild(probe)
-    document.body.appendChild(svg)
-  }
-  probe.setAttribute('d', d)
-  return probe
-}
 
 const area = (pts: Point[]) => pts.reduce((sum, [x, y], i) => {
   const [nx, ny] = pts[(i + 1) % pts.length]
   return sum + x * ny - nx * y
 }, 0) / 2
 
-const NUMBER = String.raw`-?(?:\d*\.\d+|\d+\.?\d*)(?:e[-+]?\d+)?`
+const NUMBER = String.raw`[-+]?(?:\d*\.\d+|\d+\.?\d*)(?:e[-+]?\d+)?`
 const RELATIVE_MOVE = new RegExp(String.raw`^m\s*(${NUMBER})\s*,?\s*(${NUMBER})\s*,?\s*`, 'i')
+const NUMBER_AT = new RegExp(NUMBER, 'iy')
+
+/** Pieces per unit of length that a curve or arc is cut into: fine enough that a 24px icon is off by under 0.03px. */
+const PIECES_PER_UNIT = 4
+const piecesFor = (length: number) => Math.min(256, Math.max(2, Math.ceil(length * PIECES_PER_UNIT)))
+
+/**
+ * A path traced as a polyline, worked out in plain code rather than measured by the browser (which
+ * walks the whole path again for every point asked for, and makes the page check its layout first).
+ * Curves and arcs are cut into short straight pieces. Also returns where the pen ends up. Like a
+ * browser, it draws up to anything it can't read and stops there.
+ */
+function trace(d: string): { pts: Point[]; end: Point } {
+  const pts: Point[] = []
+  let i = 0
+  let broken = false
+  const skip = () => {
+    while (i < d.length && /[\s,]/.test(d[i])) i++
+  }
+  const num = () => {
+    skip()
+    NUMBER_AT.lastIndex = i
+    const m = NUMBER_AT.exec(d)
+    if (!m) {
+      broken = true
+      return 0
+    }
+    i += m[0].length
+    return Number(m[0])
+  }
+  // Arc flags are one digit each and may run together, as in "a1 1 0 011 1".
+  const flag = () => {
+    skip()
+    return d[i++] === '1'
+  }
+  let [x, y] = [0, 0]
+  let [sx, sy] = [0, 0] // where the subpath started, for Z
+  let [cx, cy] = [0, 0] // the last control point, for S and T
+  let cmd = ''
+  let prev = ''
+  const to = (nx: number, ny: number) => {
+    pts.push([nx, ny])
+    ;[x, y] = [nx, ny]
+  }
+  const bezier = (c: number[]) => {
+    // c holds the control points after the start, then the end: [x1, y1, (x2, y2,) x, y].
+    const p = [x, y, ...c]
+    let hull = 0
+    for (let k = 2; k < p.length; k += 2) hull += Math.hypot(p[k] - p[k - 2], p[k + 1] - p[k - 1])
+    const n = piecesFor(hull)
+    const cubic = p.length === 8
+    for (let k = 1; k <= n; k++) {
+      const t = k / n
+      const u = 1 - t
+      const w = cubic ? [u * u * u, 3 * u * u * t, 3 * u * t * t, t * t * t] : [u * u, 2 * u * t, t * t]
+      let px = 0
+      let py = 0
+      w.forEach((wj, j) => {
+        px += wj * p[2 * j]
+        py += wj * p[2 * j + 1]
+      })
+      pts.push([px, py])
+    }
+    ;[x, y] = [p[p.length - 2], p[p.length - 1]]
+    ;[cx, cy] = [p[p.length - 4], p[p.length - 3]]
+  }
+  // An arc as the SVG spec defines it: from its ends and radii to its centre and angles.
+  const arc = (rx: number, ry: number, rotation: number, large: boolean, sweep: boolean, ex: number, ey: number) => {
+    rx = Math.abs(rx)
+    ry = Math.abs(ry)
+    if ((ex === x && ey === y) || !rx || !ry) return to(ex, ey)
+    const phi = (rotation * Math.PI) / 180
+    const [cos, sin] = [Math.cos(phi), Math.sin(phi)]
+    const [hx, hy] = [(x - ex) / 2, (y - ey) / 2]
+    const x1 = cos * hx + sin * hy
+    const y1 = -sin * hx + cos * hy
+    const grow = (x1 * x1) / (rx * rx) + (y1 * y1) / (ry * ry)
+    if (grow > 1) {
+      rx *= Math.sqrt(grow)
+      ry *= Math.sqrt(grow)
+    }
+    const top = rx * rx * ry * ry - rx * rx * y1 * y1 - ry * ry * x1 * x1
+    const bottom = rx * rx * y1 * y1 + ry * ry * x1 * x1
+    const k = (large === sweep ? -1 : 1) * Math.sqrt(Math.max(0, top / bottom))
+    const [ox, oy] = [(k * rx * y1) / ry, (-k * ry * x1) / rx]
+    const [mx, my] = [cos * ox - sin * oy + (x + ex) / 2, sin * ox + cos * oy + (y + ey) / 2]
+    const angle = (ux: number, uy: number, vx: number, vy: number) => Math.atan2(ux * vy - uy * vx, ux * vx + uy * vy)
+    const [ux, uy] = [(x1 - ox) / rx, (y1 - oy) / ry]
+    const start = angle(1, 0, ux, uy)
+    let turn = angle(ux, uy, (-x1 - ox) / rx, (-y1 - oy) / ry)
+    if (!sweep && turn > 0) turn -= 2 * Math.PI
+    else if (sweep && turn < 0) turn += 2 * Math.PI
+    const n = piecesFor(Math.abs(turn) * Math.max(rx, ry))
+    for (let j = 1; j < n; j++) {
+      const a = start + (turn * j) / n
+      const [ax, ay] = [rx * Math.cos(a), ry * Math.sin(a)]
+      pts.push([mx + cos * ax - sin * ay, my + sin * ax + cos * ay])
+    }
+    to(ex, ey)
+  }
+
+  skip()
+  while (i < d.length && !broken) {
+    if (/[a-z]/i.test(d[i])) cmd = d[i++]
+    // A number with no letter repeats the last command; after a move, it's a line.
+    else if (cmd === 'M') cmd = 'L'
+    else if (cmd === 'm') cmd = 'l'
+    const rel = cmd === cmd.toLowerCase()
+    const [bx, by] = rel ? [x, y] : [0, 0]
+    // S and T mirror the last control point, if the command before was a curve of their kind.
+    const mirror = (kinds: string) => (prev && kinds.includes(prev.toLowerCase()) ? [2 * x - cx, 2 * y - cy] : [x, y])
+    // Numbers are read into a list first, so a path cut short adds nothing half-read.
+    const read = (n: number) => Array.from({ length: n }, num)
+    // Points given in the command's own frame (from the pen when it's lower case), as x, y pairs.
+    const at = (n: number) => read(2 * n).map((v, k) => v + (k % 2 ? by : bx))
+    const c = cmd.toLowerCase()
+    if (c === 'z') to(sx, sy)
+    else if (c === 'h' || c === 'v') {
+      const [v] = read(1)
+      if (broken) break
+      if (c === 'h') to(bx + v, y)
+      else to(x, by + v)
+    } else if (c === 'a') {
+      const [rx, ry, rotation] = read(3)
+      const [large, sweep] = [flag(), flag()]
+      const [ex, ey] = at(1)
+      if (broken) break
+      arc(rx, ry, rotation, large, sweep, ex, ey)
+    } else {
+      const counts: Record<string, number> = { m: 1, l: 1, c: 3, s: 2, q: 2, t: 1 }
+      if (!(c in counts)) break
+      const p = at(counts[c])
+      if (broken) break
+      if (c === 'm') {
+        ;[sx, sy] = [p[0], p[1]]
+        to(sx, sy)
+      } else if (c === 'l') to(p[0], p[1])
+      else if (c === 's') bezier([...mirror('cs'), ...p])
+      else if (c === 't') {
+        const q = mirror('qt')
+        bezier([...q, ...p])
+        // A quadratic's only control point is the one T mirrors next time.
+        ;[cx, cy] = q
+      } else bezier(p)
+    }
+    prev = cmd
+    skip()
+  }
+  return { pts, end: [x, y] }
+}
 
 /** Splits a path at each M into parts that stand on their own. A relative m is made absolute. */
 function split(d: string): string[] {
@@ -137,12 +271,11 @@ function split(d: string): string[] {
     const move = i > 0 && part[0] === 'm' ? RELATIVE_MOVE.exec(part) : null
     if (move) {
       // A relative move starts from wherever the path before it ended.
-      const before = measure(d.slice(0, start))
-      const end = before.getPointAtLength(before.getTotalLength())
+      const [ex, ey] = trace(d.slice(0, start)).end
       let rest = part.slice(move[0].length)
       // Numbers straight after a move are relative lines.
       if (/^[-.\d]/.test(rest)) rest = `l${rest}`
-      part = `M${end.x + Number(move[1])} ${end.y + Number(move[2])}${rest}`
+      part = `M${ex + Number(move[1])} ${ey + Number(move[2])}${rest}`
     }
     return part
   })
@@ -152,11 +285,22 @@ function split(d: string): string[] {
 function sample(d: string): Point[] {
   const cached = samples.get(d)
   if (cached) return cached
-  const path = measure(d)
-  const length = path.getTotalLength()
+  const line = trace(d).pts
+  if (!line.length) line.push([0, 0])
+  // How far along the path each corner of the polyline is.
+  const along = [0]
+  for (let k = 1; k < line.length; k++) along.push(along[k - 1] + Math.hypot(line[k][0] - line[k - 1][0], line[k][1] - line[k - 1][1]))
+  const length = along[along.length - 1]
+  // The point `l` along the path. Asked for in order, so the search carries on from the last piece.
+  let piece = 1
   const at = (l: number): Point => {
-    const p = path.getPointAtLength(l)
-    return [p.x, p.y]
+    if (l <= 0 || line.length === 1) return line[0]
+    if (l < along[piece - 1]) piece = 1
+    while (piece < line.length - 1 && along[piece] < l) piece++
+    const [a, b] = [line[piece - 1], line[piece]]
+    const span = along[piece] - along[piece - 1]
+    const f = span ? Math.min(1, (l - along[piece - 1]) / span) : 0
+    return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]
   }
   let pts: Point[]
   // Closed: it ends in Z, or it ends where it started (Lucide often leaves the Z off).
@@ -407,9 +551,6 @@ function partsFor(icon: SoftIconShape, from: SoftIconVariant, to: SoftIconVarian
 
 /** Each part at `t`: 0 is `from`, 1 is `to`. A spring may carry the shapes a little past either; the looks stay in between. */
 function frameAt(icon: SoftIconShape, from: SoftIconVariant, to: SoftIconVariant, t: number): { d: string; look: Look }[] {
-  if (typeof document === 'undefined') {
-    return (t < 0.5 ? icon.from : icon.to).map((d) => ({ d, look: { ...HIDDEN, line: 1 } }))
-  }
   const k = Math.min(1, Math.max(0, t))
   const mix = (a: number, b: number) => a + (b - a) * k
   return partsFor(icon, from, to).map(({ a, b, lookA, lookB }) => ({
@@ -431,6 +572,34 @@ const widths = (look: Look, stroke: number) => ({
   line: (look.line + look.badge) * stroke,
   cut: look.cut * CUT + look.halo * (stroke + 2 * GAP),
 })
+
+/* ───────── At rest ───────── */
+
+/** One part of an icon at rest: its own path, as drawn, with its look. */
+interface RestPart {
+  d: string
+  look: Look
+}
+
+const rested = new Map<string, RestPart[]>()
+
+/**
+ * An icon's parts at rest in one look: its own paths, split at each move, so they stay as short and
+ * smooth as they were drawn. Only a morph needs the evenly sampled outlines that blend into each other.
+ */
+function partsAtRest(paths: string[], variant: SoftIconVariant): RestPart[] {
+  // Lines need no measuring: each path is drawn as it is.
+  if (variant === 'line') return paths.map((d) => ({ d, look: { ...HIDDEN, line: 1 } }))
+  const key = `${variant}:${paths.join('|')}`
+  let list = rested.get(key)
+  if (!list) {
+    const parts = paths.flatMap(split)
+    const looks = looksFor(parts.map(sample), variant)
+    list = parts.map((d, i) => ({ d, look: looks[i] }))
+    rested.set(key, list)
+  }
+  return list
+}
 
 // A slightly bouncy spring: settles in about 400 ms, overshooting by a few percent.
 const STIFFNESS = 340
@@ -454,15 +623,12 @@ export interface SoftIconSvgOptions {
 export function softIconSvg(paths: string[], { variant = 'soft', size = 24, id = 'soft-icon' }: SoftIconSvgOptions = {}): string {
   const head = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${STROKE[variant]}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">`
   const path = (d: string, attrs = '') => `<path d="${d}"${attrs}/>`
-  if (variant === 'line' || typeof document === 'undefined') return [head, ...paths.map((d) => `  ${path(d)}`), '</svg>'].join('\n')
+  if (variant === 'line') return [head, ...paths.map((d) => `  ${path(d)}`), '</svg>'].join('\n')
 
-  const parts = paths.flatMap(split)
-  const looks = looksFor(parts.map(sample), 'soft')
   const cuts: string[] = []
   const fills: string[] = []
   const lines: string[] = []
-  parts.forEach((d, i) => {
-    const look = looks[i]
+  partsAtRest(paths, 'soft').forEach(({ d, look }) => {
     const w = widths(look, STROKE.soft)
     if (w.cut) cuts.push(path(d, ` fill="${look.hole ? '#000' : 'none'}" stroke="#000" stroke-width="${w.cut}"`))
     if (look.fill) fills.push(path(d, ' fill="currentColor"'))
@@ -515,19 +681,23 @@ export function SoftGlyph({ icon, on = false, variant = 'soft', onVariant = vari
   const maskId = `soft-icon-${useId().replace(/[^\w-]/g, '')}`
   // Where the morph is (0 off, 1 on) and how fast it is moving, kept across renders.
   const spring = useRef({ t: on ? 1 : 0, v: 0, frame: 0, key: '' })
+  // True only while the morph plays. At rest the icon is drawn from its own paths, a few short ones;
+  // the morph's evenly sampled outlines, three per part, are built only for as long as it moves.
+  const [moving, setMoving] = useState(false)
   const key = `${variant}>${onVariant}:${icon.from.join()}|${icon.to.join()}`
   // Lines and outlines are as thick as the look they're in; mid-morph, somewhere between.
   const strokeAt = (t: number) => STROKE[variant] + (STROKE[onVariant] - STROKE[variant]) * Math.min(1, Math.max(0, t))
 
-  useEffect(() => {
+  // A layout effect, so the morph's paths are in place before the frame that first moves them.
+  useLayoutEffect(() => {
     const sp = spring.current
     const target = on ? 1 : 0
     // Drawn straight onto the paths each frame, without re-rendering. Each part has three paths:
     // what it cuts from the filled shapes (in the mask), its fill, and its line or badge on top.
     const draw = () => {
       const paths = svg.current?.querySelectorAll('path')
-      if (!paths) return
       const frame = frameAt(icon, variant, onVariant, sp.t)
+      if (!paths || paths.length !== 3 * frame.length) return
       const stroke = strokeAt(sp.t)
       frame.forEach(({ d, look }, i) => {
         const w = widths(look, stroke)
@@ -543,16 +713,17 @@ export function SoftGlyph({ icon, on = false, variant = 'soft', onVariant = vari
         line?.setAttribute('stroke-width', String(w.line))
       })
     }
-    // A new icon or look, or no motion wanted: jump straight there.
+    // A new icon or look, or no motion wanted: jump straight there, drawn at rest.
     if (sp.key !== '' && (sp.key !== key || prefersReducedMotion())) {
       cancelAnimationFrame(sp.frame)
       Object.assign(sp, { t: target, v: 0, key })
-      draw()
+      setMoving(false)
       return
     }
     sp.key = key
     if (sp.t === target && sp.v === 0) return
 
+    setMoving(true)
     svg.current?.animate([{ scale: 0.86 }, { scale: 1 }], { duration: 420, easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)' })
     cancelAnimationFrame(sp.frame)
     let last = performance.now()
@@ -567,11 +738,13 @@ export function SoftGlyph({ icon, on = false, variant = 'soft', onVariant = vari
         dt -= h
       }
       if (Math.abs(target - sp.t) < 0.001 && Math.abs(sp.v) < 0.01) {
+        // Settled: back to the light drawing, at the end it came to.
         sp.t = target
         sp.v = 0
-      } else {
-        sp.frame = requestAnimationFrame(step)
+        setMoving(false)
+        return
       }
+      sp.frame = requestAnimationFrame(step)
       draw()
     }
     sp.frame = requestAnimationFrame(step)
@@ -580,20 +753,55 @@ export function SoftGlyph({ icon, on = false, variant = 'soft', onVariant = vari
 
   useEffect(() => () => cancelAnimationFrame(spring.current.frame), [])
 
+  const round = { strokeLinecap: 'round', strokeLinejoin: 'round' } as const
+  const svgProps = {
+    ref: svg,
+    'aria-hidden': true,
+    viewBox: '0 0 24 24',
+    width: size,
+    height: size,
+    className: cn('shrink-0 overflow-visible', className),
+    ...props,
+  }
+
+  if (!moving) {
+    // At rest: each part once, in the one place it shows. Parts left out of the look draw nothing.
+    const look = on ? onVariant : variant
+    const stroke = STROKE[look]
+    const parts = partsAtRest(on ? icon.to : icon.from, look)
+    const cuts = parts.filter((p) => widths(p.look, stroke).cut > 0)
+    const fills = parts.filter((p) => p.look.fill > 0)
+    const lines = parts.filter((p) => p.look.line + p.look.badge > 0)
+    return (
+      <svg {...svgProps}>
+        {cuts.length > 0 && (
+          // White keeps, black cuts.
+          <mask id={maskId} maskUnits="userSpaceOnUse" x="-4" y="-4" width="32" height="32">
+            <rect x="-4" y="-4" width="32" height="32" fill="white" />
+            {cuts.map(({ d, look }, i) => (
+              <path key={i} d={d} fill="black" fillOpacity={look.hole} stroke="black" strokeWidth={widths(look, stroke).cut} {...round} />
+            ))}
+          </mask>
+        )}
+        {fills.length > 0 && (
+          <g mask={cuts.length > 0 ? `url(#${maskId})` : undefined}>
+            {fills.map(({ d }, i) => (
+              <path key={i} d={d} fill="currentColor" stroke="currentColor" strokeWidth={stroke} {...round} />
+            ))}
+          </g>
+        )}
+        {lines.map(({ d, look }, i) => (
+          <path key={i} d={d} fill={look.badge ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth={stroke} {...round} />
+        ))}
+      </svg>
+    )
+  }
+
   const frame = frameAt(icon, variant, onVariant, spring.current.t)
   const stroke = strokeAt(spring.current.t)
-  const round = { strokeLinecap: 'round', strokeLinejoin: 'round' } as const
 
   return (
-    <svg
-      ref={svg}
-      aria-hidden="true"
-      viewBox="0 0 24 24"
-      width={size}
-      height={size}
-      className={cn('shrink-0 overflow-visible', className)}
-      {...props}
-    >
+    <svg {...svgProps}>
       {/* White keeps, black cuts: parts inside a filled shape, and the gap around a line or badge that crosses one. */}
       <mask id={maskId} maskUnits="userSpaceOnUse" x="-4" y="-4" width="32" height="32">
         <rect x="-4" y="-4" width="32" height="32" fill="white" />
