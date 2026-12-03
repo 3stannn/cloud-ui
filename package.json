@@ -1,6 +1,6 @@
 {
   "name": "cloudui-react",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Synthesized UI sounds for React, built on the Web Audio API.",
   "license": "MIT",
   "homepage": "https://cloudui-ten.vercel.app/",
