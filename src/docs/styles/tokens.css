@@ -1,7 +1,8 @@
 /* ─────────────────────────────────────────────────────────────
    KDKZ brand — tokens + base reset
    Import this FIRST (before brand.css), once, at the app root.
-   Font: Inter Tight (variable, 100–900 + italics) via Google Fonts.
+   Font: Nunito (variable, 200–1000 + italics) via Google Fonts. Site only: component demos
+   use the library font (Geist) through Tailwind's font-sans.
    ───────────────────────────────────────────────────────────── */
 :root {
   /* Color — near-black ink on white, one electric blue accent */
@@ -21,7 +22,7 @@
   --footer-bg: #0b0b0f;
 
   /* Type */
-  --sans: 'Inter Tight', system-ui, 'Segoe UI', sans-serif;
+  --sans: 'Nunito', system-ui, 'Segoe UI', sans-serif;
   --display: var(--sans);
 
   /* Size scale. Every size on the site (type, spacing, radius, icons, control heights) is one of

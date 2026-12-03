@@ -11,6 +11,25 @@
 /* brand.css owns .container; keep Tailwind from generating its own breakpoint max-widths. */
 @source not inline('container');
 
+/* Nunito draws lighter than the old Inter Tight at the same weight, so the site's text steps up one weight.
+   Component scopes (font-sans: the Stage, feature card demos) keep the library's own weights. */
+:root {
+  --font-weight-normal: 500;
+  --font-weight-medium: 600;
+  --font-weight-semibold: 700;
+  --font-weight-bold: 800;
+  --font-weight-extrabold: 900;
+  --font-weight-black: 900;
+}
+.font-sans {
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --font-weight-extrabold: 800;
+  --font-weight-black: 900;
+}
+
 /* Brand roles follow the active theme. Declared on every theme scope so ThemeScope previews mix their own. */
 :root,
 [data-theme] {

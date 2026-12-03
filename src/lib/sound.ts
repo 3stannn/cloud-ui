@@ -32,7 +32,7 @@ export interface SoundPrefs {
   volume: number
 }
 
-const PREFS_KEY = 'thock-ui:sound'
+const PREFS_KEY = 'cloud-ui:sound'
 const DEFAULT_PREFS: SoundPrefs = { enabled: true, volume: 0.6 }
 
 function loadPrefs(): SoundPrefs {

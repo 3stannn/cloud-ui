@@ -8,11 +8,18 @@
     <meta name="description" content="Synthesized UI sounds for React, built on the Web Audio API." />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Geist:ital,wght@0,100..900;1,100..900&family=Nunito:ital,wght@0,200..1000;1,200..1000&display=swap" rel="stylesheet" />
     <!-- Apply the saved theme before first paint so there is no flash. Keep the mode map in sync with src/lib/themes.ts. -->
     <script>
       ;(function () {
         try {
+          // Settings saved under the old thock-ui: names move to cloud-ui: once.
+          ;['theme', 'accent', 'sound'].forEach(function (k) {
+            var old = localStorage.getItem('thock-ui:' + k)
+            if (old === null) return
+            if (localStorage.getItem('cloud-ui:' + k) === null) localStorage.setItem('cloud-ui:' + k, old)
+            localStorage.removeItem('thock-ui:' + k)
+          })
           var modes = { light: 'light', dark: 'dark', paper: 'light', ember: 'dark' }
           var t = localStorage.getItem('cloud-ui:theme') || 'system'
           if (!modes[t]) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
@@ -22,6 +29,7 @@
           r.style.colorScheme = modes[t]
           var a = localStorage.getItem('cloud-ui:accent')
           if (a) r.style.setProperty('--accent', a)
+          localStorage.removeItem('cloud-ui:font') // left by the old component font switch
         } catch (e) {}
       })()
     </script>

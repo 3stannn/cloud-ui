@@ -202,9 +202,9 @@ const DOCS: DocPage[] = [
             </P>
             <Code code={'@import "tailwindcss";\n@import "./styles/cloud-ui.css";'} />
             <P>
-              The tokens set Inter Tight as the sans font. Load it, or text falls back to the system font.
+              The tokens set Geist as the sans font. Load it, or text falls back to the system font.
             </P>
-            <Code code={'<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@100..900&display=swap" rel="stylesheet" />'} />
+            <Code code={'<link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&display=swap" rel="stylesheet" />'} />
           </>
         ),
       },
@@ -438,7 +438,7 @@ const DOCS: DocPage[] = [
       {
         id: 'type',
         title: 'One typeface',
-        body: <P>Inter Tight sets every label, heading and line of UI text. A monospace face appears only for real code.</P>,
+        body: <P>Geist sets every label, heading and line of UI text. A monospace face appears only for real code.</P>,
       },
       {
         id: 'motion',

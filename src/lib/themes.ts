@@ -1,4 +1,4 @@
-// Theme registry. Each id needs a matching [data-theme='id'] block in styles/thock-ui.css.
+// Theme registry. Each id needs a matching [data-theme='id'] block in styles/cloud-ui.css.
 
 export type ThemeMode = 'light' | 'dark'
 
@@ -20,8 +20,8 @@ export const themes = [
 export type ThemeId = (typeof themes)[number]['id']
 export type ThemePreference = ThemeId | 'system'
 
-export const THEME_STORAGE_KEY = 'thock-ui:theme'
-export const ACCENT_STORAGE_KEY = 'thock-ui:accent'
+export const THEME_STORAGE_KEY = 'cloud-ui:theme'
+export const ACCENT_STORAGE_KEY = 'cloud-ui:accent'
 
 export function isThemeId(value: unknown): value is ThemeId {
   return themes.some((t) => t.id === value)

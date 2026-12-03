@@ -40,7 +40,7 @@ export const Play = make(glyph(...softIcons.play.from))
 const COPIED: SoftIconShape = { from: COPY, to: softIcons.add.to, match: 'nearest' }
 
 /** Copy that folds into a check once copied. */
-export function CopyCheck({ copied, size = 16, className }: { copied: boolean } & IconProps) {
+export function CopyCheck({ copied, size = 12, className }: { copied: boolean } & IconProps) {
   return <SoftGlyph icon={COPIED} on={copied} size={size} className={className} />
 }
 

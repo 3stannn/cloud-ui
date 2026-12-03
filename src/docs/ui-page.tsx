@@ -166,7 +166,7 @@ function FeatureCard({ id, title, text, children }: { id: string; title: ReactNo
   return (
     <li className="grid">
       <article aria-labelledby={`feature-${id}`} className="flex flex-col rounded-card bg-surface p-6">
-        <div className="grid h-32 place-items-center">{children}</div>
+        <div className="grid h-32 place-items-center font-sans font-semibold">{children}</div>
         <h3 id={`feature-${id}`} className="t-h3 mt-6 font-bold">
           {title}
         </h3>

@@ -69,7 +69,7 @@ export function Stage({ children, fitHeight = false, className, style }: StagePr
           scale: the demo is laid out again at the smaller size, so text, borders and icons land on whole
           pixels and stay sharp, where a scale transform would blur them. The right margin re-centers a
           child sticking out, also in layout, since a fractional translate would blur it too. */}
-      <div ref={inner} className="relative w-max shrink-0 font-normal" style={fit.scale === 1 && !fit.shift ? undefined : { zoom: fit.scale, marginRight: fit.shift * 2 }}>
+      <div ref={inner} className="relative w-max shrink-0 font-sans font-normal" style={fit.scale === 1 && !fit.shift ? undefined : { zoom: fit.scale, marginRight: fit.shift * 2 }}>
         {children}
       </div>
     </div>
