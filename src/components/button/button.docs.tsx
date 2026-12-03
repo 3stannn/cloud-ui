@@ -51,7 +51,10 @@ const button: ComponentEntry = {
   ],
   sound: 'click',
   Demo: ButtonDemo,
-  usage: (values) => `import { Button } from '@/components/button/button'\n\n<Button${attrs(button, values)}>Continue</Button>`,
+  usage: (values) => `import { Button } from '@/components/button/button'
+import { playClick } from '@/sounds/click/click'
+
+<Button${attrs(button, values)} onClick={() => playClick()}>Continue</Button>`,
 }
 
 export default button

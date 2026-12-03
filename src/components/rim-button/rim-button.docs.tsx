@@ -40,7 +40,10 @@ const rimButton: ComponentEntry = {
   ],
   sound: 'click',
   Demo: RimButtonDemo,
-  usage: (values) => `import { RimButton } from '@/components/rim-button/rim-button'\n\n<RimButton${attrs(rimButton, values)}>Click me</RimButton>`,
+  usage: (values) => `import { RimButton } from '@/components/rim-button/rim-button'
+import { playClick } from '@/sounds/click/click'
+
+<RimButton${attrs(rimButton, values)} onClick={() => playClick()}>Click me</RimButton>`,
 }
 
 export default rimButton

@@ -41,6 +41,7 @@ const pricingCard: ComponentEntry = {
   sound: 'click',
   Demo: PricingCardDemo,
   usage: (values) => `import { PricingCard } from '@/components/pricing-card/pricing-card'
+import { playClick } from '@/sounds/click/click'
 
 <PricingCard${values.featured === 'true' ? '\n  featured' : ''}
   name="Pro"
@@ -50,7 +51,7 @@ const pricingCard: ComponentEntry = {
   period="per month"
   features={['Unlimited projects', 'Every theme', 'Priority support']}
   action="Get started"
-  onAction={() => {}}
+  onAction={() => playClick()}
   note="Cancel any time"
 />`,
 }

@@ -69,6 +69,7 @@ const select: ComponentEntry = {
     const multiple = values.mode === 'multiple'
     const a = attrs({ options: select.options.filter((o) => o.id !== 'mode') }, values)
     return `import { Select } from '@/components/select/select'
+import { playHover } from '@/sounds/hover/hover'
 
 const regions = [
 ${regions.map((r) => `  { value: '${r.value}', label: '${r.label}', description: '${r.description}'${r.disabled ? ', disabled: true' : ''} },`).join('\n')}
@@ -77,7 +78,8 @@ ${regions.map((r) => `  { value: '${r.value}', label: '${r.label}', description:
 <Select
   label="${multiple ? 'Regions' : 'Region'}"
   description="${multiple ? 'Pick every region you deploy to.' : 'Where your project runs.'}"
-  options={regions}${multiple ? "\n  multiple\n  defaultValue={['iad', 'fra']}" : '\n  defaultValue="iad"'}${a ? `\n ${a}` : ''}
+  options={regions}${multiple ? "\n  multiple\n  defaultValue={['iad', 'fra']}" : '\n  defaultValue="iad"'}${a.replace(/ (?=\w+=)/g, '\n  ')}
+  onHighlightChange={() => playHover()}
 />`
   },
 }

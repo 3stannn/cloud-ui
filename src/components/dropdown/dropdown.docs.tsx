@@ -74,6 +74,7 @@ const dropdown: ComponentEntry = {
   Thumb: DropdownThumb,
   usage: (values) =>
     `import { Dropdown } from '@/components/dropdown/dropdown'
+import { playHover } from '@/sounds/hover/hover'
 
 const options = [
   { value: 'newest', label: 'Newest' },
@@ -82,7 +83,12 @@ const options = [
   { value: 'name', label: 'Name' },
 ]
 
-<Dropdown options={options} placeholder="Sort by" label="Sort by"${attrs(dropdown, values)} />`,
+<Dropdown
+  options={options}
+  placeholder="Sort by"
+  label="Sort by"${attrs(dropdown, values).replace(/ (?=\w+=)/g, '\n  ')}
+  onHighlightChange={() => playHover()}
+/>`,
 }
 
 export default dropdown
