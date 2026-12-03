@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect } from 'react'
 import { ThemeProvider, useTheme } from '@/hooks/use-theme'
 import { playSquish } from '@/sounds/squish/squish'
-import { Footer, Nav } from './brand'
+import { Footer, Logo, Nav } from './brand'
 import { BuddyProvider } from './buddy'
 import { Button } from './chrome'
 import { ThemeIcon } from './icons'
@@ -42,7 +42,7 @@ export function App() {
       {/* Also renders the site-wide cloud buddy, which pages can call over to a perch. */}
       <BuddyProvider>
         <Nav
-          brand={{ name: 'CloudUI', href: '/' }}
+          brand={{ name: 'CloudUI', href: '/', mark: <Logo /> }}
           links={PAGES.map((p) => ({ ...p, current: componentId ? p.label === 'Components' : p.href === page }))}
           cta={{ label: 'Go Pro', href: '/pro' }}
           actions={<NavActions />}
@@ -62,6 +62,13 @@ export function App() {
           )}
         </main>
         <Footer
+          // In the left column, above the copyright: the brand slot would sit mid-row in this layout.
+          aside={
+            <a href="/" className="footer-logo font-bold">
+              <Logo />
+              CloudUI
+            </a>
+          }
           columns={[
             {
               title: 'Library',
@@ -87,6 +94,7 @@ export function App() {
             },
           ]}
           copyright={`© ${new Date().getFullYear()} CloudUI`}
+          wordmark="CLOUDUI"
         />
         {/* Any element with data-tooltip gets the site's tooltip. */}
         <TooltipLayer />

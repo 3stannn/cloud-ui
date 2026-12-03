@@ -3,7 +3,6 @@
 //   size:    'md' (48px) | 'sm' (32px)
 //   block:   full-width
 //   icon:    arrows go RIGHT of the label, every other icon goes LEFT.
-//   turn:    with icon="arrow", the arrow rotates to point down on hover — for in-page jumps
 //   external: opens in a new tab safely
 import type { ComponentProps, ReactNode } from 'react'
 import Icon, { isArrow, type IconName } from './Icon'
@@ -16,7 +15,6 @@ export interface ButtonProps {
   size?: 'md' | 'sm'
   block?: boolean
   icon?: IconName
-  turn?: boolean
   external?: boolean
   className?: string
   children?: ReactNode
@@ -30,13 +28,12 @@ export default function Button({
   size = 'md',
   block = false,
   icon,
-  turn = false,
   external = false,
   className = '',
   children,
   ...rest
 }: ButtonProps & Rest) {
-  const cls = ['btn font-bold', `btn-${variant}`, size === 'sm' && 'sm', block && 'block', turn && 'btn-turn', className].filter(Boolean).join(' ')
+  const cls = ['btn font-bold', `btn-${variant}`, size === 'sm' && 'sm', block && 'block', className].filter(Boolean).join(' ')
   const iconEl = icon && <Icon name={icon} size={size === 'sm' ? 12 : 16} />
   const arrow = isArrow(icon)
   const content = (

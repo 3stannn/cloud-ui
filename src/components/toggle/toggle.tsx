@@ -57,8 +57,8 @@ export function Toggle({
       className={cn(
         'group inline-flex shrink-0 cursor-pointer items-center rounded-full',
         'bg-line-strong transition-[background-color] duration-300 ease-glide hover:bg-[color-mix(in_oklab,var(--line-strong),var(--fg)_10%)]',
-        // accent-fill, not accent: dark themes' pale accent washes out the white thumb; accent-fill stays vivid.
-        'data-checked:bg-accent-fill data-checked:hover:bg-[color-mix(in_oklab,var(--accent-fill,var(--accent)),black_8%)]',
+        // On, the track takes the primary color, like a checked Checkbox: black in light themes, white in dark ones.
+        'data-checked:bg-primary data-checked:hover:bg-primary-hover',
         'disabled:pointer-events-none disabled:opacity-50',
         s.track,
         !children && className,
@@ -71,9 +71,9 @@ export function Toggle({
         // so it stays flush while it stretches.
         style={{ translate: checked ? 'calc(var(--run) - 100%) 0' : '0 0' }}
         className={cn(
-          // The knob stays white in every theme, like the reference.
-          'block rounded-full bg-white shadow-[0_1px_2px_rgb(0_0_0/0.18),0_2px_6px_-1px_rgb(0_0_0/0.14)]',
-          'transition-[translate,width] duration-300 ease-spring group-active:duration-150 group-active:ease-glide',
+          // White while off; on, it takes the color that reads on primary, so it stays visible in dark themes.
+          'block rounded-full bg-white group-data-checked:bg-on-primary shadow-[0_1px_2px_rgb(0_0_0/0.18),0_2px_6px_-1px_rgb(0_0_0/0.14)]',
+          'transition-[translate,width,background-color] duration-300 ease-spring group-active:duration-150 group-active:ease-glide',
           s.thumb,
         )}
       />

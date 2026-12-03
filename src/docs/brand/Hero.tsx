@@ -39,7 +39,7 @@ export default function Hero({ title, lede, primary, secondary, note, id = 'top'
         {(primary || secondary) && (
           <div className="btn-row hero-actions">
             {primary && (isValidElement(primary) ? primary : <HeroButton {...(primary as HeroAction)} />)}
-            {secondary && <HeroButton variant="quiet" icon="arrow" turn={secondary.href?.startsWith('#')} {...secondary} />}
+            {secondary && <HeroButton variant="quiet" icon="arrow" {...secondary} />}
           </div>
         )}
         {note && (

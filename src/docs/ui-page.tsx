@@ -1,7 +1,23 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { Badge } from '@/components/badge/badge'
 import { RimButton } from '@/components/rim-button/rim-button'
+import { SegmentedControl } from '@/components/segmented-control/segmented-control'
+import { Slider } from '@/components/slider/slider'
+import { SoftIcon, softIcons } from '@/components/soft-icon/soft-icon'
+import { Toggle } from '@/components/toggle/toggle'
+import { useSound } from '@/hooks/use-sound'
+import { playBuzz } from '@/sounds/buzz/buzz'
 import { playClick } from '@/sounds/click/click'
+import { playDing } from '@/sounds/ding/ding'
+import { playHover } from '@/sounds/hover/hover'
+import { playLift } from '@/sounds/lift/lift'
+import { playPop } from '@/sounds/pop/pop'
+import { playSlider } from '@/sounds/slider/slider'
+import { playSquish } from '@/sounds/squish/squish'
+import { playThock } from '@/sounds/thock/thock'
+import { playThud } from '@/sounds/thud/thud'
+import { playTwinkle } from '@/sounds/twinkle/twinkle'
+import { Snippet } from './code-viewer'
 import { ThemeScope, useTheme } from '@/hooks/use-theme'
 import { cn } from '@/lib/cn'
 import { Hero, Icon } from './brand'
@@ -49,6 +65,9 @@ export function UiPage() {
         clouds
       />
       <div className="container wide">
+        <Features />
+      </div>
+      <div className="container wide mt-(--section-space)">
         <Components />
       </div>
       <div className="container wide mt-(--section-space)">
@@ -66,6 +85,143 @@ function SectionTitle({ id, title, lede }: { id: string; title: ReactNode; lede?
       </h2>
       {lede && <p className="t-small mt-2 max-w-[58ch] text-pretty">{lede}</p>}
     </>
+  )
+}
+
+/* ───────── Features ───────── */
+
+/** Every sound in the library, in the order the Sounds card plays them. */
+const SOUNDS = [
+  { name: 'Click', play: () => playClick() },
+  { name: 'Pop', play: () => playPop() },
+  { name: 'Ding', play: () => playDing() },
+  { name: 'Thock', play: () => playThock() },
+  { name: 'Squish', play: () => playSquish() },
+  { name: 'Lift', play: () => playLift() },
+  { name: 'Thud', play: () => playThud() },
+  { name: 'Twinkle', play: () => playTwinkle() },
+  { name: 'Hover', play: () => playHover() },
+  { name: 'Buzz', play: () => playBuzz() },
+  { name: 'Slider', play: () => playSlider({ position: 0.5 }) },
+] as const
+
+/** A few morphing pairs from the Soft Icons set. */
+const ICON_PAIRS = [
+  { icon: softIcons.menu, label: 'Menu' },
+  { icon: softIcons.play, label: 'Play' },
+  { icon: softIcons.theme, label: 'Theme' },
+  { icon: softIcons.lock, label: 'Lock' },
+  { icon: softIcons.volume, label: 'Volume' },
+]
+
+/**
+ * What CloudUI is made of, as a bento of cards. Each card's top is a live piece of the library
+ * (the components work, with their sounds); the title and a line of text sit below.
+ */
+function Features() {
+  const count = componentEntries.length
+  return (
+    <section id="features" aria-labelledby="features-title">
+      <SectionTitle id="features-title" title="What's inside" lede="Components, icons and sounds made to work together, in your own code." />
+      <ul className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <li className="sm:col-span-2 xl:col-span-3">
+          <article aria-labelledby="feature-components" className="rounded-card bg-surface p-6">
+            <h3 id="feature-components" className="t-h3 font-bold">
+              {count} components
+            </h3>
+            <p className="t-small mt-1 max-w-[64ch] text-pretty">
+              Buttons, inputs, menus, dates, toasts and more. Each one springs when you use it and plays a sound made for it.
+            </p>
+          </article>
+        </li>
+        <FeatureCard id="icons" title="Soft icons" text="The whole Lucide set redrawn soft: filled shapes with cut-out details, or plain lines. Pairs morph into each other with a squish.">
+          <div className="flex flex-wrap justify-center gap-1">
+            {ICON_PAIRS.map(({ icon, label }) => (
+              <SoftIcon key={label} icon={icon} aria-label={label} />
+            ))}
+          </div>
+        </FeatureCard>
+        <FeatureCard id="spatial" title="Spatial audio" text="Every sound is heard from where it happens. Drag the slider and the ticks travel from your left ear to your right.">
+          <Slider label="Pan" defaultValue={50} ticks={24} onTickChange={(lit, ticks) => playSlider({ position: lit / ticks })} />
+        </FeatureCard>
+        <FeatureCard id="sounds" title={`${SOUNDS.length} synthesized sounds`} text="Modelled on real materials, built in the browser with no audio files. Every play varies a little, the way a real tap would.">
+          <SoundCycler />
+        </FeatureCard>
+        <FeatureCard id="themes" title="Adaptive themes" text="Light, dark, paper and ember, or follow the system. One set of tokens, with an accent color you can swap.">
+          <ThemeSwitch />
+        </FeatureCard>
+        <FeatureCard id="kind" title="Kind to everyone" text="Motion settles for anyone who prefers reduced motion, keyboard focus is always visible, and sound is one switch to mute.">
+          <SoundSwitch />
+        </FeatureCard>
+        <FeatureCard id="code" title="Code you own" text="No package to install. Copy the files, change anything, with small hooks for state, sound, theme and focus.">
+          <Snippet code="npm i clsx tailwind-merge" className="w-full max-w-80" />
+        </FeatureCard>
+      </ul>
+    </section>
+  )
+}
+
+/** A feature: a live demo on top, then its title and a line of text, 24px in. */
+function FeatureCard({ id, title, text, children }: { id: string; title: ReactNode; text: ReactNode; children: ReactNode }) {
+  return (
+    <li className="grid">
+      <article aria-labelledby={`feature-${id}`} className="flex flex-col rounded-card bg-surface p-6">
+        <div className="grid h-32 place-items-center">{children}</div>
+        <h3 id={`feature-${id}`} className="t-h3 mt-6 font-bold">
+          {title}
+        </h3>
+        <p className="t-small mt-1 text-pretty">{text}</p>
+      </article>
+    </li>
+  )
+}
+
+/** One button that plays the library's sounds in turn, naming the one it plays next. */
+function SoundCycler() {
+  const [i, setI] = useState(0)
+  const sound = SOUNDS[i]
+  return (
+    <RimButton
+      className="px-4"
+      onClick={() => {
+        sound.play()
+        setI((i + 1) % SOUNDS.length)
+      }}
+    >
+      Play {sound.name}
+    </RimButton>
+  )
+}
+
+/** The site's theme, switched from the card. */
+function ThemeSwitch() {
+  const { resolved, setTheme, themes } = useTheme()
+  return (
+    <SegmentedControl
+      label="Theme"
+      options={themes.map((t) => ({ value: t.id, label: t.label }))}
+      value={resolved}
+      onValueChange={(id) => {
+        playClick()
+        setTheme(id)
+      }}
+    />
+  )
+}
+
+/** The site-wide sound switch. */
+function SoundSwitch() {
+  const { enabled, setEnabled } = useSound()
+  return (
+    <Toggle
+      checked={enabled}
+      onCheckedChange={(on) => {
+        setEnabled(on)
+        playClick({ pitch: on ? 2 : -3 })
+      }}
+    >
+      Sound
+    </Toggle>
   )
 }
 

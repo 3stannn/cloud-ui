@@ -50,8 +50,8 @@ function useFiveRows() {
   return { ref, style: maxHeight ? { maxHeight } : undefined }
 }
 
-type IconSize = '16' | '24'
-const ICON_SIZE: Record<IconSize, string> = { '16': '[&>svg]:size-4', '24': '[&>svg]:size-6' }
+type IconSize = '16' | '20' | '24'
+const ICON_SIZE: Record<IconSize, string> = { '16': '[&>svg]:size-4', '20': '[&>svg]:size-5', '24': '[&>svg]:size-6' }
 
 const byName = new Map(lucideIcons.map((i) => [i.name, i]))
 const partners = findPartners(lucideIcons.map((i) => i.name))
@@ -62,16 +62,6 @@ const stateOf = (icon: LucideIcon): IconState => ({ name: label(icon.name), path
 function openLucide(entry: LucideIcon): OpenIcon {
   const partner = byName.get(partners.get(entry.name) ?? '')
   return { from: stateOf(entry), to: partner && stateOf(partner), match: 'nearest', source: 'lucide' }
-}
-
-/** A hand-made Soft Icon for the drawer: the same paths in either look. */
-function openSet({ key, from, to }: (typeof SET)[number]): OpenIcon {
-  const shape = softIcons[key]
-  return {
-    from: { name: from, paths: { soft: shape.from, line: shape.from } },
-    to: { name: to, paths: { soft: shape.to, line: shape.to } },
-    source: 'set',
-  }
 }
 
 /** An icon on its tile. Pressing it opens the drawer, with a squish. */
@@ -132,13 +122,13 @@ export default function IconsPage() {
 
       <section aria-labelledby="set-title" className="mt-(--section-space)">
         <h2 id="set-title" className="text-[16px] font-bold">
-          Soft Icons
+          Why Cloud Icons?
         </h2>
-        <p className="mt-1 text-[12px] text-muted">Drawn to go together, so each part has a partner. Press one to watch it morph and copy it.</p>
+        <p className="mt-1 text-[12px] text-muted">Drawn to go together, so each part has a partner. Press one to watch it morph.</p>
         <ul className="mt-4 flex flex-wrap gap-2">
           {SET.map((item) => (
             <li key={item.key}>
-              <TileButton name={item.from} icon={glyph(...softIcons[item.key].from)} variant={variant} onOpen={() => setOpened(openSet(item))} />
+              <SoftIcon icon={softIcons[item.key]} variant={variant} aria-label={item.from} data-tooltip={item.from} className={TILE} />
             </li>
           ))}
         </ul>
@@ -174,6 +164,7 @@ function AllIcons({ variant, onOpen }: { variant: SoftIconVariant; onOpen: (icon
           label="Icon size"
           options={[
             { value: '16', label: '16px' },
+            { value: '20', label: '20px' },
             { value: '24', label: '24px' },
           ]}
           value={size}

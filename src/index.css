@@ -46,17 +46,6 @@
   margin-left: 8px;
   align-items: center;
 }
-/* No logo mark, so the name stays visible on phones (brand.css hides it there). */
-@media (max-width: 420px) {
-  .brand-name {
-    position: static;
-    width: auto;
-    height: auto;
-    overflow: visible;
-    clip-path: none;
-  }
-}
-
 /* No focus rings anywhere on the site. Unlayered, so it beats the library's, the brand's and any outline utility.
    Tab still moves focus as usual, and icon buttons show their tooltip on it. */
 * {

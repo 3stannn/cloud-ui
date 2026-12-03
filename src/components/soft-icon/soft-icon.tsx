@@ -3,6 +3,7 @@ import { useControllableState } from '@/hooks/use-controllable-state'
 import { cn } from '@/lib/cn'
 import { prefersReducedMotion } from '@/lib/motion'
 import { playSquish } from '@/sounds/squish/squish'
+import { solidPath, type SolidLayer } from './solid'
 
 /**
  * Two states of one icon, each a list of SVG paths on a 24 × 24 grid, like Lucide's icons.
@@ -27,7 +28,9 @@ export interface SoftIconShape {
  * an eye), whole if it's small (a contact card's head). A line that crosses a filled shape (the slash
  * of an "off" icon), or a shape that sits across its edge (a clipboard's clip, a truck's
  * wheels), gets a gap cut around it. A doorway, which would leave a sliver standing in a notch, is
- * left out, and a line that runs along a shape's edge blends into it instead of being cut.
+ * left out, and a line that runs along a shape's edge blends into it instead of being cut. At rest
+ * the result is one filled path whose pieces stand apart with rounded corners: a cut runs right
+ * through a rim rather than stopping a hair short of it (a globe falls into separate segments).
  * line: outlines only, at Lucide's own weight.
  */
 export type SoftIconVariant = 'soft' | 'line'
@@ -481,19 +484,26 @@ function looksFor(parts: Point[][], variant: SoftIconVariant): Look[] {
     let lies = 0
     let crosses = 0
     let host = -1
+    // The most a closed part crosses into a shape of about its own size (an atom's other orbit).
+    let peer = 0
     parts.forEach((_, j) => {
-      if (j === i || !closed[j] || areas[j] <= areas[i]) return
+      if (j === i || !closed[j]) return
+      if (areas[j] <= areas[i]) {
+        if (closed[i] && areas[j] >= 0.6 * areas[i]) peer = Math.max(peer, within(i, j).strict)
+        return
+      }
       const w = within(i, j)
       if (w.loose > lies) {
         lies = w.loose
         host = j
       }
       crosses = Math.max(crosses, w.strict)
+      if (closed[i] && areas[i] >= 0.6 * areas[j]) peer = Math.max(peer, w.strict)
     })
-    return { lies, crosses, host }
+    return { lies, crosses, host, peer }
   })
   return parts.map((part, i) => {
-    const { lies, crosses, host } = places[i]
+    const { lies, crosses, host, peer } = places[i]
     if (lies >= 0.97) {
       // A line that mostly runs along the shape's edge is drawn, and blends into it: cut, it would leave a ghost of an outline.
       if (!closed[i] && crosses < 0.5) return { ...HIDDEN, line: 1 }
@@ -503,8 +513,10 @@ function looksFor(parts: Point[][], variant: SoftIconVariant): Look[] {
     if (closed[i]) {
       // Across a bigger shape's edge, with nothing cut out of it: set apart by a gap, like a clipboard's
       // clip or a truck's wheels. Shapes that only meet edge to edge (the halves of a play button) merge.
+      // Shapes of about the same size that cross (an atom's orbits) both fill; the soft look at rest
+      // cuts the lines between them, so each piece stands apart.
       const holds = places.some((p, k) => p.host === i && p.lies >= 0.97 && k !== i)
-      return crosses >= 0.15 && !holds ? { ...HIDDEN, badge: 1, halo: 1 } : { ...HIDDEN, fill: 1 }
+      return crosses >= 0.15 && !holds && peer < 0.15 ? { ...HIDDEN, badge: 1, halo: 1 } : { ...HIDDEN, fill: 1 }
     }
     // A line that only touches a shape's edge (a lock's shackle) is left alone; one that runs into it (a slash) gets its gap.
     if (crosses >= 0.15) return { ...HIDDEN, line: 1, halo: 1 }
@@ -601,6 +613,24 @@ function partsAtRest(paths: string[], variant: SoftIconVariant): RestPart[] {
   return list
 }
 
+/**
+ * An icon's soft look at rest as one filled path: the solid pieces, each set apart and rounded off
+ * (see solid.ts). Undefined on a server render, where the masked drawing stands in.
+ */
+function solidAtRest(paths: string[]): string | undefined {
+  const fills: SolidLayer[] = []
+  const cuts: SolidLayer[] = []
+  const lines: SolidLayer[] = []
+  for (const { d, look } of partsAtRest(paths, 'soft')) {
+    const w = widths(look, STROKE.soft)
+    if (w.cut) cuts.push({ d, cut: w.cut, hole: look.hole > 0 })
+    if (look.fill) fills.push({ d, fill: w.fill })
+    if (look.badge) lines.push({ d, line: w.line, badge: true })
+    else if (look.line) lines.push({ d, line: w.line })
+  }
+  return solidPath(paths.join('|'), fills, cuts, lines)
+}
+
 // A slightly bouncy spring: settles in about 400 ms, overshooting by a few percent.
 const STIFFNESS = 340
 const DAMPING = 22
@@ -624,6 +654,15 @@ export function softIconSvg(paths: string[], { variant = 'soft', size = 24, id =
   const head = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${STROKE[variant]}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">`
   const path = (d: string, attrs = '') => `<path d="${d}"${attrs}/>`
   if (variant === 'line') return [head, ...paths.map((d) => `  ${path(d)}`), '</svg>'].join('\n')
+  // Soft: one clean path, its pieces set apart and rounded off. The masked drawing below stands in
+  // where there's no document to draw it in.
+  const solid = solidAtRest(paths)
+  if (solid !== undefined)
+    return [
+      `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">`,
+      `  <path d="${solid}"/>`,
+      '</svg>',
+    ].join('\n')
 
   const cuts: string[] = []
   const fills: string[] = []
@@ -768,7 +807,16 @@ export function SoftGlyph({ icon, on = false, variant = 'soft', onVariant = vari
     // At rest: each part once, in the one place it shows. Parts left out of the look draw nothing.
     const look = on ? onVariant : variant
     const stroke = STROKE[look]
-    const parts = partsAtRest(on ? icon.to : icon.from, look)
+    const paths = on ? icon.to : icon.from
+    // Soft: one clean path, its pieces set apart and rounded off.
+    const solid = look === 'soft' ? solidAtRest(paths) : undefined
+    if (solid !== undefined)
+      return (
+        <svg {...svgProps}>
+          <path d={solid} fill="currentColor" />
+        </svg>
+      )
+    const parts = partsAtRest(paths, look)
     const cuts = parts.filter((p) => widths(p.look, stroke).cut > 0)
     const fills = parts.filter((p) => p.look.fill > 0)
     const lines = parts.filter((p) => p.look.line + p.look.badge > 0)

@@ -29,9 +29,11 @@ export interface FooterProps {
   /** Sits above the copyright on the right. */
   aside?: ReactNode
   copyright?: string
+  /** Giant edge-to-edge word that closes the band, cropped by the bottom edge. Decorative. */
+  wordmark?: string
 }
 
-export default function Footer({ cta, brand, columns, aside, copyright }: FooterProps) {
+export default function Footer({ cta, brand, columns, aside, copyright, wordmark }: FooterProps) {
   const year = new Date().getFullYear()
   const hasActions = cta && (cta.primary || cta.secondary)
   return (
@@ -93,6 +95,13 @@ export default function Footer({ cta, brand, columns, aside, copyright }: Footer
           </div>
         </div>
       </div>
+      {wordmark && (
+        <div className="footer-wordmark" aria-hidden="true">
+          <div className="container wide">
+            <span>{wordmark}</span>
+          </div>
+        </div>
+      )}
     </footer>
   )
 }
