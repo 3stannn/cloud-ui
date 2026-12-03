@@ -2,7 +2,7 @@
 import { attrs, type ComponentEntry, type OptionValues } from '@/docs/entries'
 import { CopyButton, type CopyButtonProps } from './copy-button'
 
-const TEXT = 'npm run add -- copy-button'
+const TEXT = 'npm i cloudui-react'
 
 function CopyButtonDemo({ options }: { options: OptionValues }) {
   const props = {

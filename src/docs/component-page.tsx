@@ -6,10 +6,10 @@ import { ThemeScope, useTheme } from '@/hooks/use-theme'
 import { SegmentedControl } from '@/components/segmented-control/segmented-control'
 import { cn } from '@/lib/cn'
 import { Button, Segmented } from './chrome'
-import { CodeViewer, Snippet } from './code-viewer'
-import { Close, CopyCheck, Expand } from './icons'
+import { Snippet } from './code-viewer'
+import { ArrowRight, Close, CopyCheck, Expand, Lock } from './icons'
 import { componentCategories, componentEntries, defaultOptions, isPro, sounds, type ComponentEntry } from './registry'
-import { npmDeps, sources, withDeps } from './source'
+import { npmDeps, PACKAGE, packageUsage, withDeps } from './source'
 import { Stage } from './stage'
 
 type Stage = 'light' | 'dark'
@@ -26,7 +26,9 @@ function ComponentDetail({ entry }: { entry: ComponentEntry }) {
   const [stage, setStage] = useState<Stage>(mode)
   const [full, setFull] = useState(false)
   const files = useMemo(() => withDeps(entry.file), [entry.file])
-  const usage = entry.usage(options)
+  const pro = isPro(entry)
+  // Free components come from npm, so their usage imports from the package; Pro ones are copied in.
+  const usage = pro ? entry.usage(options) : packageUsage(entry.usage(options))
 
   useEffect(() => {
     document.title = `${entry.name} · CloudUI`
@@ -68,11 +70,21 @@ function ComponentDetail({ entry }: { entry: ComponentEntry }) {
         <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
           <div className="flex items-center gap-2">
             <h1 className="text-[24px] font-bold leading-[1.15] tracking-[-0.02em]">{entry.name}</h1>
-            {isPro(entry) && <span className="text-[12px] font-extrabold">Pro</span>}
+            {pro && <span className="text-[12px] font-extrabold">Pro</span>}
           </div>
           <div className="flex gap-2">
             <CopyAction text={usage} label="Copy usage" variant="soft" />
-            <CopyAction text={sources[entry.file] ?? ''} label="Copy code" variant="dark" />
+            {pro ? (
+              <a
+                href={PRICING}
+                className="inline-flex h-8 items-center gap-2 rounded-xl bg-primary px-3 text-[12px] font-bold leading-none text-on-primary transition-[background-color,scale] duration-200 ease-glide hover:bg-primary-hover active:scale-[0.97]"
+              >
+                <Lock width={12} height={12} />
+                Get Pro for the code
+              </a>
+            ) : (
+              <CopyAction text={INSTALL} label="Copy install" variant="dark" />
+            )}
           </div>
         </div>
         <p className="mt-2 max-w-[60ch] text-[12px] text-muted text-pretty">{entry.description}</p>
@@ -133,15 +145,21 @@ function ComponentDetail({ entry }: { entry: ComponentEntry }) {
           <h2 id="code-title" className="text-[16px] font-bold">
             Code
           </h2>
-          <p className="mt-1 text-[12px] text-muted">Usage for the options above, then the file to copy into your project.</p>
+          <p className="mt-1 text-[12px] text-muted">
+            {pro
+              ? 'Usage for the options above. The source comes with the Pro license.'
+              : `Usage for the options above. It comes with ${PACKAGE} from npm.`}
+          </p>
           <Snippet code={usage} radius="var(--card-radius)" className="mt-3 bg-surface pl-4" />
-          <div className="mt-3">
-            <CodeViewer files={files} />
-          </div>
+          {pro && (
+            <div className="mt-3">
+              <LockedCode files={files} />
+            </div>
+          )}
         </section>
       </div>
 
-      <InfoPanel entry={entry} files={files} />
+      <InfoPanel entry={entry} files={files} pro={pro} />
 
       {full && (
         <FullScreen stage={stage} onStage={setStage} onClose={() => setFull(false)} title={entry.name}>
@@ -194,7 +212,7 @@ function SideList({ active }: { active: string }) {
 
 /* ───────── Right panel ───────── */
 
-function InfoPanel({ entry, files }: { entry: ComponentEntry; files: string[] }) {
+function InfoPanel({ entry, files, pro }: { entry: ComponentEntry; files: string[]; pro: boolean }) {
   const packages = npmDeps(files)
   const soundNames = [entry.sound ?? []].flat().flatMap((id) => sounds.find((s) => s.id === id)?.name ?? [])
   const rows: { label: string; value: ReactNode }[] = [
@@ -204,8 +222,13 @@ function InfoPanel({ entry, files }: { entry: ComponentEntry; files: string[] })
       label: soundNames.length > 1 ? 'Sounds' : 'Sound',
       value: soundNames.length ? soundNames.join(', ') : 'None',
     },
-    { label: 'Files', value: files.length },
-    { label: 'Needs', value: packages.length ? packages.join(', ') : 'Nothing else' },
+    // Copied-in Pro files need their own npm packages; the free package brings its own.
+    ...(pro
+      ? [
+          { label: 'Files', value: files.length },
+          { label: 'Needs', value: packages.length ? packages.join(', ') : 'Nothing else' },
+        ]
+      : [{ label: 'Package', value: PACKAGE }]),
   ]
   return (
     <aside className="grid content-start gap-4 lg:col-start-2 xl:col-start-auto">
@@ -218,21 +241,76 @@ function InfoPanel({ entry, files }: { entry: ComponentEntry; files: string[] })
             </div>
           ))}
         </dl>
-        {/* 8px frame so the snippet can round at card radius minus 8px; the text gets the other 12px. */}
+        {pro ? (
+          <div className="rounded-card bg-surface p-2">
+            <div className="px-3 pt-2">
+              <p className="flex items-center gap-2 text-[12px] font-bold">
+                <Lock width={12} height={12} />
+                Pro component
+              </p>
+              <p className="mt-0.5 text-[12px] text-muted text-pretty">
+                Try it here for free. The source and the add command come with the one-time Pro license.
+              </p>
+            </div>
+            <a
+              href={PRICING}
+              className="mt-2 flex h-8 items-center justify-center gap-2 rounded-[calc(var(--card-radius)-8px)] bg-primary text-[12px] font-bold text-on-primary transition-colors duration-200 hover:bg-primary-hover"
+            >
+              Get Pro
+              <ArrowRight width={12} height={12} />
+            </a>
+          </div>
+        ) : (
+        /* 8px frame so the snippet can round at card radius minus 8px; the text gets the other 12px. */
         <div className="rounded-card bg-surface p-2">
           <div className="px-3 pt-2">
             <p className="text-[12px] font-bold">Add it to your app</p>
-            <p className="mt-0.5 text-[12px] text-muted text-pretty">From a clone of this repo. It copies the file and everything it imports.</p>
+            <p className="mt-0.5 text-[12px] text-muted text-pretty">
+              Install once, then import <span className="font-bold text-fg-2">cloudui-react/styles</span> in your CSS.{' '}
+              <a href="/docs/quick-start" className="font-bold text-fg-2 transition-colors duration-200 hover:text-fg">
+                Setup
+              </a>
+            </p>
           </div>
-          <Snippet
-            code={`npm run add -- ${entry.file.split('/').pop()?.replace(/\.tsx?$/, '')} --to ../app/src`}
-            radius="calc(var(--card-radius) - 8px)"
-            stacked
-            className="mt-2 bg-raised"
-          />
+          <Snippet code={INSTALL} radius="calc(var(--card-radius) - 8px)" stacked className="mt-2 bg-raised" />
         </div>
+        )}
       </div>
     </aside>
+  )
+}
+
+/* ───────── Locked code ───────── */
+
+const PRICING = '/#pricing'
+const INSTALL = `npm i ${PACKAGE}`
+
+/**
+ * Stands in for the code viewer on a Pro component: a Buy Pro card in place of the source.
+ * The real source isn't in the site bundle at all (see lockPro in vite.config.ts).
+ */
+function LockedCode({ files }: { files: string[] }) {
+  return (
+    <div className="min-w-0 rounded-card bg-surface p-4">
+      <div className="grid min-h-80 place-items-center">
+        <div className="grid max-w-[40ch] justify-items-center rounded-card bg-raised p-6 text-center shadow-[inset_0_0_0_1px_var(--line)]">
+          <span className="grid size-12 place-items-center rounded-2xl bg-soft text-fg">
+            <Lock width={24} height={24} />
+          </span>
+          <p className="mt-4 text-[16px] font-bold">Unlock the code with Pro</p>
+          <p className="mt-1 text-[12px] text-muted text-pretty">
+            {files.length === 1 ? 'One file' : `${files.length} files`}, yours to copy and keep. Pay once, no subscription.
+          </p>
+          <a
+            href={PRICING}
+            className="mt-4 inline-flex h-8 items-center gap-2 rounded-xl bg-primary px-4 text-[12px] font-bold text-on-primary transition-[background-color,scale] duration-200 ease-glide hover:bg-primary-hover active:scale-[0.97]"
+          >
+            Buy Pro
+            <ArrowRight width={12} height={12} />
+          </a>
+        </div>
+      </div>
+    </div>
   )
 }
 

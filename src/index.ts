@@ -1,5 +1,6 @@
-// The cloud-ui package entry: everything `import { … } from 'cloud-ui'` can reach.
-// The docs site (src/docs, *.docs.tsx, main.tsx) is not part of the package.
+// The cloudui-react package entry: everything `import { … } from 'cloudui-react'` can reach.
+// The docs site (src/docs, *.docs.tsx, main.tsx) is not part of the package, and neither are the
+// Pro components: they are listed in vite.lib.config.ts and sold separately, not published to npm.
 
 // Components
 export * from './components/accordion/accordion'
@@ -10,30 +11,18 @@ export * from './components/breadcrumbs/breadcrumbs'
 export * from './components/button/button'
 export * from './components/calendar/calendar'
 export * from './components/checkbox/checkbox'
-export * from './components/cloud-buddy/cloud-buddy'
-export * from './components/color-picker/color-picker'
 export * from './components/copy-button/copy-button'
 export * from './components/date-field/date-field'
-export * from './components/dot-matrix-loader/dot-matrix-loader'
-export * from './components/dropdown/dropdown'
 export * from './components/input/input'
 export * from './components/kbd/kbd'
-export * from './components/like-button/like-button'
 export * from './components/modal/modal'
-export * from './components/number-field/number-field'
-export * from './components/otp-input/otp-input'
 export * from './components/pagination/pagination'
 export * from './components/popover/popover'
 export * from './components/progress-bar/progress-bar'
 export * from './components/radio-group/radio-group'
-export * from './components/rating/rating'
-export * from './components/rim-button/rim-button'
-export * from './components/rolling-counter/rolling-counter'
 export * from './components/segmented-control/segmented-control'
-export * from './components/select/select'
 export * from './components/separator/separator'
 export * from './components/skeleton/skeleton'
-export * from './components/slider/slider'
 export * from './components/soft-icon/soft-icon'
 export * from './components/spinner/spinner'
 export * from './components/status-dot/status-dot'

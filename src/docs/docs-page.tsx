@@ -11,6 +11,7 @@ import { playHover } from '@/sounds/hover/hover'
 import { Button } from './chrome'
 import { Snippet } from './code-viewer'
 import { Play } from './icons'
+import { siteIcons } from './site-icons'
 import { componentCategories, componentEntries, hookEntries, isPro, sounds } from './registry'
 import { navigate } from './router'
 
@@ -33,50 +34,7 @@ interface DocPage {
 
 const GROUPS = ['Getting started', 'Foundations'] as const
 
-// Lucide paths (lucide.dev, ISC), as the Icons page draws them in the soft look.
-const ICONS = {
-  book: glyph('M12 5v16', 'M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z'),
-  rocket: glyph(
-    'M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5',
-    'M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09',
-    'M9 12a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.4 22.4 0 0 1-4 2z',
-    'M9 12H4s.55-3.03 2-4c1.62-1.08 5 .05 5 .05',
-  ),
-  component: glyph(
-    'M15.536 11.293a1 1 0 0 0 0 1.414l2.376 2.377a1 1 0 0 0 1.414 0l2.377-2.377a1 1 0 0 0 0-1.414l-2.377-2.377a1 1 0 0 0-1.414 0z',
-    'M2.297 11.293a1 1 0 0 0 0 1.414l2.377 2.377a1 1 0 0 0 1.414 0l2.377-2.377a1 1 0 0 0 0-1.414L6.088 8.916a1 1 0 0 0-1.414 0z',
-    'M8.916 17.912a1 1 0 0 0 0 1.415l2.377 2.376a1 1 0 0 0 1.414 0l2.377-2.376a1 1 0 0 0 0-1.415l-2.377-2.376a1 1 0 0 0-1.414 0z',
-    'M8.916 4.674a1 1 0 0 0 0 1.414l2.377 2.376a1 1 0 0 0 1.414 0l2.377-2.376a1 1 0 0 0 0-1.414l-2.377-2.377a1 1 0 0 0-1.414 0z',
-  ),
-  terminal: glyph('M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2Z', 'm7 11 2-2-2-2', 'M11 13h4'),
-  layers: glyph(
-    'M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z',
-    'M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12',
-    'M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17',
-  ),
-  ruler: glyph(
-    'M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z',
-    'm14.5 12.5 2-2',
-    'm11.5 9.5 2-2',
-    'm8.5 6.5 2-2',
-    'm17.5 15.5 2-2',
-  ),
-  palette: glyph(
-    'M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z',
-    'M13 6.5a0.5 0.5 0 1 0 1 0a0.5 0.5 0 1 0 -1 0Z',
-    'M17 10.5a0.5 0.5 0 1 0 1 0a0.5 0.5 0 1 0 -1 0Z',
-    'M6 12.5a0.5 0.5 0 1 0 1 0a0.5 0.5 0 1 0 -1 0Z',
-    'M8 7.5a0.5 0.5 0 1 0 1 0a0.5 0.5 0 1 0 -1 0Z',
-  ),
-  sound: glyph(...softIcons.volume.from),
-  bolt: glyph(...softIcons.spark.from),
-  shapes: glyph(
-    'M8.3 10a.7.7 0 0 1-.626-1.079L11.4 3a.7.7 0 0 1 1.198-.043L16.3 8.9a.7.7 0 0 1-.572 1.1Z',
-    'M4 14h5a1 1 0 0 1 1 1v5a1 1 0 0 1 -1 1h-5a1 1 0 0 1 -1 -1v-5a1 1 0 0 1 1 -1Z',
-    'M14 17.5a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0Z',
-  ),
-  hook: glyph('m17.586 11.414-5.93 5.93a1 1 0 0 1-8-8l3.137-3.137a.707.707 0 0 1 1.207.5V10', 'M20.414 8.586 22 7', 'M17 10a2 2 0 1 0 4 0a2 2 0 1 0 -4 0Z'),
-} satisfies Record<string, SoftIconShape>
+const ICONS = siteIcons
 
 const slugOf = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, '-')
 const categories = componentCategories.map((cat) => ({ cat, items: componentEntries.filter((c) => c.category === cat) })).filter((g) => g.items.length)
@@ -116,7 +74,7 @@ const DOCS: DocPage[] = [
             <Points
               items={[
                 <>
-                  <b>Copy, don't install.</b> Components land in your <C>src</C> folder as plain <C>.tsx</C> files. Change anything; there is no package to update around you.
+                  <b>Install or copy.</b> Get the free components from npm as <C>cloudui-react</C>, or copy them into your <C>src</C> folder as plain <C>.tsx</C> files and change anything.
                 </>,
                 <>
                   <b>One folder per piece.</b> Each component, sound and hook lives in its own folder with only the files it needs, and imports the rest through the <C>@/</C> alias.
@@ -163,21 +121,43 @@ const DOCS: DocPage[] = [
     title: 'Quick start',
     group: 'Getting started',
     icon: ICONS.rocket,
-    lede: 'There is no package to install: you copy files and own them. Add CloudUI to a React 19 and Tailwind CSS v4 app in four steps.',
+    lede: 'Install the free components from npm, or copy the files and own them. Either way you need React 19 and Tailwind CSS v4.',
     sections: [
       {
-        id: 'install',
-        title: '1. Install the helpers',
+        id: 'npm',
+        title: 'Install from npm',
         body: (
           <>
-            <P>Two tiny packages merge class names. Everything else is code you copy.</P>
+            <P>The package has every free component, all the sounds, the themes and the hooks.</P>
+            <Code code={'npm i cloudui-react\n# or: pnpm add cloudui-react / yarn add cloudui-react / bun add cloudui-react'} />
+            <P>Import the styles in your main CSS file, right after Tailwind. They bring the tokens and tell Tailwind which classes the components use.</P>
+            <Code code={'@import "tailwindcss";\n@import "cloudui-react/styles";'} />
+            <P>The tokens set Geist as the sans font. Load it, or text falls back to the system font.</P>
+            <Code code={'<link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&display=swap" rel="stylesheet" />'} />
+            <Code
+              code={
+                "import { Button, playClick } from 'cloudui-react'\n\nexport function Save() {\n  return <Button onClick={() => playClick()}>Save</Button>\n}"
+              }
+            />
+            <P>
+              Pro components aren't on npm; copy them in with the steps below. See <A to="components#pro">Free and Pro</A>.
+            </P>
+          </>
+        ),
+      },
+      {
+        id: 'install',
+        title: 'Or copy: 1. Install the helpers',
+        body: (
+          <>
+            <P>To own the source, or to add Pro components, copy the files instead. Two tiny packages merge class names; everything else is code you copy.</P>
             <Code code="npm i clsx tailwind-merge" />
           </>
         ),
       },
       {
         id: 'alias',
-        title: '2. Point @/ at src',
+        title: 'Or copy: 2. Point @/ at src',
         body: (
           <>
             <P>
@@ -194,7 +174,7 @@ const DOCS: DocPage[] = [
       },
       {
         id: 'tokens',
-        title: '3. Import the tokens',
+        title: 'Or copy: 3. Import the tokens',
         body: (
           <>
             <P>
@@ -210,7 +190,7 @@ const DOCS: DocPage[] = [
       },
       {
         id: 'first-component',
-        title: '4. Add your first component',
+        title: 'Or copy: 4. Add your first component',
         body: (
           <>
             <P>
@@ -273,7 +253,7 @@ const DOCS: DocPage[] = [
         title: 'Free and Pro',
         body: (
           <P>
-            Components marked Pro come with the one-time Pro license; the rest are free. Every one works the same way once it's in your app. See <a href="/#pricing" className="font-bold text-fg underline decoration-line underline-offset-4 hover:decoration-fg">pricing</a>.
+            Components marked Pro come with the one-time Pro license; the rest are free. Free components are on npm as <C>cloudui-react</C> and can be copied too; Pro components are copied in only. Every one works the same way once it's in your app. See <a href="/#pricing" className="font-bold text-fg underline decoration-line underline-offset-4 hover:decoration-fg">pricing</a>.
           </P>
         ),
       },
@@ -295,7 +275,9 @@ const DOCS: DocPage[] = [
         title: 'Usage',
         body: (
           <>
-            <P>Run it from a clone of this repo; CloudUI isn't on npm yet.</P>
+            <P>
+              Run it from a clone of this repo. It copies source you own, Pro components included; for the free components as a package, see <A to="quick-start#npm">Install from npm</A>.
+            </P>
             <Code code="npm run add -- <name...> [--to <your-app>/src] [--force]" />
             <Code
               code={
@@ -413,7 +395,7 @@ const DOCS: DocPage[] = [
             <div className="mt-4 flex flex-wrap items-end gap-4 rounded-2xl bg-surface p-4">
               {[12, 16, 24, 32, 48, 64].map((s) => (
                 <div key={s} className="grid justify-items-center gap-2">
-                  <SoftGlyph icon={ICONS.bolt} size={s} className="text-fg" />
+                  <SoftGlyph icon={glyph(...softIcons.spark.from)} size={s} className="text-fg" />
                   <span className="text-[12px] tabular-nums text-muted">{s}</span>
                 </div>
               ))}
@@ -533,7 +515,7 @@ const DOCS: DocPage[] = [
     slug: 'sounds',
     title: 'Sounds',
     group: 'Foundations',
-    icon: ICONS.sound,
+    icon: glyph(...softIcons.volume.from),
     lede: 'Every sound is a few lines of Web Audio code. There are no audio files: copy the sound and it plays.',
     sections: [
       {

@@ -9,26 +9,28 @@ Components are being added one at a time, monochrome, starting with Button. Comp
 CloudUI needs React 19 and Tailwind CSS v4.
 
 ```sh
-npm i cloud-ui
-# or: pnpm add cloud-ui / yarn add cloud-ui / bun add cloud-ui
+npm i cloudui-react
+# or: pnpm add cloudui-react / yarn add cloudui-react / bun add cloudui-react
 ```
 
 Add the styles to your main CSS file, right after Tailwind:
 
 ```css
 @import "tailwindcss";
-@import "cloud-ui/styles";
+@import "cloudui-react/styles";
 ```
 
 Use the components:
 
 ```tsx
-import { Button } from 'cloud-ui'
+import { Button } from 'cloudui-react'
 
 function App() {
   return <Button>My Button</Button>
 }
 ```
+
+The package has the free components, every sound, the themes and the hooks. Pro components are not on npm: they come with the Pro license and are copied in with `npm run add`.
 
 ## Publish the package
 
@@ -38,7 +40,7 @@ npm pack            # optional: a .tgz to install into a test app first
 npm publish         # runs typecheck and build:lib first
 ```
 
-`src/index.ts` lists everything the package exports. `lib/styles.css` is made from `src/styles/cloud-ui.css` plus any component CSS, with an `@source` line so the user's Tailwind builds the classes the components use.
+`src/index.ts` lists everything the package exports. Pro components are listed in `vite.lib.config.ts` and the build fails if one ends up in the package. `lib/styles.css` is made from `src/styles/cloud-ui.css` plus any component CSS, with an `@source` line so the user's Tailwind builds the classes the components use.
 
 ## Run the playground
 
@@ -47,7 +49,7 @@ npm install
 npm run dev
 ```
 
-- **Icons** (`/icons`): every Lucide icon as a Soft Icon (soft or line), then the hand-made Soft Icon set, then a maker that turns any two icons into a pair with the code to copy. Press any icon to see it morph.
+- **Icons** (`/icons`): the hand-made Soft Icon set, nine pairs. Press any icon to see it morph.
 - **Components** (`/`): a grid of live component cards, then get started. Each card works in place and plays its sound (press the button, move down the menu, drag the slider). Its background or name opens `/components/<id>`: live preview (light or dark, full screen), options, usage and source. Add a component as its own folder in `src/components` (see Folder layout).
 
 ## Folder layout
@@ -301,7 +303,7 @@ import { playSquish } from '@/sounds/squish/squish'
 
 Soft Icon ships nine pairs in `softIcons` (menu, play, theme, spark, lock, expand, music, add, volume). Make your own with `{ from: [...paths], to: [...paths] }` on a 24 x 24 grid: path n of `from` morphs into path n of `to`, and extras on either side shrink away. Add `match: 'nearest'` for two icons that weren't drawn to go together, so each part pairs with the closest part of a similar size. The morph runs on a spring and jumps straight to the end state when reduced motion is on.
 
-The soft look (the default `variant`) works out how to draw any icon solid:
+The soft look works out how to draw any icon solid:
 
 | Part | Soft look |
 |---|---|
@@ -310,9 +312,8 @@ The soft look (the default `variant`) works out how to draw any icon solid:
 | A line that runs into a filled shape | Drawn with a gap cut around it, like the slash of an "off" icon. A line that only touches the edge, like a lock's shackle, is left alone. |
 | Any other line | A line. |
 
-`variant="line"` draws everything as outlines at Lucide's weight. `pressedVariant` changes the look when pressed, so the same icon can fill in like a star or a bookmark: `<SoftIcon icon={{ from: star, to: star }} variant="line" pressedVariant="soft" />`.
 
-The **Icons** page (`/icons`) shows all 2,000+ Lucide icons as Soft Icons. Pressing one turns it into its other state, found from Lucide's names: a known opposite (sun and moon, play and pause), its other state (bell and bell-off, lock and lock-open, circle and circle-check), or one word swapped (arrow-up and arrow-down, zoom-in and zoom-out). Icons without one fill in or empty out. Lucide leaves a gap in a shape where a badge or slash crosses it, so for the soft look the page swaps those pieces for the whole shape of the icon they come from (bell-check uses bell's outline), and the soft look cuts the gap itself. Tiles become live as they scroll into view. Below the set, **Make your own** turns any two icons into a pair: pick a start and an end, press the preview to watch it morph, and copy a snippet with the paths inlined (in the soft or line style you picked), so it needs nothing else installed.
+The **Icons** page (`/icons`) shows the nine pairs; press one to watch it morph.
 
 `npm run add -- soft-icon squish` copies the icons and this sound.
 

@@ -153,8 +153,8 @@ function Features() {
         <FeatureCard id="kind" title="Kind to everyone" text="Motion settles for anyone who prefers reduced motion, keyboard focus is always visible, and sound is one switch to mute.">
           <SoundSwitch />
         </FeatureCard>
-        <FeatureCard id="code" title="Code you own" text="No package to install. Copy the files, change anything, with small hooks for state, sound, theme and focus.">
-          <Snippet code="npm i clsx tailwind-merge" className="w-full max-w-80" />
+        <FeatureCard id="code" title="Code you own" text="Install from npm or copy the files and change anything, with small hooks for state, sound, theme and focus.">
+          <Snippet code="npm i cloudui-react" className="w-full max-w-80" />
         </FeatureCard>
       </ul>
     </section>

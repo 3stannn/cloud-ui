@@ -13,6 +13,8 @@ const raw = import.meta.glob(
   { query: '?raw', import: 'default', eager: true },
 ) as Record<string, string>
 
+const indexSource = import.meta.glob('../index.ts', { query: '?raw', import: 'default', eager: true })['../index.ts'] as string
+
 export const sources: Record<string, string> = Object.fromEntries(
   Object.entries(raw).map(([path, code]) => [path.replace(/^\.\.\//, ''), code]),
 )
@@ -52,6 +54,34 @@ export function withDeps(file: string): string[] {
   }
   visit(file)
   return seen
+}
+
+/** The package name on npm. */
+export const PACKAGE = 'cloudui-react'
+
+/** Library files the npm package exports, read from its entry (src/index.ts), without extension. */
+const packageModules = new Set(
+  [...indexSource.matchAll(/from\s+['"]\.\/([^'"]+)['"]/g)].map((m) => m[1]),
+)
+
+/**
+ * A usage snippet as an npm user writes it: every `@/…` import of a file the package exports
+ * becomes one `import { … } from 'cloudui-react'`, at the first one's place. Other imports stay.
+ */
+export function packageUsage(code: string): string {
+  const names: string[] = []
+  let first = true
+  const out = code.replace(/import\s*\{([^}]*)\}\s*from\s*['"]@\/([^'"]+)['"]\n?/g, (whole, list: string, path: string) => {
+    if (!packageModules.has(path)) return whole
+    for (const n of list.split(',').map((s) => s.trim()).filter(Boolean)) if (!names.includes(n)) names.push(n)
+    if (!first) return ''
+    first = false
+    return '\0'
+  })
+  if (first) return code
+  const line = `import { ${names.join(', ')} } from '${PACKAGE}'`
+  const merged = line.length > 80 ? `import {\n${names.map((n) => `  ${n},`).join('\n')}\n} from '${PACKAGE}'` : line
+  return out.replace('\0', `${merged}\n`)
 }
 
 /** npm packages the files import (besides React). */

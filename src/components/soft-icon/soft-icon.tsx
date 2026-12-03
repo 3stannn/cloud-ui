@@ -22,7 +22,7 @@ export interface SoftIconShape {
 }
 
 /**
- * soft: one colour, drawn the way a logo is inverted: shapes fill, and details show as gaps in them
+ * The look: one colour, drawn the way a logo is inverted: shapes fill, and details show as gaps in them
  * rather than as outlines. Shapes are filled and traced with a thick round stroke, which softens the
  * corners. Whatever sits inside a filled shape is cut out of it (the check in a circle, the pupil of
  * an eye), whole if it's small (a contact card's head). A line that crosses a filled shape (the slash
@@ -31,11 +31,8 @@ export interface SoftIconShape {
  * left out, and a line that runs along a shape's edge blends into it instead of being cut. At rest
  * the result is one filled path whose pieces stand apart with rounded corners: a cut runs right
  * through a rim rather than stopping a hair short of it (a globe falls into separate segments).
- * line: outlines only, at Lucide's own weight.
  */
-export type SoftIconVariant = 'soft' | 'line'
-
-const STROKE: Record<SoftIconVariant, number> = { soft: 2.5, line: 2 }
+const STROKE = 2.5
 /** Width of a cut-out inside a filled shape. */
 const CUT = 2
 /** Clear space either side of a line that crosses a filled shape. */
@@ -460,8 +457,7 @@ const overlaps = (a: Box, b: Box) => a[0] <= b[2] && b[0] <= a[2] && a[1] <= b[3
  * a line that only partly enters one is drawn with a gap around it, and so is a closed shape that
  * sits across its edge.
  */
-function looksFor(parts: Point[][], variant: SoftIconVariant): Look[] {
-  if (variant === 'line') return parts.map(() => ({ ...HIDDEN, line: 1 }))
+function looksFor(parts: Point[][]): Look[] {
   const closed = parts.map((p) => !flat(p))
   const areas = parts.map((p) => Math.abs(area(p)))
   const boxes = parts.map(box)
@@ -534,18 +530,15 @@ interface Part {
   lookB: Look
 }
 
-const parts = new WeakMap<SoftIconShape, Map<string, Part[]>>()
+const parts = new WeakMap<SoftIconShape, Part[]>()
 
-function partsFor(icon: SoftIconShape, from: SoftIconVariant, to: SoftIconVariant) {
-  let byLook = parts.get(icon)
-  if (!byLook) parts.set(icon, (byLook = new Map()))
-  const key = `${from}>${to}`
-  let list = byLook.get(key)
+function partsFor(icon: SoftIconShape) {
+  let list = parts.get(icon)
   if (!list) {
     const a = icon.from.flatMap(split).map(sample)
     const b = icon.to.flatMap(split).map(sample)
-    const looksA = looksFor(a, from)
-    const looksB = looksFor(b, to)
+    const looksA = looksFor(a)
+    const looksB = looksFor(b)
     const pairs: Pair[] =
       icon.match === 'nearest'
         ? nearest(a, b)
@@ -556,16 +549,16 @@ function partsFor(icon: SoftIconShape, from: SoftIconVariant, to: SoftIconVarian
       const [ma, mb] = align(pa ?? collapse(pb!), pb ?? collapse(pa!))
       return { a: ma, b: mb, lookA: i === undefined ? HIDDEN : looksA[i], lookB: j === undefined ? HIDDEN : looksB[j] }
     })
-    byLook.set(key, list)
+    parts.set(icon, list)
   }
   return list
 }
 
 /** Each part at `t`: 0 is `from`, 1 is `to`. A spring may carry the shapes a little past either; the looks stay in between. */
-function frameAt(icon: SoftIconShape, from: SoftIconVariant, to: SoftIconVariant, t: number): { d: string; look: Look }[] {
+function frameAt(icon: SoftIconShape, t: number): { d: string; look: Look }[] {
   const k = Math.min(1, Math.max(0, t))
   const mix = (a: number, b: number) => a + (b - a) * k
-  return partsFor(icon, from, to).map(({ a, b, lookA, lookB }) => ({
+  return partsFor(icon).map(({ a, b, lookA, lookB }) => ({
     d: a.map(([x, y], i) => `${i ? 'L' : 'M'}${(x + (b[i][0] - x) * t).toFixed(2)} ${(y + (b[i][1] - y) * t).toFixed(2)}`).join('') + 'Z',
     look: {
       fill: mix(lookA.fill, lookB.fill),
@@ -596,17 +589,15 @@ interface RestPart {
 const rested = new Map<string, RestPart[]>()
 
 /**
- * An icon's parts at rest in one look: its own paths, split at each move, so they stay as short and
+ * An icon's parts at rest: its own paths, split at each move, so they stay as short and
  * smooth as they were drawn. Only a morph needs the evenly sampled outlines that blend into each other.
  */
-function partsAtRest(paths: string[], variant: SoftIconVariant): RestPart[] {
-  // Lines need no measuring: each path is drawn as it is.
-  if (variant === 'line') return paths.map((d) => ({ d, look: { ...HIDDEN, line: 1 } }))
-  const key = `${variant}:${paths.join('|')}`
+function partsAtRest(paths: string[]): RestPart[] {
+  const key = paths.join('|')
   let list = rested.get(key)
   if (!list) {
     const parts = paths.flatMap(split)
-    const looks = looksFor(parts.map(sample), variant)
+    const looks = looksFor(parts.map(sample))
     list = parts.map((d, i) => ({ d, look: looks[i] }))
     rested.set(key, list)
   }
@@ -621,8 +612,8 @@ function solidAtRest(paths: string[]): string | undefined {
   const fills: SolidLayer[] = []
   const cuts: SolidLayer[] = []
   const lines: SolidLayer[] = []
-  for (const { d, look } of partsAtRest(paths, 'soft')) {
-    const w = widths(look, STROKE.soft)
+  for (const { d, look } of partsAtRest(paths)) {
+    const w = widths(look, STROKE)
     if (w.cut) cuts.push({ d, cut: w.cut, hole: look.hole > 0 })
     if (look.fill) fills.push({ d, fill: w.fill })
     if (look.badge) lines.push({ d, line: w.line, badge: true })
@@ -638,7 +629,6 @@ const DAMPING = 22
 /* ───────── Plain SVG ───────── */
 
 export interface SoftIconSvgOptions {
-  variant?: SoftIconVariant
   /** Width and height in px. Default 24. */
   size?: number
   /** Names the soft look's cut-outs (an SVG mask). Give each icon on a page its own. */
@@ -647,14 +637,13 @@ export interface SoftIconSvgOptions {
 
 /**
  * One state of an icon as plain SVG markup, to paste into a page or a design tool: no script and
- * no morph, just the drawing in its look, drawn in currentColor. Its own paths are kept as they
+ * no morph, just the drawing, in currentColor. Its own paths are kept as they
  * are, so the markup stays short and editable.
  */
-export function softIconSvg(paths: string[], { variant = 'soft', size = 24, id = 'soft-icon' }: SoftIconSvgOptions = {}): string {
-  const head = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${STROKE[variant]}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">`
+export function softIconSvg(paths: string[], { size = 24, id = 'soft-icon' }: SoftIconSvgOptions = {}): string {
+  const head = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${STROKE}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">`
   const path = (d: string, attrs = '') => `<path d="${d}"${attrs}/>`
-  if (variant === 'line') return [head, ...paths.map((d) => `  ${path(d)}`), '</svg>'].join('\n')
-  // Soft: one clean path, its pieces set apart and rounded off. The masked drawing below stands in
+  // One clean path, its pieces set apart and rounded off. The masked drawing below stands in
   // where there's no document to draw it in.
   const solid = solidAtRest(paths)
   if (solid !== undefined)
@@ -667,8 +656,8 @@ export function softIconSvg(paths: string[], { variant = 'soft', size = 24, id =
   const cuts: string[] = []
   const fills: string[] = []
   const lines: string[] = []
-  partsAtRest(paths, 'soft').forEach(({ d, look }) => {
-    const w = widths(look, STROKE.soft)
+  partsAtRest(paths).forEach(({ d, look }) => {
+    const w = widths(look, STROKE)
     if (w.cut) cuts.push(path(d, ` fill="${look.hole ? '#000' : 'none'}" stroke="#000" stroke-width="${w.cut}"`))
     if (look.fill) fills.push(path(d, ' fill="currentColor"'))
     // Badges and lines go on top of the cut-outs; doorways and other left-out parts go nowhere.
@@ -700,13 +689,6 @@ export interface SoftGlyphProps extends Omit<ComponentProps<'svg'>, 'children'> 
   icon: SoftIconShape
   /** Shows `to` when true, `from` when false, morphing between them on a spring. */
   on?: boolean
-  /** soft: filled shapes, with cut-outs where parts sit inside them. line: outlines, like Lucide. */
-  variant?: SoftIconVariant
-  /**
-   * The look while on, if not `variant`. With `from` and `to` the same icon, this alone is the
-   * change: an outline that fills in, like a star or a bookmark.
-   */
-  onVariant?: SoftIconVariant
   /** Width and height in px. Leave it out to size it with className. */
   size?: number
 }
@@ -715,7 +697,7 @@ export interface SoftGlyphProps extends Omit<ComponentProps<'svg'>, 'children'> 
  * The drawing on its own, without a button: for icons inside your own buttons, links and labels.
  * Decorative by default (aria-hidden); the control around it carries the name.
  */
-export function SoftGlyph({ icon, on = false, variant = 'soft', onVariant = variant, size, className, ...props }: SoftGlyphProps) {
+export function SoftGlyph({ icon, on = false, size, className, ...props }: SoftGlyphProps) {
   const svg = useRef<SVGSVGElement>(null)
   const maskId = `soft-icon-${useId().replace(/[^\w-]/g, '')}`
   // Where the morph is (0 off, 1 on) and how fast it is moving, kept across renders.
@@ -723,9 +705,7 @@ export function SoftGlyph({ icon, on = false, variant = 'soft', onVariant = vari
   // True only while the morph plays. At rest the icon is drawn from its own paths, a few short ones;
   // the morph's evenly sampled outlines, three per part, are built only for as long as it moves.
   const [moving, setMoving] = useState(false)
-  const key = `${variant}>${onVariant}:${icon.from.join()}|${icon.to.join()}`
-  // Lines and outlines are as thick as the look they're in; mid-morph, somewhere between.
-  const strokeAt = (t: number) => STROKE[variant] + (STROKE[onVariant] - STROKE[variant]) * Math.min(1, Math.max(0, t))
+  const key = `${icon.from.join()}|${icon.to.join()}`
 
   // A layout effect, so the morph's paths are in place before the frame that first moves them.
   useLayoutEffect(() => {
@@ -735,11 +715,10 @@ export function SoftGlyph({ icon, on = false, variant = 'soft', onVariant = vari
     // what it cuts from the filled shapes (in the mask), its fill, and its line or badge on top.
     const draw = () => {
       const paths = svg.current?.querySelectorAll('path')
-      const frame = frameAt(icon, variant, onVariant, sp.t)
+      const frame = frameAt(icon, sp.t)
       if (!paths || paths.length !== 3 * frame.length) return
-      const stroke = strokeAt(sp.t)
       frame.forEach(({ d, look }, i) => {
-        const w = widths(look, stroke)
+        const w = widths(look, STROKE)
         const [cut, fill, line] = [paths[i], paths[frame.length + i], paths[2 * frame.length + i]]
         cut?.setAttribute('d', d)
         cut?.setAttribute('fill-opacity', String(look.hole))
@@ -752,7 +731,7 @@ export function SoftGlyph({ icon, on = false, variant = 'soft', onVariant = vari
         line?.setAttribute('stroke-width', String(w.line))
       })
     }
-    // A new icon or look, or no motion wanted: jump straight there, drawn at rest.
+    // A new icon, or no motion wanted: jump straight there, drawn at rest.
     if (sp.key !== '' && (sp.key !== key || prefersReducedMotion())) {
       cancelAnimationFrame(sp.frame)
       Object.assign(sp, { t: target, v: 0, key })
@@ -787,7 +766,7 @@ export function SoftGlyph({ icon, on = false, variant = 'soft', onVariant = vari
       draw()
     }
     sp.frame = requestAnimationFrame(step)
-    // `key` covers the icon and both looks, which is all strokeAt and frameAt read.
+    // `key` covers the icon, which is all frameAt reads.
   }, [on, key])
 
   useEffect(() => () => cancelAnimationFrame(spring.current.frame), [])
@@ -805,18 +784,17 @@ export function SoftGlyph({ icon, on = false, variant = 'soft', onVariant = vari
 
   if (!moving) {
     // At rest: each part once, in the one place it shows. Parts left out of the look draw nothing.
-    const look = on ? onVariant : variant
-    const stroke = STROKE[look]
+    const stroke = STROKE
     const paths = on ? icon.to : icon.from
-    // Soft: one clean path, its pieces set apart and rounded off.
-    const solid = look === 'soft' ? solidAtRest(paths) : undefined
+    // One clean path, its pieces set apart and rounded off.
+    const solid = solidAtRest(paths)
     if (solid !== undefined)
       return (
         <svg {...svgProps}>
           <path d={solid} fill="currentColor" />
         </svg>
       )
-    const parts = partsAtRest(paths, look)
+    const parts = partsAtRest(paths)
     const cuts = parts.filter((p) => widths(p.look, stroke).cut > 0)
     const fills = parts.filter((p) => p.look.fill > 0)
     const lines = parts.filter((p) => p.look.line + p.look.badge > 0)
@@ -845,8 +823,8 @@ export function SoftGlyph({ icon, on = false, variant = 'soft', onVariant = vari
     )
   }
 
-  const frame = frameAt(icon, variant, onVariant, spring.current.t)
-  const stroke = strokeAt(spring.current.t)
+  const frame = frameAt(icon, spring.current.t)
+  const stroke = STROKE
 
   return (
     <svg {...svgProps}>
@@ -887,13 +865,6 @@ export interface SoftIconProps extends Omit<ComponentProps<'button'>, 'children'
   defaultPressed?: boolean
   onPressedChange?: (pressed: boolean) => void
   size?: keyof typeof sizes
-  /** soft: filled shapes, with cut-outs where parts sit inside them. line: outlines, like Lucide. */
-  variant?: SoftIconVariant
-  /**
-   * The look while pressed, if not `variant`. With `from` and `to` the same icon, this alone is the
-   * change: an outline that fills in when pressed, like a star or a bookmark.
-   */
-  pressedVariant?: SoftIconVariant
   /**
    * Plays the Squish sound as it toggles: bending up as it turns on, down and a little lower as it
    * turns off. Default true; pass false to keep it silent.
@@ -912,8 +883,6 @@ export function SoftIcon({
   defaultPressed = false,
   onPressedChange,
   size = 'md',
-  variant = 'soft',
-  pressedVariant = variant,
   sound = true,
   disabled,
   className,
@@ -944,7 +913,7 @@ export function SoftIcon({
       )}
       {...props}
     >
-      <SoftGlyph icon={icon} on={pressed} variant={variant} onVariant={pressedVariant} className={s.icon} />
+      <SoftGlyph icon={icon} on={pressed} className={s.icon} />
     </button>
   )
 }
