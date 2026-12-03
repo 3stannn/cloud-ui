@@ -1,8 +1,13 @@
 {
   "name": "cloudui-react",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Synthesized UI sounds for React, built on the Web Audio API.",
   "license": "MIT",
+  "homepage": "https://cloudui-ten.vercel.app/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/3stannn/thock-ui.git"
+  },
   "type": "module",
   "keywords": [
     "react",
