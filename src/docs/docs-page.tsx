@@ -2,7 +2,7 @@
 // Every page is data below; lists of components, sounds, hooks and themes come from the registry, so they stay current.
 import { useEffect, useState, type ReactNode } from 'react'
 import { Dropdown } from '@/components/dropdown/dropdown'
-import { glyph, SoftGlyph, SoftIcon, softIcons, type SoftIconShape } from '@/components/soft-icon/soft-icon'
+import { glyph, CloudGlyph, CloudIcon, cloudIcons, type CloudIconShape } from '@/components/cloud-icon/cloud-icon'
 import { useIndicator } from '@/hooks/use-indicator'
 import { cn } from '@/lib/cn'
 import { playSound } from '@/lib/sound'
@@ -27,7 +27,7 @@ interface DocPage {
   slug: string
   title: string
   group: (typeof GROUPS)[number]
-  icon: SoftIconShape
+  icon: CloudIconShape
   lede: ReactNode
   sections: DocSection[]
 }
@@ -80,7 +80,7 @@ const DOCS: DocPage[] = [
                   <b>One folder per piece.</b> Each component, sound and hook lives in its own folder with only the files it needs, and imports the rest through the <C>@/</C> alias.
                 </>,
                 <>
-                  <b>Sound is a choice.</b> Most components stay silent and hand you the moment to play one (<C>onClick</C>, <C>onValueChange</C>). Copy Button, Soft Icon and Cloud Buddy play their own and take <C>sound={'{false}'}</C>.
+                  <b>Sound is a choice.</b> Most components stay silent and hand you the moment to play one (<C>onClick</C>, <C>onValueChange</C>). Copy Button, Cloud Icon and Cloud Buddy play their own and take <C>sound={'{false}'}</C>.
                 </>,
                 <>
                   <b>Themes are CSS variables.</b> Every color comes from a token, so a theme switch or your own palette reaches every component at once.
@@ -388,7 +388,7 @@ const DOCS: DocPage[] = [
             <div className="mt-4 flex flex-wrap items-end gap-4 rounded-2xl bg-cui-surface p-4">
               {[12, 16, 24, 32, 48, 64].map((s) => (
                 <div key={s} className="grid justify-items-center gap-2">
-                  <SoftGlyph icon={glyph(...softIcons.spark.from)} size={s} className="text-cui-fg" />
+                  <CloudGlyph icon={glyph(...cloudIcons.spark.from)} size={s} className="text-cui-fg" />
                   <span className="text-[12px] tabular-nums text-cui-muted">{s}</span>
                 </div>
               ))}
@@ -508,7 +508,7 @@ const DOCS: DocPage[] = [
     slug: 'sounds',
     title: 'Sounds',
     group: 'Foundations',
-    icon: glyph(...softIcons.volume.from),
+    icon: glyph(...cloudIcons.volume.from),
     lede: 'Every sound is a few lines of Web Audio code. There are no audio files: copy the sound and it plays.',
     sections: [
       {
@@ -582,7 +582,7 @@ const DOCS: DocPage[] = [
     title: 'Icons',
     group: 'Foundations',
     icon: ICONS.shapes,
-    lede: 'Soft Icons are filled, soft-cornered icons that morph from one shape into another, with a squish you can hear.',
+    lede: 'Cloud Icons are filled, soft-cornered icons that morph from one shape into another, with a squish you can hear.',
     sections: [
       {
         id: 'pairs',
@@ -591,9 +591,9 @@ const DOCS: DocPage[] = [
           <>
             <P>Press one to morph it.</P>
             <ul className="mt-4 grid grid-cols-[repeat(auto-fit,minmax(48px,1fr))] gap-2 rounded-2xl bg-cui-surface p-2">
-              {Object.entries(softIcons).map(([name, icon]) => (
+              {Object.entries(cloudIcons).map(([name, icon]) => (
                 <li key={name} className="grid justify-items-center gap-1 pb-2">
-                  <SoftIcon icon={icon} aria-label={name} />
+                  <CloudIcon icon={icon} aria-label={name} />
                   <span className="text-[12px] text-cui-muted">{name}</span>
                 </li>
               ))}
@@ -607,11 +607,11 @@ const DOCS: DocPage[] = [
         body: (
           <>
             <P>
-              <C>SoftIcon</C> is a toggle button that morphs and plays Squish. <C>SoftGlyph</C> is the drawing alone, silent and decorative, for your own buttons and links. <C>glyph()</C> turns any paths on a 24 grid into an icon.
+              <C>CloudIcon</C> is a toggle button that morphs and plays Squish. <C>CloudGlyph</C> is the drawing alone, silent and decorative, for your own buttons and links. <C>glyph()</C> turns any paths on a 24 grid into an icon.
             </P>
             <Code
               code={
-                "import { glyph, SoftGlyph, SoftIcon, softIcons } from '@/components/soft-icon/soft-icon'\n\n<SoftIcon icon={softIcons.play} aria-label=\"Play\" />\n<SoftGlyph icon={glyph('M5 12h14', 'm12 5 7 7-7 7')} size={16} />"
+                "import { glyph, CloudGlyph, CloudIcon, cloudIcons } from '@/components/cloud-icon/cloud-icon'\n\n<CloudIcon icon={cloudIcons.play} aria-label=\"Play\" />\n<CloudGlyph icon={glyph('M5 12h14', 'm12 5 7 7-7 7')} size={16} />"
               }
             />
           </>
@@ -749,7 +749,7 @@ function DocsNav({ active }: { active: string }) {
                         on ? 'font-bold text-cui-fg' : 'text-cui-fg-2 hover:text-cui-fg',
                       )}
                     >
-                      <SoftGlyph icon={d.icon} size={16} className={cn('shrink-0 transition-colors duration-200', on ? 'text-cui-fg' : 'text-cui-muted')} />
+                      <CloudGlyph icon={d.icon} size={16} className={cn('shrink-0 transition-colors duration-200', on ? 'text-cui-fg' : 'text-cui-muted')} />
                       {d.title}
                     </a>
                   </li>

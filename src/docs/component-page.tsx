@@ -293,7 +293,7 @@ function CopyAction({ text, label, variant }: { text: string; label: string; var
       variant={variant}
       className="h-8 rounded-xl px-3"
       onClick={async (e) => {
-        // The copy icon morphs into a check once copied, so it squishes like a Soft Icon.
+        // The copy icon morphs into a check once copied, so it squishes like a Cloud Icon.
         const button = e.currentTarget
         const wasCopied = copied
         if ((await copy(text)) && !wasCopied) playSquish(undefined, button)

@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { RimButton } from '@/components/rim-button/rim-button'
 import { SegmentedControl } from '@/components/segmented-control/segmented-control'
 import { Slider } from '@/components/slider/slider'
-import { SoftIcon, softIcons } from '@/components/soft-icon/soft-icon'
+import { CloudIcon, cloudIcons } from '@/components/cloud-icon/cloud-icon'
 import { Toggle } from '@/components/toggle/toggle'
 import { useSound } from '@/hooks/use-sound'
 import { playBuzz } from '@/sounds/buzz/buzz'
@@ -86,13 +86,13 @@ const SOUNDS = [
   { name: 'Slider', play: () => playSlider({ position: 0.5 }) },
 ] as const
 
-/** A few morphing pairs from the Soft Icons set. */
+/** A few morphing pairs from the Cloud Icons set. */
 const ICON_PAIRS = [
-  { icon: softIcons.menu, label: 'Menu' },
-  { icon: softIcons.play, label: 'Play' },
-  { icon: softIcons.theme, label: 'Theme' },
-  { icon: softIcons.lock, label: 'Lock' },
-  { icon: softIcons.volume, label: 'Volume' },
+  { icon: cloudIcons.menu, label: 'Menu' },
+  { icon: cloudIcons.play, label: 'Play' },
+  { icon: cloudIcons.theme, label: 'Theme' },
+  { icon: cloudIcons.lock, label: 'Lock' },
+  { icon: cloudIcons.volume, label: 'Volume' },
 ]
 
 /**
@@ -115,10 +115,10 @@ function Features() {
             </p>
           </article>
         </li>
-        <FeatureCard id="icons" title="Soft icons" text="The whole Lucide set redrawn soft: filled shapes with cut-out details, or plain lines. Pairs morph into each other with a squish.">
+        <FeatureCard id="icons" title="Cloud icons" text="The whole Lucide set redrawn soft: filled shapes with cut-out details, or plain lines. Pairs morph into each other with a squish.">
           <div className="flex flex-wrap justify-center gap-1">
             {ICON_PAIRS.map(({ icon, label }) => (
-              <SoftIcon key={label} icon={icon} aria-label={label} />
+              <CloudIcon key={label} icon={icon} aria-label={label} />
             ))}
           </div>
         </FeatureCard>

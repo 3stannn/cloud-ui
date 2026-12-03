@@ -1,9 +1,9 @@
-// The Icons page: the hand-made Soft Icon set, then the other icons the site uses.
+// The Icons page: the hand-made Cloud Icon set, then the other icons the site uses.
 import { useEffect } from 'react'
-import { SoftGlyph, SoftIcon, softIcons } from '@/components/soft-icon/soft-icon'
+import { CloudGlyph, CloudIcon, cloudIcons } from '@/components/cloud-icon/cloud-icon'
 import { siteIcons } from './site-icons'
 
-const SET: { key: keyof typeof softIcons; from: string; to: string }[] = [
+const SET: { key: keyof typeof cloudIcons; from: string; to: string }[] = [
   { key: 'menu', from: 'Menu', to: 'Close' },
   { key: 'play', from: 'Play', to: 'Pause' },
   { key: 'theme', from: 'Sun', to: 'Moon' },
@@ -42,7 +42,7 @@ export default function IconsPage() {
         <ul className="mt-4 flex flex-wrap gap-2">
           {SET.map((item) => (
             <li key={item.key}>
-              <SoftIcon icon={softIcons[item.key]} aria-label={item.from} data-tooltip={item.from} className={TILE} />
+              <CloudIcon icon={cloudIcons[item.key]} aria-label={item.from} data-tooltip={item.from} className={TILE} />
             </li>
           ))}
         </ul>
@@ -56,7 +56,7 @@ export default function IconsPage() {
         <ul className="mt-4 flex flex-wrap gap-2">
           {Object.entries(siteIcons).map(([key, icon]) => (
             <li key={key} role="img" aria-label={nameOf(key)} data-tooltip={nameOf(key)} className={`inline-flex items-center justify-center transition-colors duration-300 ${TILE}`}>
-              <SoftGlyph icon={icon} />
+              <CloudGlyph icon={icon} />
             </li>
           ))}
         </ul>

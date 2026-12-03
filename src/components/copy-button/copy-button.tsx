@@ -1,13 +1,13 @@
 import type { ReactNode } from 'react'
 import { Button, type ButtonProps } from '@/components/button/button'
-import { SoftGlyph, softIcons, type SoftIconShape } from '@/components/soft-icon/soft-icon'
+import { CloudGlyph, cloudIcons, type CloudIconShape } from '@/components/cloud-icon/cloud-icon'
 import { useCopyToClipboard } from '@/hooks/use-copy-to-clipboard'
 import { cn } from '@/lib/cn'
 import { playSquish } from '@/sounds/squish/squish'
 
-// Lucide "copy", folding into the Soft Icon check.
+// Lucide "copy", folding into the Cloud Icon check.
 const COPY = ['M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2Z', 'M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2']
-const COPIED: SoftIconShape = { from: COPY, to: softIcons.add.to, match: 'nearest' }
+const COPIED: CloudIconShape = { from: COPY, to: cloudIcons.add.to, match: 'nearest' }
 
 // With a label: Button's own sizes. Icon only: a square the same height, or a circle as a pill.
 const sizes = {
@@ -70,7 +70,7 @@ export function CopyButton({
       className={cn(iconOnly && s.square, className)}
       {...props}
     >
-      <SoftGlyph icon={COPIED} on={copied} className={s.icon} />
+      <CloudGlyph icon={COPIED} on={copied} className={s.icon} />
       {iconOnly ? (
         <span className="sr-only" aria-live="polite">
           {copied ? copiedLabel : ''}

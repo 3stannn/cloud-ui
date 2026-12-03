@@ -37,7 +37,7 @@ export function CopyButton({ text, className, variant = 'quiet' }: { text: strin
       size="sm"
       variant={variant}
       onClick={async (e) => {
-        // The copy icon morphs into a check once copied, so it squishes like a Soft Icon.
+        // The copy icon morphs into a check once copied, so it squishes like a Cloud Icon.
         const button = e.currentTarget
         const wasCopied = copied
         if ((await copy(text)) && !wasCopied) playSquish(undefined, button)

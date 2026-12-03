@@ -115,7 +115,7 @@ function NavActions() {
         data-tooltip={mode === 'dark' ? 'Light theme' : 'Dark theme'}
         onClick={(e) => {
           const r = e.currentTarget.getBoundingClientRect()
-          // The icon morphs sun to moon, so it squishes like a Soft Icon: up to light, down to dark.
+          // The icon morphs sun to moon, so it squishes like a Cloud Icon: up to light, down to dark.
           playSquish(mode === 'dark' ? undefined : { bend: -3, pitch: -2 }, e.currentTarget)
           setTheme(mode === 'dark' ? 'light' : 'dark', { x: r.left + r.width / 2, y: r.top + r.height / 2 })
         }}

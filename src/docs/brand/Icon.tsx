@@ -1,16 +1,16 @@
-// Brand icon set: our own Soft Icons, from the hand-made set and site-icons.ts.
+// Brand icon set: our own Cloud Icons, from the hand-made set and site-icons.ts.
 // Add an icon by mapping a name to its shape below.
 import type { CSSProperties } from 'react'
-import { glyph, SoftGlyph, softIcons, type SoftIconShape } from '@/components/soft-icon/soft-icon'
+import { glyph, CloudGlyph, cloudIcons, type CloudIconShape } from '@/components/cloud-icon/cloud-icon'
 import { siteIcons } from '../site-icons'
 
 const icons = {
   arrow: siteIcons.arrowRight,
   arrowUpRight: siteIcons.arrowUpRight,
-  check: glyph(...softIcons.add.to),
-  plus: glyph(...softIcons.add.from),
+  check: glyph(...cloudIcons.add.to),
+  plus: glyph(...cloudIcons.add.from),
   plusCircle: siteIcons.plusCircle,
-} satisfies Record<string, SoftIconShape>
+} satisfies Record<string, CloudIconShape>
 
 export type IconName = keyof typeof icons
 
@@ -27,5 +27,5 @@ export interface IconProps {
 }
 
 export default function Icon({ name, size = 16, className, style }: IconProps) {
-  return <SoftGlyph icon={icons[name]} size={size} className={className} style={style} />
+  return <CloudGlyph icon={icons[name]} size={size} className={className} style={style} />
 }

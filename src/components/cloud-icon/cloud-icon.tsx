@@ -10,7 +10,7 @@ import { solidPath, type SolidLayer } from './solid'
  * Closed paths (ending in Z) are filled; open ones are drawn as lines. A path with several
  * parts (more than one M) is split into its parts. Parts without a partner shrink away to a point.
  */
-export interface SoftIconShape {
+export interface CloudIconShape {
   from: string[]
   to: string[]
   /**
@@ -47,7 +47,7 @@ const rays = Array.from({ length: 8 }, (_, i) => {
   return `M${p(7.5)} ${p(9.5)}`
 })
 
-export const softIcons = {
+export const cloudIcons = {
   /** Menu to close: the top and bottom lines cross, the middle one shrinks away. */
   menu: {
     from: ['M5 7h14', 'M5 17h6', 'M5 12h10'],
@@ -93,7 +93,7 @@ export const softIcons = {
     from: ['M4.5 9.5H7l4-3.5v12l-4-3.5H4.5Z', 'M15 9.5a3.5 3.5 0 0 1 0 5', 'M17.5 6.5a7 7 0 0 1 0 11'],
     to: ['M4.5 9.5H7l4-3.5v12l-4-3.5H4.5Z', 'M15.5 9.5l5 5', 'M15.5 14.5l5-5'],
   },
-} satisfies Record<string, SoftIconShape>
+} satisfies Record<string, CloudIconShape>
 
 /* ───────── Morphing ───────── */
 
@@ -530,9 +530,9 @@ interface Part {
   lookB: Look
 }
 
-const parts = new WeakMap<SoftIconShape, Part[]>()
+const parts = new WeakMap<CloudIconShape, Part[]>()
 
-function partsFor(icon: SoftIconShape) {
+function partsFor(icon: CloudIconShape) {
   let list = parts.get(icon)
   if (!list) {
     const a = icon.from.flatMap(split).map(sample)
@@ -555,7 +555,7 @@ function partsFor(icon: SoftIconShape) {
 }
 
 /** Each part at `t`: 0 is `from`, 1 is `to`. A spring may carry the shapes a little past either; the looks stay in between. */
-function frameAt(icon: SoftIconShape, t: number): { d: string; look: Look }[] {
+function frameAt(icon: CloudIconShape, t: number): { d: string; look: Look }[] {
   const k = Math.min(1, Math.max(0, t))
   const mix = (a: number, b: number) => a + (b - a) * k
   return partsFor(icon).map(({ a, b, lookA, lookB }) => ({
@@ -628,7 +628,7 @@ const DAMPING = 22
 
 /* ───────── Plain SVG ───────── */
 
-export interface SoftIconSvgOptions {
+export interface CloudIconSvgOptions {
   /** Width and height in px. Default 24. */
   size?: number
   /** Names the soft look's cut-outs (an SVG mask). Give each icon on a page its own. */
@@ -640,7 +640,7 @@ export interface SoftIconSvgOptions {
  * no morph, just the drawing, in currentColor. Its own paths are kept as they
  * are, so the markup stays short and editable.
  */
-export function softIconSvg(paths: string[], { size = 24, id = 'soft-icon' }: SoftIconSvgOptions = {}): string {
+export function cloudIconSvg(paths: string[], { size = 24, id = 'cloud-icon' }: CloudIconSvgOptions = {}): string {
   const head = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${STROKE}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">`
   const path = (d: string, attrs = '') => `<path d="${d}"${attrs}/>`
   // One clean path, its pieces set apart and rounded off. The masked drawing below stands in
@@ -682,11 +682,11 @@ export function softIconSvg(paths: string[], { size = 24, id = 'soft-icon' }: So
 /* ───────── Glyph ───────── */
 
 /** One icon that stays as it is: both states the same paths. */
-export const glyph = (...paths: string[]): SoftIconShape => ({ from: paths, to: paths })
+export const glyph = (...paths: string[]): CloudIconShape => ({ from: paths, to: paths })
 
-export interface SoftGlyphProps extends Omit<ComponentProps<'svg'>, 'children'> {
-  /** The shape to draw: a pair from `softIcons`, your own pair, or one icon made with `glyph(...)`. */
-  icon: SoftIconShape
+export interface CloudGlyphProps extends Omit<ComponentProps<'svg'>, 'children'> {
+  /** The shape to draw: a pair from `cloudIcons`, your own pair, or one icon made with `glyph(...)`. */
+  icon: CloudIconShape
   /** Shows `to` when true, `from` when false, morphing between them on a spring. */
   on?: boolean
   /** Width and height in px. Leave it out to size it with className. */
@@ -697,9 +697,9 @@ export interface SoftGlyphProps extends Omit<ComponentProps<'svg'>, 'children'> 
  * The drawing on its own, without a button: for icons inside your own buttons, links and labels.
  * Decorative by default (aria-hidden); the control around it carries the name.
  */
-export function SoftGlyph({ icon, on = false, size, className, ...props }: SoftGlyphProps) {
+export function CloudGlyph({ icon, on = false, size, className, ...props }: CloudGlyphProps) {
   const svg = useRef<SVGSVGElement>(null)
-  const maskId = `soft-icon-${useId().replace(/[^\w-]/g, '')}`
+  const maskId = `cloud-icon-${useId().replace(/[^\w-]/g, '')}`
   // Where the morph is (0 off, 1 on) and how fast it is moving, kept across renders.
   const spring = useRef({ t: on ? 1 : 0, v: 0, frame: 0, key: '' })
   // True only while the morph plays. At rest the icon is drawn from its own paths, a few short ones;
@@ -857,9 +857,9 @@ const sizes = {
   lg: { button: 'size-12', icon: 'size-4' },
 } as const
 
-export interface SoftIconProps extends Omit<ComponentProps<'button'>, 'children' | 'onChange'> {
-  /** The two states to morph between, e.g. `softIcons.play`, or your own. */
-  icon: SoftIconShape
+export interface CloudIconProps extends Omit<ComponentProps<'button'>, 'children' | 'onChange'> {
+  /** The two states to morph between, e.g. `cloudIcons.play`, or your own. */
+  icon: CloudIconShape
   /** On shows `to`, off shows `from`. */
   pressed?: boolean
   defaultPressed?: boolean
@@ -877,7 +877,7 @@ export interface SoftIconProps extends Omit<ComponentProps<'button'>, 'children'
  * unlock, morphing one shape into the other on a spring, with a squish you can hear.
  * Name it with `aria-label`.
  */
-export function SoftIcon({
+export function CloudIcon({
   icon,
   pressed: pressedProp,
   defaultPressed = false,
@@ -888,7 +888,7 @@ export function SoftIcon({
   className,
   onClick,
   ...props
-}: SoftIconProps) {
+}: CloudIconProps) {
   const [pressed, setPressed] = useControllableState({ value: pressedProp, defaultValue: defaultPressed, onChange: onPressedChange })
   const s = sizes[size]
 
@@ -913,7 +913,7 @@ export function SoftIcon({
       )}
       {...props}
     >
-      <SoftGlyph icon={icon} on={pressed} className={s.icon} />
+      <CloudGlyph icon={icon} on={pressed} className={s.icon} />
     </button>
   )
 }

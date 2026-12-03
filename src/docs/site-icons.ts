@@ -1,7 +1,7 @@
 // The icons the site itself uses that aren't part of the hand-made set: arrows, copy, code, the Docs
 // page icons. Paths from Lucide (lucide.dev, ISC), drawn in the soft look. Where the set has the
-// shape (sun, moon, play, close, check, volume, bolt, expand), the site uses softIcons instead.
-import { glyph, type SoftIconShape } from '@/components/soft-icon/soft-icon'
+// shape (sun, moon, play, close, check, volume, bolt, expand), the site uses cloudIcons instead.
+import { glyph, type CloudIconShape } from '@/components/cloud-icon/cloud-icon'
 
 export const siteIcons = {
   arrowRight: glyph('M5 12h14', 'm12 5 7 7-7 7'),
@@ -51,6 +51,6 @@ export const siteIcons = {
     'M14 17.5a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0Z',
   ),
   hook: glyph('m17.586 11.414-5.93 5.93a1 1 0 0 1-8-8l3.137-3.137a.707.707 0 0 1 1.207.5V10', 'M20.414 8.586 22 7', 'M17 10a2 2 0 1 0 4 0a2 2 0 1 0 -4 0Z'),
-} satisfies Record<string, SoftIconShape>
+} satisfies Record<string, CloudIconShape>
 
 export type SiteIconName = keyof typeof siteIcons

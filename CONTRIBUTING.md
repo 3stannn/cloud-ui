@@ -33,7 +33,7 @@ npm install
 npm run dev
 ```
 
-- **Icons** (`/icons`): the hand-made Soft Icon set, nine pairs. Press any icon to see it morph.
+- **Icons** (`/icons`): the hand-made Cloud Icon set, nine pairs. Press any icon to see it morph.
 - **Components** (`/`): a grid of live component cards, then get started. Each card works in place and plays its sound (press the button, move down the menu, drag the slider). Its background or name opens `/components/<id>`: live preview (light or dark, full screen), options, usage and source. Add a component as its own folder in `src/components` (see Folder layout).
 
 ## Folder layout
@@ -270,7 +270,7 @@ playTwinkle({ stars: 5, pitch: -5 })   // the whole run a fourth lower
 
 ### The squish
 
-`src/sounds/squish/squish.ts` is the toggle sound for Soft Icon: a soft silicone key giving under a fingertip, like a button on a TV remote. It bends in pitch as the dome gives, up as an icon turns on and down as it turns off, so the sound moves the same way the shape does:
+`src/sounds/squish/squish.ts` is the toggle sound for Cloud Icon: a soft silicone key giving under a fingertip, like a button on a TV remote. It bends in pitch as the dome gives, up as an icon turns on and down as it turns off, so the sound moves the same way the shape does:
 
 | Layer | What it is |
 |---|---|
@@ -279,13 +279,13 @@ playTwinkle({ stars: 5, pitch: -5 })   // the whole run a fourth lower
 | Air | Low-passed noise under 1.2 kHz, the air pushed out from under the dome. |
 
 ```ts
-import { SoftIcon, softIcons } from '@/components/soft-icon/soft-icon'
+import { CloudIcon, cloudIcons } from '@/components/cloud-icon/cloud-icon'
 import { playSquish } from '@/sounds/squish/squish'
 
-<SoftIcon icon={softIcons.play} aria-label="Play" onPressedChange={(on) => playSquish(on ? undefined : { bend: -3, pitch: -2 })} />
+<CloudIcon icon={cloudIcons.play} aria-label="Play" onPressedChange={(on) => playSquish(on ? undefined : { bend: -3, pitch: -2 })} />
 ```
 
-Soft Icon ships nine pairs in `softIcons` (menu, play, theme, spark, lock, expand, music, add, volume). Make your own with `{ from: [...paths], to: [...paths] }` on a 24 x 24 grid: path n of `from` morphs into path n of `to`, and extras on either side shrink away. Add `match: 'nearest'` for two icons that weren't drawn to go together, so each part pairs with the closest part of a similar size. The morph runs on a spring and jumps straight to the end state when reduced motion is on.
+Cloud Icon ships nine pairs in `cloudIcons` (menu, play, theme, spark, lock, expand, music, add, volume). Make your own with `{ from: [...paths], to: [...paths] }` on a 24 x 24 grid: path n of `from` morphs into path n of `to`, and extras on either side shrink away. Add `match: 'nearest'` for two icons that weren't drawn to go together, so each part pairs with the closest part of a similar size. The morph runs on a spring and jumps straight to the end state when reduced motion is on.
 
 The soft look works out how to draw any icon solid:
 
@@ -299,13 +299,13 @@ The soft look works out how to draw any icon solid:
 
 The **Icons** page (`/icons`) shows the nine pairs; press one to watch it morph.
 
-`npm run add -- soft-icon squish` copies the icons and this sound.
+`npm run add -- cloud-icon squish` copies the icons and this sound.
 
 ## What's inside
 
 **Engine** (`src/lib/sound.ts`): shared AudioContext, global mute and volume, stereo placement, offline rendering, `.wav` export, envelope, noise and material helpers.
 
-**Components** (`src/components/<name>/`): Accordion, Alert, Avatar, Badge, Breadcrumbs, Button, Calendar, Checkbox, Cloud Buddy, Color Picker, Copy Button, Date Field, Dot Matrix Loader, Dropdown, Input, Kbd, Like Button, Modal, Number Field, OTP Input, Pagination, Popover, Pricing Card, Progress Bar, Radio Group, Rating, Rim Button, Rolling Counter, Segmented Control, Select, Separator, Skeleton, Slider, Soft Icon, Spinner, Status Dot, Stepper, Tabs, Textarea, Toast, Toggle, Tooltip.
+**Components** (`src/components/<name>/`): Accordion, Alert, Avatar, Badge, Breadcrumbs, Button, Calendar, Checkbox, Cloud Buddy, Color Picker, Copy Button, Date Field, Dot Matrix Loader, Dropdown, Input, Kbd, Like Button, Modal, Number Field, OTP Input, Pagination, Popover, Pricing Card, Progress Bar, Radio Group, Rating, Rim Button, Rolling Counter, Segmented Control, Select, Separator, Skeleton, Slider, Cloud Icon, Spinner, Status Dot, Stepper, Tabs, Textarea, Toast, Toggle, Tooltip.
 
 **Sounds** (`src/sounds/<name>/`): Buzz, Click, Ding, Hover, Lift, Pop, Slider, Squish, Thock, Thud, Twinkle.
 
