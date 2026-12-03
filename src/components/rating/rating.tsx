@@ -14,7 +14,7 @@ const sizes = {
 // Filled stars: the theme's text color, or yellow with a glow around each. One yellow reads on light and dark
 // alike, and a dark: variant would follow the page, not a light ThemeScope inside a dark one.
 const colors = {
-  neutral: 'text-fg',
+  neutral: 'text-cui-fg',
   yellow: 'text-yellow-400',
 } as const
 
@@ -181,7 +181,7 @@ export function Rating({
             }}
             className={cn(
               'grid shrink-0 cursor-pointer place-items-center rounded-full outline-offset-0',
-              'transition-[scale] duration-300 ease-spring hover:scale-110 active:scale-90 active:duration-100 active:ease-glide',
+              'transition-[scale] duration-300 ease-cui-spring hover:scale-110 active:scale-90 active:duration-100 active:ease-cui-glide',
               s.button,
             )}
           >
@@ -223,14 +223,14 @@ function Star({ fill, color, glow, className, ref }: StarProps) {
   const layer = 'col-start-1 row-start-1 size-full overflow-visible'
   return (
     <span ref={ref} aria-hidden="true" className={cn('grid shrink-0', className)}>
-      <svg viewBox="0 0 24 24" className={cn(layer, 'text-line-strong')}>
+      <svg viewBox="0 0 24 24" className={cn(layer, 'text-cui-line-strong')}>
         <path d={STAR} {...ink} />
       </svg>
       <svg
         viewBox="0 0 24 24"
         // The glow is the star's own color, softened.
         style={glow ? { filter: `drop-shadow(0 0 ${glow}px color-mix(in oklab, currentColor 55%, transparent))` } : undefined}
-        className={cn(layer, colors[color], 'transition-opacity duration-150 ease-glide', fill > 0 ? 'opacity-100' : 'opacity-0')}
+        className={cn(layer, colors[color], 'transition-opacity duration-150 ease-cui-glide', fill > 0 ? 'opacity-100' : 'opacity-0')}
       >
         {partial && (
           <clipPath id={clip}>

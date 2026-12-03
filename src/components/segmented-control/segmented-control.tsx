@@ -20,7 +20,7 @@ const sizes = {
 // soft: the options sit in a filled track. ghost: no track, the pill floats on whatever is behind it,
 // like a toggle row inside a card.
 const variants = {
-  soft: 'bg-fill',
+  soft: 'bg-cui-fill',
   ghost: 'bg-transparent',
 } as const
 
@@ -105,7 +105,7 @@ export function SegmentedControl<T extends string = string>({
       <span
         aria-hidden="true"
         data-keep-motion=""
-        className={cn('absolute left-0 top-0 bg-raised shadow-pill', s.pill, pill && 'rounded-full', animate && 'transition-[translate,width] duration-400 ease-spring')}
+        className={cn('absolute left-0 top-0 bg-cui-raised shadow-cui-pill', s.pill, pill && 'rounded-full', animate && 'transition-[translate,width] duration-400 ease-cui-spring')}
         style={rect ? { width: rect.width, height: rect.height, translate: `${rect.x}px ${rect.y}px` } : { opacity: 0 }}
       />
       {options.map((o, i) => {
@@ -124,7 +124,7 @@ export function SegmentedControl<T extends string = string>({
             className={cn(
               'relative inline-flex min-w-0 flex-1 cursor-pointer items-center justify-center gap-2 whitespace-nowrap font-medium leading-none',
               'transition-colors duration-200 focus-visible:outline-offset-0 disabled:cursor-default disabled:opacity-50',
-              checked ? 'text-fg' : 'text-muted hover:text-fg',
+              checked ? 'text-cui-fg' : 'text-cui-muted hover:text-cui-fg',
               s.item,
               pill && 'rounded-full',
             )}

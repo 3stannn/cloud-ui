@@ -9,7 +9,7 @@ function DotMatrixLoaderDemo({ options }: { options: OptionValues }) {
       {dotMatrixPatterns.map((pattern) => (
         <div key={pattern} className="flex flex-col items-center gap-3">
           <DotMatrixLoader pattern={pattern} size={options.size as DotMatrixLoaderProps['size']} />
-          <span className="text-[12px] font-medium leading-none capitalize text-muted">{pattern}</span>
+          <span className="text-[12px] font-medium leading-none capitalize text-cui-muted">{pattern}</span>
         </div>
       ))}
     </div>
@@ -39,7 +39,6 @@ const dotMatrixLoader: ComponentEntry = {
 
 // pattern: ${dotMatrixPatterns.map((p) => `'${p}'`).join(' | ')}
 <DotMatrixLoader pattern="spin"${attrs(dotMatrixLoader, values)} />`,
-  pro: true,
 }
 
 export default dotMatrixLoader

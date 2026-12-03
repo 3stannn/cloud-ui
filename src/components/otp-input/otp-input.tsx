@@ -5,10 +5,10 @@ import { prefersReducedMotion, shake } from '@/lib/motion'
 
 // The active slot is marked inside its own edge, so it never looks bigger than the others.
 const variants = {
-  soft: { slot: 'bg-fill', active: 'bg-fill shadow-[inset_0_0_0_1px_var(--line-strong)]' },
+  soft: { slot: 'bg-cui-fill', active: 'bg-cui-fill shadow-[inset_0_0_0_1px_var(--cui-line-strong)]' },
   outline: {
-    slot: 'bg-raised shadow-[inset_0_0_0_1px_var(--line-strong)]',
-    active: 'bg-raised shadow-[inset_0_0_0_1px_var(--muted)]',
+    slot: 'bg-cui-raised shadow-[inset_0_0_0_1px_var(--cui-line-strong)]',
+    active: 'bg-cui-raised shadow-[inset_0_0_0_1px_var(--cui-muted)]',
   },
 } as const
 
@@ -189,7 +189,7 @@ export function OtpInput({
               <span
                 aria-hidden
                 className={cn(
-                  'mx-1 h-0.5 w-2.5 rounded-full bg-line-strong transition-opacity duration-150',
+                  'mx-1 h-0.5 w-2.5 rounded-full bg-cui-line-strong transition-opacity duration-150',
                   verified && 'opacity-0',
                 )}
               />
@@ -200,19 +200,19 @@ export function OtpInput({
               // While verifying the slots wait under the pill until it has covered them.
               style={verified ? { transitionDelay: '60ms' } : accepted ? { transitionDelay: `${i * 12}ms` } : undefined}
               className={cn(
-                'relative grid h-12 w-10 place-items-center rounded-xl text-[20px] font-medium leading-none tabular-nums text-fg',
-                'transition-[background-color,box-shadow,color,opacity] duration-200 ease-glide',
-                accepted ? 'bg-primary text-on-primary shadow-none' : i === active ? v.active : v.slot,
+                'relative grid h-12 w-10 place-items-center rounded-xl text-[20px] font-medium leading-none tabular-nums text-cui-fg',
+                'transition-[background-color,box-shadow,color,opacity] duration-200 ease-cui-glide',
+                accepted ? 'bg-cui-primary text-cui-on-primary shadow-none' : i === active ? v.active : v.slot,
                 status === 'rejected' && 'opacity-60',
                 verified && 'opacity-0',
               )}
             >
               {digit ? (
-                <span key={digit} className="animate-[fade-up_0.25s_var(--ease-glide)_both]">
+                <span key={digit} className="animate-[cui-fade-up_0.25s_var(--ease-cui-glide)_both]">
                   {digit}
                 </span>
               ) : (
-                i === active && <span className="h-5 w-0.5 animate-pulse rounded-full bg-fg" />
+                i === active && <span className="h-5 w-0.5 animate-pulse rounded-full bg-cui-fg" />
               )}
             </span>
           </span>
@@ -223,7 +223,7 @@ export function OtpInput({
         <span
           ref={pillRef}
           aria-hidden
-          className="absolute top-1/2 left-1/2 flex h-8 -translate-1/2 items-center justify-center overflow-hidden rounded-xl bg-primary px-3 text-on-primary"
+          className="absolute top-1/2 left-1/2 flex h-8 -translate-1/2 items-center justify-center overflow-hidden rounded-xl bg-cui-primary px-3 text-cui-on-primary"
         >
           <span className="flex shrink-0 items-center gap-1 whitespace-nowrap">
             <svg viewBox="0 0 24 24" width={12} height={12} fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round">

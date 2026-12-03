@@ -67,7 +67,6 @@ const copyButton: ComponentEntry = {
     },
   ],
   sound: 'squish',
-  free: true,
   Demo: CopyButtonDemo,
   usage: (values) => {
     const props = attrs({ options: copyButton.options.filter((o) => o.id !== 'label') }, values)

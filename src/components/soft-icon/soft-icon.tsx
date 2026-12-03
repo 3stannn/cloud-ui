@@ -905,8 +905,8 @@ export function SoftIcon({
         setPressed(!pressed)
       }}
       className={cn(
-        'inline-flex shrink-0 cursor-pointer select-none items-center justify-center rounded-full text-fg',
-        'transition-[background-color,scale] duration-300 ease-spring hover:bg-fill active:scale-90 active:duration-100 active:ease-glide',
+        'inline-flex shrink-0 cursor-pointer select-none items-center justify-center rounded-full text-cui-fg',
+        'transition-[background-color,scale] duration-300 ease-cui-spring hover:bg-cui-fill active:scale-90 active:duration-100 active:ease-cui-glide',
         'disabled:pointer-events-none disabled:opacity-50',
         s.button,
         className,

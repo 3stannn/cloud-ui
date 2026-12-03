@@ -287,12 +287,12 @@ export function Calendar(props: CalendarProps) {
     'inline-flex shrink-0 cursor-pointer items-center justify-center rounded-xl focus-visible:outline-offset-0',
     'transition-[background-color,color,scale] duration-200 active:scale-[0.92] active:duration-100',
   )
-  const navButton = cn(button, 'text-fg-2 hover:bg-fill hover:text-fg disabled:pointer-events-none disabled:opacity-40', s.cell)
+  const navButton = cn(button, 'text-cui-fg-2 hover:bg-cui-fill hover:text-cui-fg disabled:pointer-events-none disabled:opacity-40', s.cell)
   const cellLook = (edge: boolean, band = false) =>
     cn(
       'relative font-medium leading-none tabular-nums',
-      edge ? 'bg-primary text-on-primary' : band ? 'text-fg hover:bg-fill-hover' : 'text-fg-2 hover:bg-fill hover:text-fg',
-      'aria-disabled:cursor-default aria-disabled:bg-transparent aria-disabled:text-muted aria-disabled:opacity-50 aria-disabled:active:scale-100',
+      edge ? 'bg-cui-primary text-cui-on-primary' : band ? 'text-cui-fg hover:bg-cui-fill-hover' : 'text-cui-fg-2 hover:bg-cui-fill hover:text-cui-fg',
+      'aria-disabled:cursor-default aria-disabled:bg-transparent aria-disabled:text-cui-muted aria-disabled:opacity-50 aria-disabled:active:scale-100',
       s.text,
     )
   const dot = (show: boolean) =>
@@ -305,8 +305,8 @@ export function Calendar(props: CalendarProps) {
       role="group"
       aria-label={label}
       className={cn(
-        'inline-flex select-none flex-col rounded-card bg-raised p-3 ring-1 ring-line',
-        'shadow-[0_1px_4px_rgb(var(--shadow-rgb)/0.05),0_8px_24px_-8px_rgb(var(--shadow-rgb)/0.14)]',
+        'inline-flex select-none flex-col rounded-cui-card bg-cui-raised p-3 ring-1 ring-cui-line',
+        'shadow-[0_1px_4px_rgb(var(--cui-shadow-rgb)/0.05),0_8px_24px_-8px_rgb(var(--cui-shadow-rgb)/0.14)]',
         className,
       )}
     >
@@ -319,12 +319,12 @@ export function Calendar(props: CalendarProps) {
           disabled={level === 'years'}
           aria-description={level === 'days' ? 'Choose a month' : level === 'months' ? 'Choose a year' : undefined}
           onClick={() => changeLevel(level === 'days' ? 'months' : 'years')}
-          className={cn(button, 'gap-1 px-3 text-fg hover:bg-fill disabled:cursor-default disabled:hover:bg-transparent', s.bar)}
+          className={cn(button, 'gap-1 px-3 text-cui-fg hover:bg-cui-fill disabled:cursor-default disabled:hover:bg-transparent', s.bar)}
         >
           <span id={`${id}-title`} aria-live="polite" className={cn('font-medium leading-none', s.title)}>
             {title}
           </span>
-          {level !== 'years' && <Icon d="m6 9 6 6 6-6" className="text-muted" />}
+          {level !== 'years' && <Icon d="m6 9 6 6 6-6" className="text-cui-muted" />}
         </button>
         <button type="button" aria-label={`Next ${level === 'days' ? 'month' : level === 'months' ? 'year' : 'years'}`} disabled={!canNext} onClick={() => goTo(addMonths(view, stepMonths))} className={navButton}>
           <Icon d="m9 18 6-6-6-6" />
@@ -348,7 +348,7 @@ export function Calendar(props: CalendarProps) {
                   key={d.getDay()}
                   role="columnheader"
                   aria-label={format.weekdayLong.format(d)}
-                  className={cn('flex items-center justify-center text-[12px] leading-none text-muted', s.head)}
+                  className={cn('flex items-center justify-center text-[12px] leading-none text-cui-muted', s.head)}
                 >
                   {format.weekday.format(d).slice(0, 2)}
                 </span>
@@ -374,7 +374,7 @@ export function Calendar(props: CalendarProps) {
                         aria-selected={inside}
                         className={cn(
                           'flex',
-                          band && 'bg-fill',
+                          band && 'bg-cui-fill',
                           band && (isStart || col === 0 || d.getDate() === 1) && 'rounded-l-xl',
                           band && (isEnd || col === 6 || d.getDate() === daysIn(d.getFullYear(), d.getMonth())) && 'rounded-r-xl',
                         )}

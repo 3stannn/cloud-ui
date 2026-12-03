@@ -440,7 +440,7 @@ export function CloudBuddy({
       ref={anchor}
       role="img"
       aria-label={label}
-      className={cn('cloud-buddy relative inline-flex shrink-0 text-fg', className)}
+      className={cn('cloud-buddy relative inline-flex shrink-0 text-cui-fg', className)}
       style={{ width: px, height: h, ...style }}
       {...props}
     >

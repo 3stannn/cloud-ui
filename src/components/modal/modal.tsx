@@ -85,7 +85,7 @@ export function Modal({
     >
       <div
         aria-hidden="true"
-        className="absolute inset-0 bg-[rgb(var(--shadow-rgb)/0.4)] opacity-0 backdrop-blur-xs transition-opacity duration-200 ease-glide group-data-open:opacity-100 group-data-open:duration-300"
+        className="absolute inset-0 bg-[rgb(var(--cui-shadow-rgb)/0.4)] opacity-0 backdrop-blur-xs transition-opacity duration-200 ease-cui-glide group-data-open:opacity-100 group-data-open:duration-300"
       />
       <div
         className="relative grid size-full place-items-center overflow-y-auto p-4"
@@ -95,25 +95,25 @@ export function Modal({
       >
         <div
           className={cn(
-            'relative flex w-full flex-col rounded-card bg-raised p-4 text-fg ring-1 ring-line shadow-pop',
-            'translate-y-2 scale-[0.96] opacity-0 transition-[opacity,scale,translate] duration-200 ease-glide',
-            'group-data-open:translate-y-0 group-data-open:scale-100 group-data-open:opacity-100 group-data-open:duration-400 group-data-open:ease-spring',
+            'relative flex w-full flex-col rounded-cui-card bg-cui-raised p-4 text-cui-fg ring-1 ring-cui-line shadow-cui-pop',
+            'translate-y-2 scale-[0.96] opacity-0 transition-[opacity,scale,translate] duration-200 ease-cui-glide',
+            'group-data-open:translate-y-0 group-data-open:scale-100 group-data-open:opacity-100 group-data-open:duration-400 group-data-open:ease-cui-spring',
             sizes[size],
             className,
           )}
         >
           <div className={cn('px-2 pt-2', closeButton && 'pr-12')}>
-            <h2 id={titleId} className="text-[16px] font-semibold leading-6 text-fg">
+            <h2 id={titleId} className="text-[16px] font-semibold leading-6 text-cui-fg">
               {title}
             </h2>
             {description && (
-              <p id={descId} className="mt-1 text-[14px] text-muted">
+              <p id={descId} className="mt-1 text-[14px] text-cui-muted">
                 {description}
               </p>
             )}
           </div>
 
-          {children && <div className="px-2 pt-4 text-[14px] text-fg-2">{children}</div>}
+          {children && <div className="px-2 pt-4 text-[14px] text-cui-fg-2">{children}</div>}
 
           {footer && <div className="mt-6 flex flex-wrap justify-end gap-2">{footer}</div>}
           {!footer && <div className="h-2" />}
@@ -123,7 +123,7 @@ export function Modal({
               type="button"
               aria-label="Close"
               onClick={() => onOpenChange(false)}
-              className="absolute right-4 top-4 inline-flex size-8 cursor-pointer items-center justify-center rounded-lg text-muted transition-[background-color,color,scale] duration-300 ease-spring hover:bg-fill hover:text-fg active:scale-[0.9] active:duration-100"
+              className="absolute right-4 top-4 inline-flex size-8 cursor-pointer items-center justify-center rounded-lg text-cui-muted transition-[background-color,color,scale] duration-300 ease-cui-spring hover:bg-cui-fill hover:text-cui-fg active:scale-[0.9] active:duration-100"
             >
               <svg viewBox="0 0 24 24" width={16} height={16} fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" aria-hidden="true">
                 <path d="M18 6 6 18M6 6l12 12" />

@@ -15,9 +15,9 @@ export interface TabItem {
 // soft: a raised pill glides inside a filled track (pill radius = track − 4px padding).
 // ghost: no track; a gray pill glides behind the picked tab.
 const variants = {
-  underline: { list: 'gap-4 shadow-[inset_0_-1px_0_var(--line)]', tab: 'px-0', indicator: 'top-auto! bottom-0 h-0.5! rounded-full bg-fg' },
-  soft: { list: 'bg-fill p-1', tab: '', indicator: 'bg-raised shadow-pill' },
-  ghost: { list: 'gap-1', tab: '', indicator: 'bg-fill' },
+  underline: { list: 'gap-4 shadow-[inset_0_-1px_0_var(--cui-line)]', tab: 'px-0', indicator: 'top-auto! bottom-0 h-0.5! rounded-full bg-cui-fg' },
+  soft: { list: 'bg-cui-fill p-1', tab: '', indicator: 'bg-cui-raised shadow-cui-pill' },
+  ghost: { list: 'gap-1', tab: '', indicator: 'bg-cui-fill' },
 } as const
 
 const sizes = {
@@ -97,7 +97,7 @@ export function Tabs({
             variant === 'soft' && s.pill,
             variant === 'ghost' && s.ghost,
             v.indicator,
-            animate && 'transition-[translate,width] duration-400 ease-spring',
+            animate && 'transition-[translate,width] duration-400 ease-cui-spring',
           )}
           style={rect ? { width: rect.width, height: rect.height, translate: `${rect.x}px ${variant === 'underline' ? 0 : rect.y}px` } : { opacity: 0 }}
         />
@@ -121,7 +121,7 @@ export function Tabs({
               className={cn(
                 'relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap font-medium leading-none',
                 'transition-colors duration-200 focus-visible:outline-offset-0 disabled:cursor-default disabled:opacity-50',
-                selected ? 'text-fg' : 'text-muted hover:text-fg',
+                selected ? 'text-cui-fg' : 'text-cui-muted hover:text-cui-fg',
                 variant === 'soft' ? s.pill : variant === 'ghost' ? s.ghost : '',
                 s.tab,
                 v.tab,
@@ -140,7 +140,7 @@ export function Tabs({
           role="tabpanel"
           aria-labelledby={`${id}-tab-${current}`}
           tabIndex={0}
-          className={cn('animate-fade-up rounded-lg text-[14px] text-fg-2 outline-offset-2', panelClassName)}
+          className={cn('animate-cui-fade-up rounded-lg text-[14px] text-cui-fg-2 outline-offset-2', panelClassName)}
         >
           {active.content}
         </div>

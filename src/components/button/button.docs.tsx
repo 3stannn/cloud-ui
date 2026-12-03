@@ -50,7 +50,6 @@ const button: ComponentEntry = {
     },
   ],
   sound: 'click',
-  free: true,
   Demo: ButtonDemo,
   usage: (values) => `import { Button } from '@/components/button/button'\n\n<Button${attrs(button, values)}>Continue</Button>`,
 }

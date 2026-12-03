@@ -84,7 +84,7 @@ export function ThemeProvider({ children, defaultTheme = 'system' }: { children:
       return
     }
     const root = document.documentElement
-    root.setAttribute('data-theme-switching', '')
+    root.setAttribute('data-cui-theme-switching', '')
     const transition = doc.startViewTransition(() => flushSync(() => setThemeState(next)))
     transition.ready
       .then(() => {
@@ -96,7 +96,7 @@ export function ThemeProvider({ children, defaultTheme = 'system' }: { children:
         )
       })
       .catch(() => {})
-    transition.finished.finally(() => root.removeAttribute('data-theme-switching'))
+    transition.finished.finally(() => root.removeAttribute('data-cui-theme-switching'))
   }, [])
 
   const setAccent = useCallback((hex: string | null) => {
@@ -120,7 +120,7 @@ export function useTheme() {
 }
 
 /** Render children in a different theme than the page, e.g. for previews. */
-export function ThemeScope({ theme, className, ref, ...props }: ComponentProps<'div'> & { theme: ThemeId }) {
+export function ThemeScope({ theme, className, style, ref, ...props }: ComponentProps<'div'> & { theme: ThemeId }) {
   const local = useRef<HTMLDivElement | null>(null)
   const first = useRef(true)
 
@@ -131,9 +131,9 @@ export function ThemeScope({ theme, className, ref, ...props }: ComponentProps<'
       first.current = false
       return
     }
-    el.setAttribute('data-theme-instant', '')
+    el.setAttribute('data-cui-theme-instant', '')
     void el.offsetHeight
-    el.removeAttribute('data-theme-instant')
+    el.removeAttribute('data-cui-theme-instant')
   }, [theme])
 
   const setRef = useCallback(
@@ -145,5 +145,5 @@ export function ThemeScope({ theme, className, ref, ...props }: ComponentProps<'
     [ref],
   )
 
-  return <div ref={setRef} data-theme={theme} data-mode={modeOf(theme)} className={cn('bg-canvas text-fg', className)} {...props} />
+  return <div ref={setRef} data-cui-theme={theme} data-cui-mode={modeOf(theme)} className={cn('bg-cui-canvas text-cui-fg', className)} style={{ colorScheme: modeOf(theme), ...style }} {...props} />
 }

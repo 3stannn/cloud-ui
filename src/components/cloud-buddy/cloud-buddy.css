@@ -1,7 +1,7 @@
 /* The cloud is a few overlapping shapes in one fill, so it reads as a single puff. */
 .cloud-buddy-puff {
-  fill: color-mix(in oklab, var(--fg) 9%, var(--raised));
-  filter: drop-shadow(0 4px 12px rgb(var(--shadow-rgb) / 0.12));
+  fill: color-mix(in oklab, var(--cui-fg) 9%, var(--cui-raised));
+  filter: drop-shadow(0 4px 12px rgb(var(--cui-shadow-rgb) / 0.12));
 }
 
 /* Each puff spins and shrinks around its own middle when the cloud breaks up. */

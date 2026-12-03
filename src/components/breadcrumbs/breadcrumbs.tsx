@@ -47,7 +47,7 @@ export interface BreadcrumbsProps {
 
 function Separator({ shape, size, className }: { shape: keyof typeof separators; size: number; className?: string }) {
   return (
-    <li role="presentation" aria-hidden="true" className={cn('inline-flex shrink-0 items-center text-muted/60', className)}>
+    <li role="presentation" aria-hidden="true" className={cn('inline-flex shrink-0 items-center text-cui-muted/60', className)}>
       <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
         {separators[shape]}
       </svg>
@@ -98,9 +98,9 @@ export function Breadcrumbs({
   )
   const link = cn(
     base,
-    'cursor-pointer text-muted hover:text-fg',
+    'cursor-pointer text-cui-muted hover:text-cui-fg',
     !plain && 'active:scale-[0.96] active:duration-100',
-    !plain && 'hover:bg-fill',
+    !plain && 'hover:bg-cui-fill',
   )
 
   // An icon-only crumb with a pill is a square, like an icon button.
@@ -119,16 +119,16 @@ export function Breadcrumbs({
 
   return (
     <nav aria-label={label} className={className}>
-      <ol ref={listRef} className={cn('flex flex-wrap items-center', plain ? 'gap-2' : 'gap-1', soft && ['w-fit bg-fill p-1', s.track])}>
+      <ol ref={listRef} className={cn('flex flex-wrap items-center', plain ? 'gap-2' : 'gap-1', soft && ['w-fit bg-cui-fill p-1', s.track])}>
         {shown.map((item, i) => {
           const last = i === shown.length - 1
           const index = folds && i > 0 ? tail + i - 1 : i
-          const fade = revealed.has(index) ? 'animate-fade-up' : undefined
+          const fade = revealed.has(index) ? 'animate-cui-fade-up' : undefined
           return (
             <Fragment key={index}>
               <li data-revealed={fade ? '' : undefined} className={cn('inline-flex min-w-0', fade)}>
                 {last ? (
-                  <span aria-current="page" className={cn(base, 'text-fg', soft && 'bg-raised shadow-pill')}>
+                  <span aria-current="page" className={cn(base, 'text-cui-fg', soft && 'bg-cui-raised shadow-cui-pill')}>
                     {content(item)}
                   </span>
                 ) : item.href != null ? (
@@ -140,7 +140,7 @@ export function Breadcrumbs({
                     {content(item)}
                   </button>
                 ) : (
-                  <span className={cn(base, 'text-muted')}>{content(item)}</span>
+                  <span className={cn(base, 'text-cui-muted')}>{content(item)}</span>
                 )}
               </li>
 

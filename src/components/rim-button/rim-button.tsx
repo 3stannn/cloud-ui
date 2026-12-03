@@ -25,7 +25,7 @@ export function RimButton({ size = 'md', shape = 'rounded', type = 'button', cla
       type={type}
       className={cn(
         'rim-button inline-flex shrink-0 cursor-pointer select-none items-center justify-center whitespace-nowrap font-semibold leading-none',
-        'duration-300 ease-spring active:scale-97 active:duration-100 active:ease-glide',
+        'duration-300 ease-cui-spring active:scale-97 active:duration-100 active:ease-cui-glide',
         'disabled:pointer-events-none disabled:opacity-50',
         sizes[size],
         shapes[shape][size],

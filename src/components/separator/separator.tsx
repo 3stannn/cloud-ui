@@ -37,14 +37,14 @@ export function Separator({
   ...props
 }: SeparatorProps) {
   const vertical = orientation === 'vertical'
-  const line = cn('shrink-0 border-line', variants[variant])
+  const line = cn('shrink-0 border-cui-line', variants[variant])
 
   // With a label the text is real content, so it's read out as is and only the lines are hidden.
   if (children != null && children !== false) {
     return (
       <div
         className={cn(
-          'flex shrink-0 items-center whitespace-nowrap text-[12px] leading-none text-muted',
+          'flex shrink-0 items-center whitespace-nowrap text-[12px] leading-none text-cui-muted',
           vertical ? 'flex-col gap-2 self-stretch' : 'w-full gap-3',
           className,
         )}

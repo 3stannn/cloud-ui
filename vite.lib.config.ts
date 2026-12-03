@@ -4,21 +4,9 @@ import { fileURLToPath } from 'node:url'
 import react from '@vitejs/plugin-react'
 import { defineConfig, type Plugin } from 'vite'
 import dts from 'vite-plugin-dts'
-import { proComponentOf, proComponents as pro } from './pro-components.ts'
 
 const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'))
 const external = [...Object.keys(pkg.peerDependencies ?? {}), ...Object.keys(pkg.dependencies ?? {})]
-
-/** Fails the build if any Pro component ends up in the bundle. */
-function noPro(): Plugin {
-  return {
-    name: 'cloud-ui-no-pro',
-    moduleParsed({ id }) {
-      const hit = proComponentOf(id)
-      if (hit) this.error(`Pro component "${hit}" must not be in the npm package (imported via ${id})`)
-    },
-  }
-}
 
 /**
  * Writes lib/styles.css, the file users import with `@import "cloudui-react/styles"` after
@@ -53,10 +41,9 @@ export default defineConfig({
     react(),
     dts({
       include: ['src'],
-      exclude: ['src/docs', 'src/main.tsx', 'src/**/*.docs.tsx', ...pro.map((p) => `src/components/${p}/**`)],
+      exclude: ['src/docs', 'src/main.tsx', 'src/**/*.docs.tsx'],
       entryRoot: 'src',
     }),
-    noPro(),
     styles(),
   ],
   resolve: {

@@ -189,7 +189,7 @@ export function DotMatrixLoader({ pattern = 'spin', size = 'md', label = 'Loadin
     <span
       role="status"
       aria-label={label}
-      className={cn('relative inline-block shrink-0 overflow-clip text-fg motion-reduce:animate-pulse', className)}
+      className={cn('relative inline-block shrink-0 overflow-clip text-cui-fg motion-reduce:animate-pulse', className)}
       style={{ '--turn': `${patterns[pattern].turn}s`, '--frames': count, width: box, height: box, ...style } as CSSProperties}
       {...props}
     >

@@ -12,11 +12,11 @@ const sizes = {
 
 // line: hairlines between rows. plain: no separators, no fill. card: each item is its own soft card.
 const variants = {
-  line: { list: '', item: 'border-b border-line last:border-b-0' },
+  line: { list: '', item: 'border-b border-cui-line last:border-b-0' },
   plain: { list: '', item: '' },
   card: {
     list: 'gap-2',
-    item: 'bg-fill transition-[background-color,opacity] duration-300 has-[>h3>button:enabled:hover]:not-data-open:bg-fill-hover has-[>h3>button:focus-visible]:outline-2 has-[>h3>button:focus-visible]:outline-offset-4 has-[>h3>button:focus-visible]:outline-accent',
+    item: 'bg-cui-fill transition-[background-color,opacity] duration-300 has-[>h3>button:enabled:hover]:not-data-open:bg-cui-fill-hover has-[>h3>button:focus-visible]:outline-2 has-[>h3>button:focus-visible]:outline-offset-4 has-[>h3>button:focus-visible]:outline-cui-accent',
   },
 } as const
 
@@ -143,7 +143,7 @@ export function AccordionItem({ value, title, disabled: disabledProp, icon: icon
     typeof icon === 'function' ? (
       icon(open)
     ) : (
-      <span className={cn('flex transition-[rotate] duration-300 ease-spring', open && 'rotate-180')}>
+      <span className={cn('flex transition-[rotate] duration-300 ease-cui-spring', open && 'rotate-180')}>
         {icon ?? (
           <svg
             viewBox="0 0 24 24"
@@ -178,14 +178,14 @@ export function AccordionItem({ value, title, disabled: disabledProp, icon: icon
           disabled={disabled}
           onClick={() => ctx.toggle(value)}
           className={cn(
-            'flex w-full cursor-pointer select-none items-center justify-between text-left font-medium leading-snug text-fg',
-            'transition-colors duration-150 hover:text-fg-2 disabled:cursor-not-allowed disabled:hover:text-fg',
+            'flex w-full cursor-pointer select-none items-center justify-between text-left font-medium leading-snug text-cui-fg',
+            'transition-colors duration-150 hover:text-cui-fg-2 disabled:cursor-not-allowed disabled:hover:text-cui-fg',
             isCard ? cn(s.pad, s.card, 'outline-none') : 'rounded-lg',
             s.trigger,
           )}
         >
           <span className="min-w-0">{title}</span>
-          <span aria-hidden="true" className="flex shrink-0 text-muted">
+          <span aria-hidden="true" className="flex shrink-0 text-cui-muted">
             {indicator}
           </span>
         </button>
@@ -198,14 +198,14 @@ export function AccordionItem({ value, title, disabled: disabledProp, icon: icon
         aria-labelledby={`${id}-trigger`}
         inert={!open}
         className={cn(
-          'grid grid-rows-[0fr] opacity-0 transition-[grid-template-rows,opacity] duration-200 ease-glide',
+          'grid grid-rows-[0fr] opacity-0 transition-[grid-template-rows,opacity] duration-200 ease-cui-glide',
           open && 'grid-rows-[1fr] opacity-100 duration-300',
         )}
       >
         <div className="min-h-0 overflow-hidden">
           <div
             className={cn(
-              'leading-normal text-muted transition-[translate] duration-300 ease-glide',
+              'leading-normal text-cui-muted transition-[translate] duration-300 ease-cui-glide',
               !open && '-translate-y-2',
               isCard && s.pad,
               s.panel,

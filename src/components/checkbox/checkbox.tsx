@@ -53,10 +53,10 @@ export function Checkbox({
         if (!e.defaultPrevented) setChecked(indeterminate ? true : !checked)
       }}
       className={cn(
-        'inline-flex shrink-0 cursor-pointer items-center justify-center text-on-primary',
-        'bg-raised shadow-[inset_0_0_0_1px_var(--line-strong)] hover:shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--line-strong),var(--fg)_22%)]',
-        'data-checked:bg-primary data-checked:shadow-none data-checked:hover:bg-primary-hover',
-        'transition-[background-color,box-shadow,scale] duration-300 ease-spring active:scale-[0.88] active:duration-100 active:ease-glide',
+        'inline-flex shrink-0 cursor-pointer items-center justify-center text-cui-on-primary',
+        'bg-cui-raised shadow-[inset_0_0_0_1px_var(--cui-line-strong)] hover:shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--cui-line-strong),var(--cui-fg)_22%)]',
+        'data-checked:bg-cui-primary data-checked:shadow-none data-checked:hover:bg-cui-primary-hover',
+        'transition-[background-color,box-shadow,scale] duration-300 ease-cui-spring active:scale-[0.88] active:duration-100 active:ease-cui-glide',
         'disabled:pointer-events-none disabled:opacity-50',
         s.box,
         !children && className,
@@ -71,14 +71,14 @@ export function Checkbox({
           pathLength={1}
           strokeDasharray={1}
           strokeDashoffset={checked && !indeterminate ? 0 : 1}
-          className={cn('transition-[stroke-dashoffset] ease-glide', checked && !indeterminate ? 'duration-300' : 'duration-100')}
+          className={cn('transition-[stroke-dashoffset] ease-cui-glide', checked && !indeterminate ? 'duration-300' : 'duration-100')}
         />
         <path
           d="M6 12h12"
           pathLength={1}
           strokeDasharray={1}
           strokeDashoffset={indeterminate ? 0 : 1}
-          className={cn('transition-[stroke-dashoffset] ease-glide', indeterminate ? 'duration-200' : 'duration-100')}
+          className={cn('transition-[stroke-dashoffset] ease-cui-glide', indeterminate ? 'duration-200' : 'duration-100')}
         />
       </svg>
     </button>
@@ -98,7 +98,7 @@ export function Checkbox({
   }
 
   return (
-    <label className={cn('inline-flex cursor-pointer select-none items-center font-medium leading-none text-fg', disabled && 'pointer-events-none', s.label, className)}>
+    <label className={cn('inline-flex cursor-pointer select-none items-center font-medium leading-none text-cui-fg', disabled && 'pointer-events-none', s.label, className)}>
       {control}
       <span className={cn(disabled && 'opacity-50')}>{children}</span>
       {hidden}

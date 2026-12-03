@@ -12,7 +12,7 @@ import { Button } from './chrome'
 import { Snippet } from './code-viewer'
 import { Play } from './icons'
 import { siteIcons } from './site-icons'
-import { componentCategories, componentEntries, hookEntries, isPro, sounds } from './registry'
+import { componentCategories, componentEntries, hookEntries, sounds } from './registry'
 import { navigate } from './router'
 
 /* ───────── Pages ───────── */
@@ -58,9 +58,9 @@ const DOCS: DocPage[] = [
               { value: hookEntries.length, label: 'Hooks' },
               { value: themes.length, label: 'Themes' },
             ].map((s) => (
-              <li key={s.label} className="rounded-2xl bg-surface p-4">
+              <li key={s.label} className="rounded-2xl bg-cui-surface p-4">
                 <p className="text-[24px] font-bold leading-none tracking-[-0.02em] tabular-nums">{s.value}</p>
-                <p className="mt-2 text-[12px] text-muted">{s.label}</p>
+                <p className="mt-2 text-[12px] text-cui-muted">{s.label}</p>
               </li>
             ))}
           </ul>
@@ -74,7 +74,7 @@ const DOCS: DocPage[] = [
             <Points
               items={[
                 <>
-                  <b>Install or copy.</b> Get the free components from npm as <C>cloudui-react</C>, or copy them into your <C>src</C> folder as plain <C>.tsx</C> files and change anything.
+                  <b>Install or copy.</b> Get every component from npm as <C>cloudui-react</C>, or copy them into your <C>src</C> folder as plain <C>.tsx</C> files and change anything.
                 </>,
                 <>
                   <b>One folder per piece.</b> Each component, sound and hook lives in its own folder with only the files it needs, and imports the rest through the <C>@/</C> alias.
@@ -121,27 +121,25 @@ const DOCS: DocPage[] = [
     title: 'Quick start',
     group: 'Getting started',
     icon: ICONS.rocket,
-    lede: 'Install the free components from npm, or copy the files and own them. Either way you need React 19 and Tailwind CSS v4.',
+    lede: 'Install CloudUI from npm, or copy the files and own them. Either way you need React 19 and Tailwind CSS v4.',
     sections: [
       {
         id: 'npm',
         title: 'Install from npm',
         body: (
           <>
-            <P>The package has every free component, all the sounds, the themes and the hooks.</P>
+            <P>The package has every component, all the sounds, the themes and the hooks.</P>
             <Code code={'npm i cloudui-react\n# or: pnpm add cloudui-react / yarn add cloudui-react / bun add cloudui-react'} />
             <P>Import the styles in your main CSS file, right after Tailwind. They bring the tokens and tell Tailwind which classes the components use.</P>
+            <P>
+              They style CloudUI components and nothing else. Every name they add carries the <C>cui</C> prefix (<C>--cui-fg</C>, <C>bg-cui-surface</C>, <C>data-cui-theme</C>), so your fonts, colors, <C>dark:</C> variant and page styles stay as they are. Components take your app's font.
+            </P>
             <Code code={'@import "tailwindcss";\n@import "cloudui-react/styles";'} />
-            <P>The tokens set Geist as the sans font. Load it, or text falls back to the system font.</P>
-            <Code code={'<link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&display=swap" rel="stylesheet" />'} />
             <Code
               code={
                 "import { Button, playClick } from 'cloudui-react'\n\nexport function Save() {\n  return <Button onClick={() => playClick()}>Save</Button>\n}"
               }
             />
-            <P>
-              Pro components aren't on npm; copy them in with the steps below. See <A to="components#pro">Free and Pro</A>.
-            </P>
           </>
         ),
       },
@@ -150,7 +148,7 @@ const DOCS: DocPage[] = [
         title: 'Or copy: 1. Install the helpers',
         body: (
           <>
-            <P>To own the source, or to add Pro components, copy the files instead. Two tiny packages merge class names; everything else is code you copy.</P>
+            <P>To own the source and change anything, copy the files instead. Two tiny packages merge class names; everything else is code you copy.</P>
             <Code code="npm i clsx tailwind-merge" />
           </>
         ),
@@ -178,13 +176,9 @@ const DOCS: DocPage[] = [
         body: (
           <>
             <P>
-              Copy <C>src/styles/cloud-ui.css</C> into your app and import it right after Tailwind. It holds the themes, the easings and the base styles.
+              Copy <C>src/styles/cloud-ui.css</C> into your app and import it right after Tailwind. It holds the themes and the easings, all under the <C>cui</C> prefix, and styles nothing but the components.
             </P>
             <Code code={'@import "tailwindcss";\n@import "./styles/cloud-ui.css";'} />
-            <P>
-              The tokens set Geist as the sans font. Load it, or text falls back to the system font.
-            </P>
-            <Code code={'<link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&display=swap" rel="stylesheet" />'} />
           </>
         ),
       },
@@ -221,15 +215,14 @@ const DOCS: DocPage[] = [
         id: slugOf(g.cat),
         title: g.cat,
         body: (
-          <ul className="mt-4 divide-y divide-line rounded-2xl bg-surface">
+          <ul className="mt-4 divide-y divide-cui-line rounded-2xl bg-cui-surface">
             {g.items.map((c) => (
               <li key={c.id}>
                 <a href={`/components/${c.id}`} className="group flex items-baseline gap-4 px-4 py-3">
-                  <span className="flex w-32 shrink-0 items-center gap-2 text-[12px] font-bold text-fg transition-colors group-hover:text-fg-2 sm:w-40">
+                  <span className="flex w-32 shrink-0 items-center gap-2 text-[12px] font-bold text-cui-fg transition-colors group-hover:text-cui-fg-2 sm:w-40">
                     {c.name}
-                    {isPro(c) && <span className="font-extrabold">Pro</span>}
                   </span>
-                  <span className="min-w-0 text-[12px] text-muted text-pretty">{c.description}</span>
+                  <span className="min-w-0 text-[12px] text-cui-muted text-pretty">{c.description}</span>
                 </a>
               </li>
             ))}
@@ -249,11 +242,11 @@ const DOCS: DocPage[] = [
         ),
       },
       {
-        id: 'pro',
-        title: 'Free and Pro',
+        id: 'license',
+        title: 'License',
         body: (
           <P>
-            Components marked Pro come with the one-time Pro license; the rest are free. Free components are on npm as <C>cloudui-react</C> and can be copied too; Pro components are copied in only. Every one works the same way once it's in your app. See <a href="/#pricing" className="font-bold text-fg underline decoration-line underline-offset-4 hover:decoration-fg">pricing</a>.
+            CloudUI is open source under the MIT license. Every component is free: install them all from npm as <C>cloudui-react</C>, or copy the files into your app and change them as you like.
           </P>
         ),
       },
@@ -276,7 +269,7 @@ const DOCS: DocPage[] = [
         body: (
           <>
             <P>
-              Run it from a clone of this repo. It copies source you own, Pro components included; for the free components as a package, see <A to="quick-start#npm">Install from npm</A>.
+              Run it from a clone of this repo. It copies source you own; for the whole library as a package, see <A to="quick-start#npm">Install from npm</A>.
             </P>
             <Code code="npm run add -- <name...> [--to <your-app>/src] [--force]" />
             <Code
@@ -392,11 +385,11 @@ const DOCS: DocPage[] = [
             <P>
               The scale starts at 12: 12, 16, 24 and 32, then steps of 16. Icons and text never go smaller. Text uses 12, 14, 16, 24 and 32, and controls are 24, 32 or 48 tall. Spacing and radius can also tighten to 2, 4 or 8.
             </P>
-            <div className="mt-4 flex flex-wrap items-end gap-4 rounded-2xl bg-surface p-4">
+            <div className="mt-4 flex flex-wrap items-end gap-4 rounded-2xl bg-cui-surface p-4">
               {[12, 16, 24, 32, 48, 64].map((s) => (
                 <div key={s} className="grid justify-items-center gap-2">
-                  <SoftGlyph icon={glyph(...softIcons.spark.from)} size={s} className="text-fg" />
-                  <span className="text-[12px] tabular-nums text-muted">{s}</span>
+                  <SoftGlyph icon={glyph(...softIcons.spark.from)} size={s} className="text-cui-fg" />
+                  <span className="text-[12px] tabular-nums text-cui-muted">{s}</span>
                 </div>
               ))}
             </div>
@@ -411,8 +404,8 @@ const DOCS: DocPage[] = [
             <P>
               Anything inside a rounded box takes the outer radius minus the padding between them, so the curves stay parallel. Cards round at 24px in every theme.
             </P>
-            <div className="mt-4 max-w-80 rounded-3xl bg-surface p-2">
-              <div className="grid h-24 place-items-center rounded-2xl bg-raised text-[12px] text-muted shadow-[inset_0_0_0_1px_var(--line)]">24 − 8 padding = 16</div>
+            <div className="mt-4 max-w-80 rounded-3xl bg-cui-surface p-2">
+              <div className="grid h-24 place-items-center rounded-2xl bg-cui-raised text-[12px] text-cui-muted shadow-[inset_0_0_0_1px_var(--cui-line)]">24 − 8 padding = 16</div>
             </div>
           </>
         ),
@@ -420,7 +413,7 @@ const DOCS: DocPage[] = [
       {
         id: 'type',
         title: 'One typeface',
-        body: <P>Geist sets every label, heading and line of UI text. A monospace face appears only for real code.</P>,
+        body: <P>Components take your app's font, so they sit in your design. This site sets them in Geist. A monospace face appears only for real code.</P>,
       },
       {
         id: 'motion',
@@ -430,11 +423,11 @@ const DOCS: DocPage[] = [
             <Table
               head={['Token', 'Curve', 'Use']}
               rows={[
-                [<C>ease-glide</C>, 'cubic-bezier(0.22, 1, 0.36, 1)', 'Almost everything: fades, slides, color.'],
-                [<C>ease-spring</C>, 'cubic-bezier(0.34, 1.3, 0.5, 1)', 'Things that land: pills, menus opening.'],
+                [<C>ease-cui-glide</C>, 'cubic-bezier(0.22, 1, 0.36, 1)', 'Almost everything: fades, slides, color.'],
+                [<C>ease-cui-spring</C>, 'cubic-bezier(0.34, 1.3, 0.5, 1)', 'Things that land: pills, menus opening.'],
               ]}
             />
-            <P>When the system asks for reduced motion, the tokens cut animations and transitions to nothing, and the theme switch skips its reveal.</P>
+            <P>When the system asks for reduced motion, components cut their animations and transitions to nothing, and the theme switch skips its reveal. Your own elements keep their motion.</P>
           </>
         ),
       },
@@ -456,7 +449,7 @@ const DOCS: DocPage[] = [
     icon: ICONS.palette,
     lede: (
       <>
-        Themes are CSS variables scoped by <C>data-theme</C>. {themes.length} ship with CloudUI; add your own by copying a block.
+        Themes are CSS variables scoped by <C>data-cui-theme</C>. {themes.length} ship with CloudUI; add your own by copying a block.
       </>
     ),
     sections: [
@@ -467,16 +460,16 @@ const DOCS: DocPage[] = [
           <Table
             head={['Token', 'Used for']}
             rows={[
-              [<C>--canvas</C>, 'The page'],
-              [<C>--surface</C>, 'Cards, panels, lists'],
-              [<C>--raised</C>, 'Things above a surface: inputs, pills, dialogs'],
-              [<C>--soft</C>, 'Tracks, quiet fills, hover pills'],
-              [<C>--fg / --fg-2 / --muted</C>, 'Primary text, secondary text, captions'],
-              [<C>--line</C>, 'Hairlines'],
-              [<C>--primary</C>, 'The solid button, with --on-primary on top'],
-              [<C>--accent</C>, 'Focus, checks, selection'],
-              [<C>--success / --warning / --danger</C>, 'Status'],
-              [<C>--card-radius</C>, '24px, the outer corner everything nests in'],
+              [<C>--cui-canvas</C>, 'The page'],
+              [<C>--cui-surface</C>, 'Cards, panels, lists'],
+              [<C>--cui-raised</C>, 'Things above a surface: inputs, pills, dialogs'],
+              [<C>--cui-soft</C>, 'Tracks, quiet fills, hover pills'],
+              [<C>--cui-fg / --cui-fg-2 / --cui-muted</C>, 'Primary text, secondary text, captions'],
+              [<C>--cui-line</C>, 'Hairlines'],
+              [<C>--cui-primary</C>, 'The solid button, with --cui-on-primary on top'],
+              [<C>--cui-accent</C>, 'Focus, checks, selection'],
+              [<C>--cui-success / --cui-warning / --cui-danger</C>, 'Status'],
+              [<C>--cui-card-radius</C>, '24px, the outer corner everything nests in'],
             ]}
           />
         ),
@@ -505,7 +498,7 @@ const DOCS: DocPage[] = [
         title: 'Add a theme',
         body: (
           <P>
-            Copy a <C>[data-theme]</C> block in <C>cloud-ui.css</C>, rename it and change the values, then add it to <C>src/lib/themes.ts</C> with its mode. Tailwind's <C>dark:</C> variant follows the mode, not the OS.
+            Copy a <C>[data-cui-theme]</C> block in <C>cloud-ui.css</C>, rename it and change the values, then add it to <C>src/lib/themes.ts</C> with its mode. Your own <C>dark:</C> variant is left alone.
           </P>
         ),
       },
@@ -597,11 +590,11 @@ const DOCS: DocPage[] = [
         body: (
           <>
             <P>Press one to morph it.</P>
-            <ul className="mt-4 grid grid-cols-[repeat(auto-fit,minmax(48px,1fr))] gap-2 rounded-2xl bg-surface p-2">
+            <ul className="mt-4 grid grid-cols-[repeat(auto-fit,minmax(48px,1fr))] gap-2 rounded-2xl bg-cui-surface p-2">
               {Object.entries(softIcons).map(([name, icon]) => (
                 <li key={name} className="grid justify-items-center gap-1 pb-2">
                   <SoftIcon icon={icon} aria-label={name} />
-                  <span className="text-[12px] text-muted">{name}</span>
+                  <span className="text-[12px] text-cui-muted">{name}</span>
                 </li>
               ))}
             </ul>
@@ -629,7 +622,7 @@ const DOCS: DocPage[] = [
         title: 'Any Lucide icon',
         body: (
           <P>
-            The <a href="/icons" className="font-bold text-fg underline decoration-line underline-offset-4 hover:decoration-fg">Icons page</a> draws every Lucide icon in the soft look and turns any two of them into a morphing pair, with the code to copy.
+            The <a href="/icons" className="font-bold text-cui-fg underline decoration-cui-line underline-offset-4 hover:decoration-cui-fg">Icons page</a> draws every Lucide icon in the soft look and turns any two of them into a morphing pair, with the code to copy.
           </P>
         ),
       },
@@ -690,12 +683,12 @@ export function DocsPage({ slug }: { slug: string }) {
               options={DOCS.map((d) => ({ value: d.slug, label: d.title }))}
               className="mb-8 lg:hidden"
             />
-            <p className="text-[12px] text-muted">
+            <p className="text-[12px] text-cui-muted">
               Docs<span className="px-2">/</span>
               {page.group}
             </p>
             <h1 className="mt-2 text-[24px] font-bold leading-[1.15] tracking-[-0.02em]">{page.title}</h1>
-            <p className="mt-2 max-w-[60ch] text-[16px] text-fg-2 text-pretty">{page.lede}</p>
+            <p className="mt-2 max-w-[60ch] text-[16px] text-cui-fg-2 text-pretty">{page.lede}</p>
             {page.sections.map((s) => (
               <section key={s.id} aria-labelledby={s.id} className="mt-12">
                 <h2 id={s.id} className="scroll-mt-[calc(var(--nav-height)+24px)] text-[16px] font-bold">
@@ -709,12 +702,12 @@ export function DocsPage({ slug }: { slug: string }) {
           <OnThisPage key={page.slug} sections={page.sections} />
         </>
       ) : (
-        <div className="grid min-h-80 place-items-center rounded-card bg-surface p-8 text-center">
+        <div className="grid min-h-80 place-items-center rounded-cui-card bg-cui-surface p-8 text-center">
           <div>
             <h1 className="text-[16px] font-bold">No docs page here</h1>
-            <p className="mt-1 text-[12px] text-muted">
+            <p className="mt-1 text-[12px] text-cui-muted">
               It may have moved.{' '}
-              <a href="/docs" className="text-fg">
+              <a href="/docs" className="text-cui-fg">
                 Start at the introduction
               </a>
             </p>
@@ -736,12 +729,12 @@ function DocsNav({ active }: { active: string }) {
         <span
           aria-hidden="true"
           data-keep-motion=""
-          className={cn('absolute left-0 top-0 rounded-xl bg-soft', animate && 'transition-[translate,width,height] duration-450 ease-spring')}
+          className={cn('absolute left-0 top-0 rounded-xl bg-cui-soft', animate && 'transition-[translate,width,height] duration-450 ease-cui-spring')}
           style={rect ? { width: rect.width, height: rect.height, translate: `${rect.x}px ${rect.y}px` } : { opacity: 0 }}
         />
         {GROUPS.map((group) => (
           <div key={group}>
-            <p className="px-3 pb-2 text-[12px] text-muted">{group}</p>
+            <p className="px-3 pb-2 text-[12px] text-cui-muted">{group}</p>
             <ul className="grid gap-0.5">
               {DOCS.filter((d) => d.group === group).map((d) => {
                 const on = d.slug === active
@@ -753,10 +746,10 @@ function DocsNav({ active }: { active: string }) {
                       aria-current={on ? 'page' : undefined}
                       className={cn(
                         'relative flex items-center gap-2 rounded-xl px-3 py-2 text-[12px] transition-colors duration-200',
-                        on ? 'font-bold text-fg' : 'text-fg-2 hover:text-fg',
+                        on ? 'font-bold text-cui-fg' : 'text-cui-fg-2 hover:text-cui-fg',
                       )}
                     >
-                      <SoftGlyph icon={d.icon} size={16} className={cn('shrink-0 transition-colors duration-200', on ? 'text-fg' : 'text-muted')} />
+                      <SoftGlyph icon={d.icon} size={16} className={cn('shrink-0 transition-colors duration-200', on ? 'text-cui-fg' : 'text-cui-muted')} />
                       {d.title}
                     </a>
                   </li>
@@ -799,8 +792,8 @@ function OnThisPage({ sections }: { sections: DocSection[] }) {
   return (
     <nav aria-label="On this page" className="hidden xl:block">
       <div className="sticky top-[calc(var(--nav-height)+16px)] grid gap-3">
-        <p className="text-[12px] text-muted">On this page</p>
-        <ul className="grid gap-2 border-l border-line">
+        <p className="text-[12px] text-cui-muted">On this page</p>
+        <ul className="grid gap-2 border-l border-cui-line">
           {sections.map((s) => (
             <li key={s.id}>
               <a
@@ -808,7 +801,7 @@ function OnThisPage({ sections }: { sections: DocSection[] }) {
                 aria-current={active === s.id ? 'location' : undefined}
                 className={cn(
                   '-ml-px block border-l pl-3 text-[12px] transition-colors duration-200',
-                  active === s.id ? 'border-fg font-bold text-fg' : 'border-transparent text-muted hover:text-fg',
+                  active === s.id ? 'border-cui-fg font-bold text-cui-fg' : 'border-transparent text-cui-muted hover:text-cui-fg',
                 )}
               >
                 {s.title}
@@ -825,7 +818,7 @@ function OnThisPage({ sections }: { sections: DocSection[] }) {
 
 function PrevNext({ prev, next }: { prev?: DocPage; next?: DocPage }) {
   return (
-    <nav aria-label="More docs" className="mt-16 grid gap-2 border-t border-line pt-8 sm:grid-cols-2">
+    <nav aria-label="More docs" className="mt-16 grid gap-2 border-t border-cui-line pt-8 sm:grid-cols-2">
       {prev ? <PageLink page={prev} label="Previous" /> : <span />}
       {next && <PageLink page={next} label="Next" className="sm:text-right" />}
     </nav>
@@ -834,9 +827,9 @@ function PrevNext({ prev, next }: { prev?: DocPage; next?: DocPage }) {
 
 function PageLink({ page, label, className }: { page: DocPage; label: string; className?: string }) {
   return (
-    <a href={hrefOf(page.slug)} className={cn('grid gap-1 rounded-2xl bg-surface p-4 transition-colors duration-200 hover:bg-surface-hover', className)}>
-      <span className="text-[12px] text-muted">{label}</span>
-      <span className="text-[14px] font-bold text-fg">{page.title}</span>
+    <a href={hrefOf(page.slug)} className={cn('grid gap-1 rounded-2xl bg-cui-surface p-4 transition-colors duration-200 hover:bg-cui-surface-hover', className)}>
+      <span className="text-[12px] text-cui-muted">{label}</span>
+      <span className="text-[14px] font-bold text-cui-fg">{page.title}</span>
     </a>
   )
 }
@@ -846,7 +839,7 @@ function PageLink({ page, label, className }: { page: DocPage; label: string; cl
 function SoundList() {
   return (
     // 8px in from the list's 16px corner, so each play button rounds at 8px.
-    <ul className="mt-4 divide-y divide-line rounded-2xl bg-surface">
+    <ul className="mt-4 divide-y divide-cui-line rounded-2xl bg-cui-surface">
       {sounds.map((s) => (
         <li key={s.id} className="flex items-center gap-3 py-2 pl-2 pr-4">
           <Button
@@ -861,9 +854,9 @@ function SoundList() {
           </Button>
           <div className="min-w-0 flex-1">
             <p className="text-[12px] font-bold">{s.name}</p>
-            <p className="text-[12px] text-muted text-pretty">{s.description}</p>
+            <p className="text-[12px] text-cui-muted text-pretty">{s.description}</p>
           </div>
-          <span className="hidden shrink-0 text-[12px] text-muted sm:block">{s.category}</span>
+          <span className="hidden shrink-0 text-[12px] text-cui-muted sm:block">{s.category}</span>
         </li>
       ))}
     </ul>
@@ -873,33 +866,33 @@ function SoundList() {
 /* ───────── Prose ───────── */
 
 function P({ children }: { children: ReactNode }) {
-  return <p className="mt-3 max-w-[65ch] text-[14px] leading-[1.7] text-fg-2 text-pretty [&_b]:font-bold [&_b]:text-fg">{children}</p>
+  return <p className="mt-3 max-w-[65ch] text-[14px] leading-[1.7] text-cui-fg-2 text-pretty [&_b]:font-bold [&_b]:text-cui-fg">{children}</p>
 }
 
 /** Inline code. */
 function C({ children }: { children: ReactNode }) {
-  return <code className="font-mono text-[12px] font-bold text-fg">{children}</code>
+  return <code className="font-mono text-[12px] font-bold text-cui-fg">{children}</code>
 }
 
 /** A link to another docs page. */
 function A({ to, children }: { to: string; children: ReactNode }) {
   return (
-    <a href={hrefOf(to)} className="font-bold text-fg underline decoration-line underline-offset-4 transition-colors hover:decoration-fg">
+    <a href={hrefOf(to)} className="font-bold text-cui-fg underline decoration-cui-line underline-offset-4 transition-colors hover:decoration-cui-fg">
       {children}
     </a>
   )
 }
 
 function Code({ code }: { code: string }) {
-  return <Snippet code={code} className="mt-4 bg-surface" />
+  return <Snippet code={code} className="mt-4 bg-cui-surface" />
 }
 
 function Points({ items }: { items: ReactNode[] }) {
   return (
     <ul className="mt-4 grid max-w-[65ch] gap-3">
       {items.map((item, i) => (
-        <li key={i} className="flex gap-3 text-[14px] leading-[1.7] text-fg-2 text-pretty [&_b]:font-bold [&_b]:text-fg">
-          <span aria-hidden="true" className="mt-3 size-1 shrink-0 rounded-full bg-muted" />
+        <li key={i} className="flex gap-3 text-[14px] leading-[1.7] text-cui-fg-2 text-pretty [&_b]:font-bold [&_b]:text-cui-fg">
+          <span aria-hidden="true" className="mt-3 size-1 shrink-0 rounded-full bg-cui-muted" />
           <span>{item}</span>
         </li>
       ))}
@@ -909,10 +902,10 @@ function Points({ items }: { items: ReactNode[] }) {
 
 function Table({ head, rows }: { head: string[]; rows: ReactNode[][] }) {
   return (
-    <div className="mt-4 overflow-x-auto rounded-2xl bg-surface">
+    <div className="mt-4 overflow-x-auto rounded-2xl bg-cui-surface">
       <table className="w-full text-left text-[12px]">
         <thead>
-          <tr className="border-b border-line text-muted">
+          <tr className="border-b border-cui-line text-cui-muted">
             {head.map((h) => (
               <th key={h} scope="col" className="px-4 py-2 font-semibold">
                 {h}
@@ -920,11 +913,11 @@ function Table({ head, rows }: { head: string[]; rows: ReactNode[][] }) {
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-line">
+        <tbody className="divide-y divide-cui-line">
           {rows.map((row, i) => (
             <tr key={i}>
               {row.map((cell, j) => (
-                <td key={j} className={cn('px-4 py-3 align-top text-pretty', j === 0 ? 'whitespace-nowrap font-bold text-fg' : 'text-fg-2')}>
+                <td key={j} className={cn('px-4 py-3 align-top text-pretty', j === 0 ? 'whitespace-nowrap font-bold text-cui-fg' : 'text-cui-fg-2')}>
                   {cell}
                 </td>
               ))}

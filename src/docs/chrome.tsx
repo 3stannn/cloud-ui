@@ -5,9 +5,9 @@ import { useIndicator } from '@/hooks/use-indicator'
 import { cn } from '@/lib/cn'
 
 const variants = {
-  dark: 'bg-primary text-on-primary hover:bg-primary-hover',
-  soft: 'bg-soft text-fg hover:bg-soft-hover',
-  quiet: 'text-fg hover:bg-soft',
+  dark: 'bg-cui-primary text-cui-on-primary hover:bg-cui-primary-hover',
+  soft: 'bg-cui-soft text-cui-fg hover:bg-cui-soft-hover',
+  quiet: 'text-cui-fg hover:bg-cui-soft',
 } as const
 
 const sizes = {
@@ -28,7 +28,7 @@ export function Button({ variant = 'soft', size = 'md', leading, type = 'button'
       type={type}
       className={cn(
         'relative inline-flex shrink-0 cursor-pointer select-none items-center justify-center whitespace-nowrap rounded-full font-bold leading-none',
-        'transition-[background-color,scale] duration-200 ease-glide active:scale-[0.97]',
+        'transition-[background-color,scale] duration-200 ease-cui-glide active:scale-[0.97]',
         variants[variant],
         sizes[size],
         className,
@@ -80,9 +80,9 @@ export function Dialog({
         if (e.target === e.currentTarget) onOpenChange(false)
       }}
       className={cn(
-        'm-auto max-h-[calc(100svh-32px)] w-[min(448px,calc(100%-32px))] overflow-auto rounded-4xl bg-raised p-0 text-fg shadow-pop outline-none ring-1 ring-line',
-        'translate-y-3 scale-95 opacity-0 transition-[opacity,scale,translate,display,overlay] transition-discrete duration-300 ease-glide',
-        'open:translate-y-0 open:scale-100 open:opacity-100 open:ease-spring',
+        'm-auto max-h-[calc(100svh-32px)] w-[min(448px,calc(100%-32px))] overflow-auto rounded-4xl bg-cui-raised p-0 text-cui-fg shadow-cui-pop outline-none ring-1 ring-cui-line',
+        'translate-y-3 scale-95 opacity-0 transition-[opacity,scale,translate,display,overlay] transition-discrete duration-300 ease-cui-glide',
+        'open:translate-y-0 open:scale-100 open:opacity-100 open:ease-cui-spring',
         'starting:open:translate-y-3 starting:open:scale-95 starting:open:opacity-0',
         'backdrop:bg-black/0 backdrop:transition-[background-color,backdrop-filter,display,overlay] backdrop:transition-discrete backdrop:duration-300',
         'open:backdrop:bg-black/40 open:backdrop:backdrop-blur-xs starting:open:backdrop:bg-black/0 starting:open:backdrop:backdrop-blur-none',
@@ -94,7 +94,7 @@ export function Dialog({
           {title}
         </h2>
         {description && (
-          <p id={descriptionId} className="mt-2 text-[12px] text-muted text-pretty">
+          <p id={descriptionId} className="mt-2 text-[12px] text-cui-muted text-pretty">
             {description}
           </p>
         )}
@@ -150,11 +150,11 @@ export function Drawer({
         if (e.target === e.currentTarget) onOpenChange(false)
       }}
       className={cn(
-        'fixed inset-x-2 bottom-2 top-auto m-0 max-h-[calc(100svh-16px)] w-auto max-w-none overflow-hidden rounded-(--card-radius) bg-raised p-0 text-fg shadow-pop outline-none ring-1 ring-line',
+        'fixed inset-x-2 bottom-2 top-auto m-0 max-h-[calc(100svh-16px)] w-auto max-w-none overflow-hidden rounded-(--cui-card-radius) bg-cui-raised p-0 text-cui-fg shadow-cui-pop outline-none ring-1 ring-cui-line',
         // A dialog is fit-content tall by default; from sm it stretches between its top and bottom insets instead.
         'sm:inset-y-2 sm:left-auto sm:right-2 sm:h-auto sm:max-h-none sm:w-112',
-        'translate-y-full opacity-0 transition-[opacity,translate,display,overlay] transition-discrete duration-300 ease-glide sm:translate-x-full sm:translate-y-0',
-        'open:translate-x-0 open:translate-y-0 open:opacity-100 open:ease-spring',
+        'translate-y-full opacity-0 transition-[opacity,translate,display,overlay] transition-discrete duration-300 ease-cui-glide sm:translate-x-full sm:translate-y-0',
+        'open:translate-x-0 open:translate-y-0 open:opacity-100 open:ease-cui-spring',
         'starting:open:translate-y-full starting:open:opacity-0 sm:starting:open:translate-x-full sm:starting:open:translate-y-0',
         'backdrop:bg-black/0 backdrop:transition-[background-color,backdrop-filter,display,overlay] backdrop:transition-discrete backdrop:duration-300',
         'open:backdrop:bg-black/40 open:backdrop:backdrop-blur-xs starting:open:backdrop:bg-black/0 starting:open:backdrop:backdrop-blur-none',
@@ -193,12 +193,12 @@ export function Segmented<T extends string>({
       ref={containerRef}
       role="radiogroup"
       aria-label={label}
-      className={cn('relative inline-flex rounded-(--seg-r,12px) bg-soft p-1', wrap ? 'max-w-full flex-wrap' : 'shrink-0')}
+      className={cn('relative inline-flex rounded-(--seg-r,12px) bg-cui-soft p-1', wrap ? 'max-w-full flex-wrap' : 'shrink-0')}
     >
       <span
         aria-hidden="true"
         data-keep-motion=""
-        className={cn('absolute left-0 top-0 rounded-[calc(var(--seg-r,12px)-4px)] bg-raised shadow-pill', animate && 'transition-[translate,width] duration-400 ease-spring')}
+        className={cn('absolute left-0 top-0 rounded-[calc(var(--seg-r,12px)-4px)] bg-cui-raised shadow-cui-pill', animate && 'transition-[translate,width] duration-400 ease-cui-spring')}
         style={rect ? { width: rect.width, height: rect.height, translate: `${rect.x}px ${rect.y}px` } : { opacity: 0 }}
       />
       {choices.map((c) => (
@@ -222,7 +222,7 @@ export function Segmented<T extends string>({
           className={cn(
             'relative shrink-0 cursor-pointer whitespace-nowrap rounded-[calc(var(--seg-r,12px)-4px)] font-bold transition-colors duration-200 focus-visible:outline-offset-0',
             size === 'sm' ? 'h-6 px-2 text-[12px]' : 'h-6 px-3 text-[12px]',
-            c.value === value ? 'text-fg' : 'text-muted hover:text-fg',
+            c.value === value ? 'text-cui-fg' : 'text-cui-muted hover:text-cui-fg',
           )}
         >
           {c.label}

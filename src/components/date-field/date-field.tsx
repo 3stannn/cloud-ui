@@ -15,9 +15,9 @@ const sizes = {
 
 // Focus shows a faint gray halo outside the field, like Input.
 const variants = {
-  soft: 'bg-fill hover:bg-fill-hover has-[input:focus]:bg-fill-hover has-[input:focus]:shadow-[0_0_0_4px_color-mix(in_oklab,var(--fg)_9%,transparent)]',
+  soft: 'bg-cui-fill hover:bg-cui-fill-hover has-[input:focus]:bg-cui-fill-hover has-[input:focus]:shadow-[0_0_0_4px_color-mix(in_oklab,var(--cui-fg)_9%,transparent)]',
   outline:
-    'bg-raised shadow-[inset_0_0_0_1px_var(--line-strong)] has-[input:focus]:shadow-[inset_0_0_0_1px_var(--line-strong),0_0_0_4px_color-mix(in_oklab,var(--fg)_9%,transparent)]',
+    'bg-cui-raised shadow-[inset_0_0_0_1px_var(--cui-line-strong)] has-[input:focus]:shadow-[inset_0_0_0_1px_var(--cui-line-strong),0_0_0_4px_color-mix(in_oklab,var(--cui-fg)_9%,transparent)]',
 } as const
 
 /* ───────── Reading typed dates ───────── */
@@ -222,7 +222,7 @@ export function DateField(props: DateFieldProps) {
 
   const hint = placeholder ?? dateHint(locale)
   const inputClass = cn(
-    'min-w-0 flex-1 bg-transparent font-medium leading-none tabular-nums text-fg outline-none placeholder:font-normal placeholder:text-muted',
+    'min-w-0 flex-1 bg-transparent font-medium leading-none tabular-nums text-cui-fg outline-none placeholder:font-normal placeholder:text-cui-muted',
     'disabled:pointer-events-none',
     s.input,
   )
@@ -251,7 +251,7 @@ export function DateField(props: DateFieldProps) {
     max,
     isDateDisabled,
     label: typeof label === 'string' ? label : 'Calendar',
-    className: 'shadow-[0_1px_4px_rgb(var(--shadow-rgb)/0.05),0_16px_48px_-16px_rgb(var(--shadow-rgb)/0.24)]',
+    className: 'shadow-[0_1px_4px_rgb(var(--cui-shadow-rgb)/0.05),0_16px_48px_-16px_rgb(var(--cui-shadow-rgb)/0.24)]',
   }
 
   return (
@@ -262,7 +262,7 @@ export function DateField(props: DateFieldProps) {
         if (open && e.relatedTarget && !e.currentTarget.contains(e.relatedTarget as Node)) setOpen(false)
       }}
     >
-      <span id={`${id}-label`} className={cn('font-medium leading-none text-fg', s.label, disabled && 'opacity-50')}>
+      <span id={`${id}-label`} className={cn('font-medium leading-none text-cui-fg', s.label, disabled && 'opacity-50')}>
         {label}
       </span>
 
@@ -281,7 +281,7 @@ export function DateField(props: DateFieldProps) {
             }
           }}
           className={cn(
-            'flex w-full cursor-text items-center gap-2 transition-[background-color,box-shadow] duration-200 ease-glide',
+            'flex w-full cursor-text items-center gap-2 transition-[background-color,box-shadow] duration-200 ease-cui-glide',
             disabled && 'pointer-events-none opacity-50',
             variants[variant],
             s.field,
@@ -290,7 +290,7 @@ export function DateField(props: DateFieldProps) {
           {box(false)}
           {range && (
             <>
-              <span aria-hidden="true" className={cn('text-muted', s.input, 'pl-0')}>
+              <span aria-hidden="true" className={cn('text-cui-muted', s.input, 'pl-0')}>
                 –
               </span>
               {box(true)}
@@ -311,9 +311,9 @@ export function DateField(props: DateFieldProps) {
             aria-controls={`${id}-panel`}
             onClick={() => (open ? close(true) : openPanel())}
             className={cn(
-              'inline-flex shrink-0 cursor-pointer items-center justify-center text-muted focus-visible:outline-offset-0',
-              'transition-[background-color,color,scale] duration-200 hover:bg-fill hover:text-fg active:scale-[0.92] active:duration-100',
-              open && 'bg-fill text-fg',
+              'inline-flex shrink-0 cursor-pointer items-center justify-center text-cui-muted focus-visible:outline-offset-0',
+              'transition-[background-color,color,scale] duration-200 hover:bg-cui-fill hover:text-cui-fg active:scale-[0.92] active:duration-100',
+              open && 'bg-cui-fill text-cui-fg',
               s.btn,
             )}
           >
@@ -337,8 +337,8 @@ export function DateField(props: DateFieldProps) {
           }}
           className={cn(
             'absolute left-0 top-full z-50 mt-2 origin-top-left',
-            'pointer-events-none -translate-y-1 scale-[0.96] opacity-0 transition-[opacity,scale,translate] duration-150 ease-glide',
-            'data-open:pointer-events-auto data-open:translate-y-0 data-open:scale-100 data-open:opacity-100 data-open:duration-300 data-open:ease-spring',
+            'pointer-events-none -translate-y-1 scale-[0.96] opacity-0 transition-[opacity,scale,translate] duration-150 ease-cui-glide',
+            'data-open:pointer-events-auto data-open:translate-y-0 data-open:scale-100 data-open:opacity-100 data-open:duration-300 data-open:ease-cui-spring',
           )}
         >
           {range ? (
@@ -370,7 +370,7 @@ export function DateField(props: DateFieldProps) {
       </div>
 
       {description && (
-        <span id={`${id}-desc`} className="text-[12px] leading-4 text-muted">
+        <span id={`${id}-desc`} className="text-[12px] leading-4 text-cui-muted">
           {description}
         </span>
       )}

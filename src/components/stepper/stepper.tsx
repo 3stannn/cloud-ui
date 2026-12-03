@@ -68,10 +68,10 @@ export function Stepper({
         return (
           <li key={i} aria-current={current ? 'step' : undefined} className={cn('relative', vertical ? !last && s.stack : 'min-w-0 flex-1')}>
             {!last && (
-              <span aria-hidden="true" className="absolute overflow-hidden rounded-full bg-line" style={line}>
+              <span aria-hidden="true" className="absolute overflow-hidden rounded-full bg-cui-line" style={line}>
                 <span
                   className={cn(
-                    'block size-full rounded-full bg-primary transition-[scale] duration-500 ease-glide',
+                    'block size-full rounded-full bg-cui-primary transition-[scale] duration-500 ease-cui-glide',
                     vertical ? 'origin-top' : 'origin-left',
                     done ? 'scale-100' : vertical ? 'scale-y-0' : 'scale-x-0',
                   )}
@@ -92,10 +92,10 @@ export function Stepper({
                 data-current={current || undefined}
                 className={cn(
                   'relative grid shrink-0 place-items-center rounded-full font-medium leading-none tabular-nums',
-                  'bg-fill text-muted transition-[background-color,color,box-shadow,scale] duration-300 ease-spring',
-                  'data-current:bg-raised data-current:text-fg data-current:shadow-[inset_0_0_0_2px_var(--fg)]',
-                  'data-done:bg-primary data-done:text-on-primary',
-                  clickable && 'group-hover:bg-primary-hover group-active:scale-[0.92] group-active:duration-100',
+                  'bg-cui-fill text-cui-muted transition-[background-color,color,box-shadow,scale] duration-300 ease-cui-spring',
+                  'data-current:bg-cui-raised data-current:text-cui-fg data-current:shadow-[inset_0_0_0_2px_var(--cui-fg)]',
+                  'data-done:bg-cui-primary data-done:text-cui-on-primary',
+                  clickable && 'group-hover:bg-cui-primary-hover group-active:scale-[0.92] group-active:duration-100',
                   s.dotClass,
                 )}
               >
@@ -118,17 +118,17 @@ export function Stepper({
                     pathLength={1}
                     strokeDasharray={1}
                     strokeDashoffset={done ? 0 : 1}
-                    className={cn('transition-[stroke-dashoffset] ease-glide', done ? 'delay-100 duration-300' : 'duration-100')}
+                    className={cn('transition-[stroke-dashoffset] ease-cui-glide', done ? 'delay-100 duration-300' : 'duration-100')}
                   />
                 </svg>
               </span>
 
               <span className={cn('flex min-w-0 flex-col gap-1', vertical && 'justify-center')} style={vertical ? { minHeight: s.dot } : undefined}>
-                <span className={cn('font-medium leading-tight transition-colors duration-200', done || current ? 'text-fg' : 'text-muted', s.title)}>
+                <span className={cn('font-medium leading-tight transition-colors duration-200', done || current ? 'text-cui-fg' : 'text-cui-muted', s.title)}>
                   {step.title}
                   {done && <span className="sr-only"> (done)</span>}
                 </span>
-                {step.description && <span className={cn('leading-snug text-muted', s.description)}>{step.description}</span>}
+                {step.description && <span className={cn('leading-snug text-cui-muted', s.description)}>{step.description}</span>}
               </span>
             </Tag>
           </li>

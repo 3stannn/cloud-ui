@@ -10,9 +10,9 @@ const sizes = {
 } as const
 
 const variants = {
-  soft: 'bg-fill has-focus-visible:bg-fill-hover has-[input:focus]:shadow-[0_0_0_4px_color-mix(in_oklab,var(--fg)_9%,transparent)]',
+  soft: 'bg-cui-fill has-focus-visible:bg-cui-fill-hover has-[input:focus]:shadow-[0_0_0_4px_color-mix(in_oklab,var(--cui-fg)_9%,transparent)]',
   outline:
-    'bg-raised shadow-[inset_0_0_0_1px_var(--line-strong)] has-[input:focus]:shadow-[inset_0_0_0_1px_var(--line-strong),0_0_0_4px_color-mix(in_oklab,var(--fg)_9%,transparent)]',
+    'bg-cui-raised shadow-[inset_0_0_0_1px_var(--cui-line-strong)] has-[input:focus]:shadow-[inset_0_0_0_1px_var(--cui-line-strong),0_0_0_4px_color-mix(in_oklab,var(--cui-fg)_9%,transparent)]',
 } as const
 
 export interface NumberFieldProps {
@@ -131,8 +131,8 @@ export function NumberField({
       onPointerLeave={stopHold}
       onPointerCancel={stopHold}
       className={cn(
-        'inline-flex shrink-0 cursor-pointer items-center justify-center text-fg-2 hover:bg-fill hover:text-fg',
-        'transition-[background-color,color,scale] duration-300 ease-spring active:scale-[0.85] active:duration-100 active:ease-glide',
+        'inline-flex shrink-0 cursor-pointer items-center justify-center text-cui-fg-2 hover:bg-cui-fill hover:text-cui-fg',
+        'transition-[background-color,color,scale] duration-300 ease-cui-spring active:scale-[0.85] active:duration-100 active:ease-cui-glide',
         'disabled:cursor-default disabled:opacity-40 disabled:hover:bg-transparent',
         s.btn,
       )}
@@ -146,7 +146,7 @@ export function NumberField({
   return (
     <div
       className={cn(
-        'inline-flex shrink-0 items-center transition-[background-color,box-shadow] duration-200 ease-glide',
+        'inline-flex shrink-0 items-center transition-[background-color,box-shadow] duration-200 ease-cui-glide',
         disabled && 'pointer-events-none opacity-50',
         variants[variant],
         s.wrap,
@@ -168,7 +168,7 @@ export function NumberField({
         onFocus={(e) => e.target.select()}
         onBlur={commit}
         onKeyDown={onKeyDown}
-        className={cn('min-w-0 flex-1 bg-transparent text-center font-medium tabular-nums leading-none text-fg outline-none', s.input)}
+        className={cn('min-w-0 flex-1 bg-transparent text-center font-medium tabular-nums leading-none text-cui-fg outline-none', s.input)}
       />
       {stepper(1)}
       {name && <input type="hidden" name={name} value={value} />}

@@ -18,12 +18,12 @@ const IconsPage = lazy(() => import('./icons-page'))
 // The nav's Components link opens the docs on the first component in the side list.
 const firstComponent = componentCategories.flatMap((cat) => componentEntries.filter((c) => c.category === cat))[0]
 
+const GITHUB = 'https://github.com/3stannn/thock-ui'
+
 const PAGES = [
   { href: `/components/${firstComponent.id}`, label: 'Components' },
   { href: '/docs', label: 'Docs' },
   { href: '/icons', label: 'Icons' },
-  { href: '/#pricing', label: 'Pricing' },
-  { href: '/sign-in', label: 'Sign in' },
 ]
 
 export function App() {
@@ -44,11 +44,11 @@ export function App() {
         <Nav
           brand={{ name: 'CloudUI', href: '/', mark: <Logo /> }}
           links={PAGES.map((p) => ({ ...p, current: componentId ? p.label === 'Components' : p.href === page }))}
-          cta={{ label: 'Go Pro', href: '/pro' }}
+          cta={{ label: 'GitHub', href: GITHUB, external: true }}
           actions={<NavActions />}
         />
         {/* Keyed by page kind, not component id or docs page: switching between them swaps content in place instead of replaying the page entrance. */}
-        <main key={componentId ? 'component' : page} className="animate-fade-up">
+        <main key={componentId ? 'component' : page} className="animate-cui-fade-up">
           {componentId ? (
             <ComponentPage id={componentId} />
           ) : docSlug ? (
@@ -86,10 +86,10 @@ export function App() {
               ],
             },
             {
-              title: 'Pro',
+              title: 'Open source',
               links: [
-                { label: 'Pricing', href: '/#pricing' },
-                { label: 'Go Pro', href: '/pro' },
+                { label: 'GitHub', href: GITHUB, external: true },
+                { label: 'npm', href: 'https://www.npmjs.com/package/cloudui-react', external: true },
               ],
             },
           ]}

@@ -60,10 +60,10 @@ const hueTrack = `linear-gradient(to right, ${HUE_STOPS.map((h, i) => `hsl(${h} 
 
 // A white ring with a faint dark edge, so it shows on white, black and every hue in between.
 const thumb =
-  'pointer-events-none absolute size-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-[0_0_0_1px_rgb(0_0_0/0.12),0_1px_4px_rgb(0_0_0/0.2)] transition-[scale] duration-300 ease-spring'
+  'pointer-events-none absolute size-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-[0_0_0_1px_rgb(0_0_0/0.12),0_1px_4px_rgb(0_0_0/0.2)] transition-[scale] duration-300 ease-cui-spring'
 
 // A hairline inside the area and the hue bar, so their dark and light ends don't melt into the panel.
-const edge = 'shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--fg)_8%,transparent)]'
+const edge = 'shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--cui-fg)_8%,transparent)]'
 
 export interface ColorPickerProps extends Omit<ComponentProps<'div'>, 'defaultValue' | 'onChange'> {
   /** The color as a hex, e.g. '#1F6EF0'. Always reported as '#RRGGBB', uppercase. */
@@ -231,7 +231,7 @@ export function ColorPicker({
       aria-disabled={disabled || undefined}
       inert={disabled}
       className={cn(
-        'w-64 select-none rounded-3xl bg-raised p-2 shadow-[0_1px_4px_rgb(var(--shadow-rgb)/0.05),0_8px_24px_-8px_rgb(var(--shadow-rgb)/0.14)] ring-1 ring-line',
+        'w-64 select-none rounded-3xl bg-cui-raised p-2 shadow-[0_1px_4px_rgb(var(--cui-shadow-rgb)/0.05),0_8px_24px_-8px_rgb(var(--cui-shadow-rgb)/0.14)] ring-1 ring-cui-line',
         'aria-disabled:opacity-50',
         className,
       )}
@@ -266,9 +266,9 @@ export function ColorPicker({
 
       <div className="px-2 pb-2 pt-3">
         <div className="mb-3 flex items-center justify-between text-[14px] leading-none">
-          <span className="font-medium text-fg">Hue</span>
+          <span className="font-medium text-cui-fg">Hue</span>
           {/* The '#' stays put; only the six digits are typed. */}
-          <label className="flex items-center tabular-nums text-muted">
+          <label className="flex items-center tabular-nums text-cui-muted">
             <span aria-hidden>#</span>
             <input
               aria-label={`${label} hex`}

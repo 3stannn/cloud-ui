@@ -109,10 +109,10 @@ export function Popover({
             }
           }}
           className={cn(
-            'w-72 shrink-0 rounded-card bg-raised p-4 text-[14px] text-fg-2 outline-none ring-1 ring-line',
-            'shadow-[0_1px_4px_rgb(var(--shadow-rgb)/0.05),0_16px_48px_-16px_rgb(var(--shadow-rgb)/0.24)]',
-            'pointer-events-none scale-[0.96] opacity-0 transition-[opacity,scale,translate] duration-150 ease-glide',
-            'data-open:pointer-events-auto data-open:scale-100 data-open:opacity-100 data-open:duration-300 data-open:ease-spring',
+            'w-72 shrink-0 rounded-cui-card bg-cui-raised p-4 text-[14px] text-cui-fg-2 outline-none ring-1 ring-cui-line',
+            'shadow-[0_1px_4px_rgb(var(--cui-shadow-rgb)/0.05),0_16px_48px_-16px_rgb(var(--cui-shadow-rgb)/0.24)]',
+            'pointer-events-none scale-[0.96] opacity-0 transition-[opacity,scale,translate] duration-150 ease-cui-glide',
+            'data-open:pointer-events-auto data-open:scale-100 data-open:opacity-100 data-open:duration-300 data-open:ease-cui-spring',
             s.origin,
             !open && s.hidden,
             className,

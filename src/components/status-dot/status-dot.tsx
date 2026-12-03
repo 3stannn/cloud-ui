@@ -2,11 +2,11 @@ import type { ComponentProps } from 'react'
 import { cn } from '@/lib/cn'
 
 const tones = {
-  success: 'bg-success',
-  warning: 'bg-warning',
-  danger: 'bg-danger',
-  info: 'bg-accent',
-  neutral: 'bg-[color-mix(in_oklab,var(--muted)_70%,transparent)]',
+  success: 'bg-cui-success',
+  warning: 'bg-cui-warning',
+  danger: 'bg-cui-danger',
+  info: 'bg-cui-accent',
+  neutral: 'bg-[color-mix(in_oklab,var(--cui-muted)_70%,transparent)]',
 } as const
 
 const sizes = {
@@ -31,7 +31,7 @@ export function StatusDot({ tone = 'neutral', size = 'md', pulse = false, classN
   return (
     <span
       role={children ? undefined : 'img'}
-      className={cn('inline-flex shrink-0 items-center whitespace-nowrap leading-none text-fg', s.label, className)}
+      className={cn('inline-flex shrink-0 items-center whitespace-nowrap leading-none text-cui-fg', s.label, className)}
       {...props}
     >
       <span aria-hidden="true" className={cn('relative inline-flex shrink-0 rounded-full', tones[tone], s.dot)}>

@@ -77,17 +77,17 @@ export function LikeButton({
       }}
       className={cn(
         'group relative inline-flex shrink-0 cursor-pointer select-none items-center justify-center whitespace-nowrap rounded-full font-medium leading-none',
-        'transition-[background-color,color,scale] duration-300 ease-spring active:scale-95 active:duration-100 active:ease-glide',
-        pill ? 'bg-fill text-fg-2 hover:bg-fill-hover hover:text-fg' : 'text-muted hover:bg-fill hover:text-fg active:scale-90',
-        'data-liked:text-fg',
+        'transition-[background-color,color,scale] duration-300 ease-cui-spring active:scale-95 active:duration-100 active:ease-cui-glide',
+        pill ? 'bg-cui-fill text-cui-fg-2 hover:bg-cui-fill-hover hover:text-cui-fg' : 'text-cui-muted hover:bg-cui-fill hover:text-cui-fg active:scale-90',
+        'data-liked:text-cui-fg',
         'disabled:pointer-events-none disabled:opacity-50',
         pill ? s.pill : s.icon,
         className,
       )}
       {...props}
     >
-      {/* The heart and its ring turn red when liked (each theme's --danger red); the label and count stay neutral. */}
-      <span ref={ring} aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-full border-2 border-danger opacity-0" />
+      {/* The heart and its ring turn red when liked (each theme's --cui-danger red); the label and count stay neutral. */}
+      <span ref={ring} aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-full border-2 border-cui-danger opacity-0" />
       <svg
         ref={heart}
         aria-hidden="true"
@@ -98,7 +98,7 @@ export function LikeButton({
         strokeWidth={2}
         strokeLinecap="round"
         strokeLinejoin="round"
-        className={cn('shrink-0 transition-[fill-opacity,color] duration-200 ease-glide group-data-liked:text-danger', s.heart)}
+        className={cn('shrink-0 transition-[fill-opacity,color] duration-200 ease-cui-glide group-data-liked:text-cui-danger', s.heart)}
       >
         <path d={HEART} />
       </svg>

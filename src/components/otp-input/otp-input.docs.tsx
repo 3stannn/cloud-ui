@@ -32,7 +32,7 @@ function OtpInputDemo({ options }: { options: OptionValues }) {
           } else playBuzz()
         }}
       />
-      <p className="text-[11px] text-muted">Enter {code} to accept, anything else to reject</p>
+      <p className="text-[11px] text-cui-muted">Enter {code} to accept, anything else to reject</p>
     </div>
   )
 }

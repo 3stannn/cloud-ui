@@ -3,20 +3,20 @@ import { cn } from '@/lib/cn'
 
 // solid (default): the pill is filled with the real tone color, text picked to read on it.
 const solids = {
-  default: 'bg-fg/12 text-fg',
-  accent: 'bg-accent-fill text-white',
-  success: 'bg-success-fill text-black',
-  warning: 'bg-warning-fill text-black',
-  danger: 'bg-danger-fill text-white',
+  default: 'bg-cui-fg/12 text-cui-fg',
+  accent: 'bg-cui-accent-fill text-white',
+  success: 'bg-cui-success-fill text-black',
+  warning: 'bg-cui-warning-fill text-black',
+  danger: 'bg-cui-danger-fill text-white',
 } as const
 
 // gray: every tone shares one see-through gray fill, with text in the real tone color.
 const grays = {
-  default: 'bg-fg/12 text-fg',
-  accent: 'bg-fg/12 text-accent-fill',
-  success: 'bg-fg/12 text-success-fill',
-  warning: 'bg-fg/12 text-warning-fill',
-  danger: 'bg-fg/12 text-danger-fill',
+  default: 'bg-cui-fg/12 text-cui-fg',
+  accent: 'bg-cui-fg/12 text-cui-accent-fill',
+  success: 'bg-cui-fg/12 text-cui-success-fill',
+  warning: 'bg-cui-fg/12 text-cui-warning-fill',
+  danger: 'bg-cui-fg/12 text-cui-danger-fill',
 } as const
 
 const sizes = {

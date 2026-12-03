@@ -9,7 +9,7 @@ function SeparatorDemo({ options }: { options: OptionValues }) {
 
   if (orientation === 'vertical') {
     return (
-      <div className="flex h-16 items-center gap-4 text-[14px] text-fg">
+      <div className="flex h-16 items-center gap-4 text-[14px] text-cui-fg">
         <span>Blog</span>
         <Separator orientation="vertical" variant={variant}>{label}</Separator>
         <span>Docs</span>
@@ -22,11 +22,11 @@ function SeparatorDemo({ options }: { options: OptionValues }) {
   return (
     <div className="flex w-64 flex-col gap-4">
       <div className="flex flex-col gap-1">
-        <span className="text-[14px] font-semibold text-fg">CloudUI</span>
-        <span className="text-[14px] text-muted">Synthesized UI sounds for React.</span>
+        <span className="text-[14px] font-semibold text-cui-fg">CloudUI</span>
+        <span className="text-[14px] text-cui-muted">Synthesized UI sounds for React.</span>
       </div>
       <Separator variant={variant}>{label}</Separator>
-      <span className="text-[14px] text-muted">Built on the Web Audio API.</span>
+      <span className="text-[14px] text-cui-muted">Built on the Web Audio API.</span>
     </div>
   )
 }

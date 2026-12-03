@@ -68,10 +68,10 @@ const positions = {
 type Position = keyof typeof positions
 
 const tones: Record<ToastTone, { color: string; d: string }> = {
-  default: { color: 'text-muted', d: 'M12 16v-4M12 8h.01M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z' },
-  success: { color: 'text-success', d: 'm9 12 2 2 4-4M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z' },
-  warning: { color: 'text-warning', d: 'M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z' },
-  danger: { color: 'text-danger', d: 'M15 9l-6 6M9 9l6 6M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z' },
+  default: { color: 'text-cui-muted', d: 'M12 16v-4M12 8h.01M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z' },
+  success: { color: 'text-cui-success', d: 'm9 12 2 2 4-4M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z' },
+  warning: { color: 'text-cui-warning', d: 'M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z' },
+  danger: { color: 'text-cui-danger', d: 'M15 9l-6 6M9 9l6 6M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z' },
 }
 
 /** Space between toasts when fanned out. */
@@ -172,7 +172,7 @@ export function Toaster({ position = 'bottom-right', max = 3, duration = 4000 }:
       }}
       style={{ height: deckHeight }}
       className={cn(
-        'fixed inset-auto z-100 m-0 w-88 max-w-[calc(100vw-32px)] overflow-visible border-0 bg-transparent p-0 text-fg',
+        'fixed inset-auto z-100 m-0 w-88 max-w-[calc(100vw-32px)] overflow-visible border-0 bg-transparent p-0 text-cui-fg',
         positions[position],
       )}
     >
@@ -258,9 +258,9 @@ function ToastItem({
         transformOrigin: top ? 'bottom center' : 'top center',
       }}
       className={cn(
-        'absolute inset-x-0 overflow-hidden rounded-2xl bg-raised ring-1 ring-line',
-        'shadow-[0_1px_4px_rgb(var(--shadow-rgb)/0.05),0_16px_48px_-16px_rgb(var(--shadow-rgb)/0.24)]',
-        'opacity-0 transition-[opacity,scale,translate,height] duration-200 ease-glide',
+        'absolute inset-x-0 overflow-hidden rounded-2xl bg-cui-raised ring-1 ring-cui-line',
+        'shadow-[0_1px_4px_rgb(var(--cui-shadow-rgb)/0.05),0_16px_48px_-16px_rgb(var(--cui-shadow-rgb)/0.24)]',
+        'opacity-0 transition-[opacity,scale,translate,height] duration-200 ease-cui-glide',
         'data-open:opacity-100 data-open:duration-400',
       )}
     >
@@ -268,7 +268,7 @@ function ToastItem({
         ref={content}
         inert={layout.tucked || undefined}
         className={cn(
-          'flex items-start gap-2 p-2 transition-opacity duration-200 ease-glide',
+          'flex items-start gap-2 p-2 transition-opacity duration-200 ease-cui-glide',
           layout.tucked && 'opacity-0',
         )}
       >
@@ -278,8 +278,8 @@ function ToastItem({
           </svg>
         </span>
         <div className="min-w-0 flex-1 py-2 text-[14px] leading-4">
-          <p className="font-semibold text-fg">{t.title}</p>
-          {t.description && <p className="mt-1 text-fg-2">{t.description}</p>}
+          <p className="font-semibold text-cui-fg">{t.title}</p>
+          {t.description && <p className="mt-1 text-cui-fg-2">{t.description}</p>}
         </div>
         {t.action && (
           <button
@@ -288,7 +288,7 @@ function ToastItem({
               t.action?.onClick()
               dismissToast(t.id)
             }}
-            className="h-8 shrink-0 cursor-pointer rounded-lg px-3 text-[12px] font-semibold text-fg transition-[background-color,scale] duration-300 ease-spring hover:bg-fill active:scale-[0.95] active:duration-100"
+            className="h-8 shrink-0 cursor-pointer rounded-lg px-3 text-[12px] font-semibold text-cui-fg transition-[background-color,scale] duration-300 ease-cui-spring hover:bg-cui-fill active:scale-[0.95] active:duration-100"
           >
             {t.action.label}
           </button>
@@ -297,7 +297,7 @@ function ToastItem({
           type="button"
           aria-label="Dismiss"
           onClick={() => dismissToast(t.id)}
-          className="inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-muted transition-[background-color,color,scale] duration-300 ease-spring hover:bg-fill hover:text-fg active:scale-[0.9] active:duration-100"
+          className="inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-cui-muted transition-[background-color,color,scale] duration-300 ease-cui-spring hover:bg-cui-fill hover:text-cui-fg active:scale-[0.9] active:duration-100"
         >
           <svg viewBox="0 0 24 24" width={16} height={16} fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" aria-hidden="true">
             <path d="M18 6 6 18M6 6l12 12" />

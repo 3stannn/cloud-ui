@@ -338,12 +338,12 @@ export function Slider({
               bars.current[i] = el
             }}
             data-lit={i < lit || undefined}
-            className={cn('shrink-0 rounded-full bg-fg', s.bar)}
+            className={cn('shrink-0 rounded-full bg-cui-fg', s.bar)}
           />
         ))}
       </div>
       {showValue && (
-        <span aria-hidden="true" className={cn('min-w-[3ch] text-right font-medium leading-none text-muted tabular-nums', s.label)}>
+        <span aria-hidden="true" className={cn('min-w-[3ch] text-right font-medium leading-none text-cui-muted tabular-nums', s.label)}>
           {format(value)}
         </span>
       )}

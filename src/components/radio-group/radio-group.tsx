@@ -85,7 +85,7 @@ export function RadioGroup({
         return (
           <label
             key={o.value}
-            className={cn('group flex cursor-pointer select-none items-start font-medium text-fg', s.label, off && 'pointer-events-none opacity-50')}
+            className={cn('group flex cursor-pointer select-none items-start font-medium text-cui-fg', s.label, off && 'pointer-events-none opacity-50')}
           >
             <button
               ref={(el) => {
@@ -101,18 +101,18 @@ export function RadioGroup({
               onClick={() => setValue(o.value)}
               className={cn(
                 // Nudged to sit on the first line of a 16px line-height label.
-                'inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full bg-raised shadow-[inset_0_0_0_1px_var(--line-strong)]',
+                'inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full bg-cui-raised shadow-[inset_0_0_0_1px_var(--cui-line-strong)]',
                 size === 'sm' && 'my-0.5',
-                'group-hover:shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--line-strong),var(--fg)_22%)]',
-                'data-checked:bg-primary data-checked:shadow-none',
-                'transition-[background-color,box-shadow,scale] duration-300 ease-spring active:scale-[0.88] active:duration-100 active:ease-glide',
+                'group-hover:shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--cui-line-strong),var(--cui-fg)_22%)]',
+                'data-checked:bg-cui-primary data-checked:shadow-none',
+                'transition-[background-color,box-shadow,scale] duration-300 ease-cui-spring active:scale-[0.88] active:duration-100 active:ease-cui-glide',
                 s.ring,
               )}
             >
               <span
                 aria-hidden="true"
                 className={cn(
-                  'rounded-full bg-on-primary transition-[scale] ease-spring',
+                  'rounded-full bg-cui-on-primary transition-[scale] ease-cui-spring',
                   checked ? 'scale-100 duration-400' : 'scale-0 duration-150',
                   s.dot,
                 )}
@@ -121,7 +121,7 @@ export function RadioGroup({
             <span className="flex min-w-0 flex-col gap-1">
               {o.label}
               {o.description && (
-                <span id={descId} className={cn('font-normal text-muted', s.desc)}>
+                <span id={descId} className={cn('font-normal text-cui-muted', s.desc)}>
                   {o.description}
                 </span>
               )}

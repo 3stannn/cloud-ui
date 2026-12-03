@@ -1,6 +1,6 @@
 // Dithered cloud bank for the hero backdrop: a WebGL fragment shader draws cumulus puffs lit from
 // the upper left, then an 8x8 Bayer matrix snaps every 4px cell to one of three theme colors (sky, cloud, shade).
-// Monochrome: colors are --canvas mixed toward --fg, so it follows the active theme. The clouds drift slowly
+// Monochrome: colors are --cui-canvas mixed toward --cui-fg, so it follows the active theme. The clouds drift slowly
 // (faster while `boost` is on).
 // With reduced motion everything holds still. Without WebGL the hero keeps its flat sky color.
 import { useEffect, useRef } from 'react'
@@ -135,7 +135,7 @@ function toRGB(color: string): RGB {
   return [r / 255, g / 255, b / 255]
 }
 
-/** How far each color is mixed from --canvas (0) toward --fg (1). */
+/** How far each color is mixed from --cui-canvas (0) toward --cui-fg (1). */
 export interface CloudTones {
   sky: number
   cloud: number
@@ -149,8 +149,8 @@ export const NIGHT_TONES: CloudTones = { sky: 0, cloud: 0.2, shade: 0.08 }
 
 function readColors(el: HTMLElement, tones: CloudTones) {
   const s = getComputedStyle(el)
-  const canvas = toRGB(s.getPropertyValue('--canvas').trim() || '#ffffff')
-  const ink = toRGB(s.getPropertyValue('--fg').trim() || '#0b0b0f')
+  const canvas = toRGB(s.getPropertyValue('--cui-canvas').trim() || '#ffffff')
+  const ink = toRGB(s.getPropertyValue('--cui-fg').trim() || '#0b0b0f')
   const mix = (amount: number): RGB => canvas.map((c, i) => c + (ink[i] - c) * amount) as RGB
   return { sky: mix(tones.sky), cloud: mix(tones.cloud), shade: mix(tones.shade) }
 }
@@ -256,15 +256,15 @@ export default function DitherClouds({ className, scale = 1, tones = PAGE_TONES,
     const ro = new ResizeObserver(resize)
     ro.observe(canvas)
 
-    // Theme switches change data-theme on <html>, or on the ThemeScope around the canvas;
+    // Theme switches change data-cui-theme on <html>, or on the ThemeScope around the canvas;
     // getComputedStyle already sees the new tokens.
     const mo = new MutationObserver(() => {
       setColors()
       draw()
     })
-    const watch = { attributes: true, attributeFilter: ['data-theme', 'data-mode', 'data-ground'] }
+    const watch = { attributes: true, attributeFilter: ['data-cui-theme', 'data-cui-mode', 'data-ground'] }
     mo.observe(document.documentElement, watch)
-    const scope = canvas.parentElement?.closest('[data-theme]')
+    const scope = canvas.parentElement?.closest('[data-cui-theme]')
     if (scope && scope !== document.documentElement) mo.observe(scope, watch)
 
     // Drift only while the canvas is on screen.

@@ -12,7 +12,7 @@
 // New folders are picked up here automatically. Nothing else to register.
 import type { ComponentEntry, SoundEntry } from './entries'
 
-export { componentCategories, defaultOptions, isPro, soundCategories } from './entries'
+export { componentCategories, defaultOptions, soundCategories } from './entries'
 export type { ComponentCategory, ComponentEntry, SoundCategory, SoundEntry } from './entries'
 
 const componentDocs = import.meta.glob<ComponentEntry>('../components/*/*.docs.tsx', { import: 'default', eager: true })

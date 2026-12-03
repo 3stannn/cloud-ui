@@ -87,16 +87,16 @@ export function Pagination({
 
   return (
     <nav aria-label={label} className={className}>
-      <div ref={containerRef} className={cn('relative flex items-center gap-1', soft && ['bg-fill p-1', s.track], snapping && '*:transition-none!')}>
+      <div ref={containerRef} className={cn('relative flex items-center gap-1', soft && ['bg-cui-fill p-1', s.track], snapping && '*:transition-none!')}>
         <span
           aria-hidden="true"
           data-keep-motion=""
-          className={cn('absolute left-0 top-0', radius, soft ? 'bg-raised shadow-pill' : 'bg-primary', animate && 'transition-[translate] duration-400 ease-spring')}
+          className={cn('absolute left-0 top-0', radius, soft ? 'bg-cui-raised shadow-cui-pill' : 'bg-cui-primary', animate && 'transition-[translate] duration-400 ease-cui-spring')}
           style={rect ? { width: rect.width, height: rect.height, translate: `${rect.x}px ${rect.y}px` } : { opacity: 0 }}
         />
 
         {controls && (
-          <button type="button" aria-label="Previous page" disabled={page <= 1} onClick={() => go(page - 1)} className={cn(base, 'text-fg-2 hover:bg-fill hover:text-fg')}>
+          <button type="button" aria-label="Previous page" disabled={page <= 1} onClick={() => go(page - 1)} className={cn(base, 'text-cui-fg-2 hover:bg-cui-fill hover:text-cui-fg')}>
             <Chevron dir={-1} size={s.icon} />
           </button>
         )}
@@ -112,13 +112,13 @@ export function Pagination({
               onClick={() => go(item)}
               className={cn(
                 base,
-                item === page ? (soft ? 'text-fg' : 'text-on-primary') : cn('text-muted hover:text-fg', !soft && 'hover:bg-fill'),
+                item === page ? (soft ? 'text-cui-fg' : 'text-cui-on-primary') : cn('text-cui-muted hover:text-cui-fg', !soft && 'hover:bg-cui-fill'),
               )}
             >
               {item}
             </button>
           ) : (
-            <span key={item} aria-hidden="true" className={cn('inline-flex items-center justify-center text-muted', s.item)}>
+            <span key={item} aria-hidden="true" className={cn('inline-flex items-center justify-center text-cui-muted', s.item)}>
               <svg viewBox="0 0 24 24" width={s.icon} height={s.icon} fill="currentColor">
                 <circle cx="5" cy="12" r="1.5" />
                 <circle cx="12" cy="12" r="1.5" />
@@ -129,7 +129,7 @@ export function Pagination({
         )}
 
         {controls && (
-          <button type="button" aria-label="Next page" disabled={page >= total} onClick={() => go(page + 1)} className={cn(base, 'text-fg-2 hover:bg-fill hover:text-fg')}>
+          <button type="button" aria-label="Next page" disabled={page >= total} onClick={() => go(page + 1)} className={cn(base, 'text-cui-fg-2 hover:bg-cui-fill hover:text-cui-fg')}>
             <Chevron dir={1} size={s.icon} />
           </button>
         )}

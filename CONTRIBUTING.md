@@ -10,7 +10,21 @@ npm pack            # optional: a .tgz to install into a test app first
 npm publish         # runs typecheck and build:lib first
 ```
 
-`src/index.ts` lists everything the package exports. Pro components are listed in `vite.lib.config.ts` and the build fails if one ends up in the package. `lib/styles.css` is made from `src/styles/cloud-ui.css` plus any component CSS, with an `@source` line so the user's Tailwind builds the classes the components use.
+`src/index.ts` lists everything the package exports: every component, sound, hook and theme. Add a new component's export there too. `lib/styles.css` is made from `src/styles/cloud-ui.css` plus any component CSS, with an `@source` line so the user's Tailwind builds the classes the components use.
+
+## Styles stay inside components
+
+`src/styles/cloud-ui.css` (shipped as `cloudui-react/styles`) must never change the host app. Every token, theme attribute and Tailwind theme key carries the `cui` prefix: write `bg-cui-surface`, `text-cui-muted`, `rounded-cui-card`, `ease-cui-glide`, `var(--cui-fg)` and `data-cui-theme`, never the bare names. Don't add rules for `html`, `body`, bare elements or Tailwind's own theme keys (`--font-sans`, `dark:`) there; page-level styles for the docs site go in `src/index.css`.
+
+## Checks
+
+```sh
+npm run typecheck
+npm run build       # the docs site
+npm run build:lib   # the package
+```
+
+CI runs all three on every pull request.
 
 ## Run the playground
 
@@ -291,8 +305,8 @@ The **Icons** page (`/icons`) shows the nine pairs; press one to watch it morph.
 
 **Engine** (`src/lib/sound.ts`): shared AudioContext, global mute and volume, stereo placement, offline rendering, `.wav` export, envelope, noise and material helpers.
 
-**Components** (`src/components/<name>/`): Accordion, Alert, Avatar, Badge, Button, Checkbox, Color Picker, Copy Button, Dropdown, Input, Kbd, Like Button, Modal, Number Field, OTP Input, Pagination, Popover, Progress Bar, Radio Group, Rating, Rim Button, Rolling Counter, Segmented Control, Select, Separator, Skeleton, Slider, Soft Icon, Spinner, Status Dot, Tabs, Textarea, Toast, Toggle, Tooltip.
+**Components** (`src/components/<name>/`): Accordion, Alert, Avatar, Badge, Breadcrumbs, Button, Calendar, Checkbox, Cloud Buddy, Color Picker, Copy Button, Date Field, Dot Matrix Loader, Dropdown, Input, Kbd, Like Button, Modal, Number Field, OTP Input, Pagination, Popover, Pricing Card, Progress Bar, Radio Group, Rating, Rim Button, Rolling Counter, Segmented Control, Select, Separator, Skeleton, Slider, Soft Icon, Spinner, Status Dot, Stepper, Tabs, Textarea, Toast, Toggle, Tooltip.
 
-**Sounds** (`src/sounds/<name>/`): Buzz, Click, Ding, Hover, Pop, Slider, Squish, Thock, Twinkle.
+**Sounds** (`src/sounds/<name>/`): Buzz, Click, Ding, Hover, Lift, Pop, Slider, Squish, Thock, Thud, Twinkle.
 
 **Hooks** (`src/hooks`): useSound, plus the small helpers the playground uses.

@@ -1,4 +1,4 @@
-// Theme registry. Each id needs a matching [data-theme='id'] block in styles/cloud-ui.css.
+// Theme registry. Each id needs a matching [data-cui-theme='id'] block in styles/cloud-ui.css.
 
 export type ThemeMode = 'light' | 'dark'
 
@@ -50,17 +50,16 @@ export function readableOn(hex: string): '#ffffff' | '#0b0b0f' {
 export function applyTheme(id: ThemeId, accent: string | null = null, root: HTMLElement = document.documentElement) {
   const mode = modeOf(id)
   // Swap every color at once: suspend transitions so components don't fade in one by one.
-  root.setAttribute('data-theme-instant', '')
-  root.dataset.theme = id
-  root.dataset.mode = mode
-  root.style.colorScheme = mode
+  root.setAttribute('data-cui-theme-instant', '')
+  root.dataset.cuiTheme = id
+  root.dataset.cuiMode = mode
   if (accent) {
-    root.style.setProperty('--accent', accent)
-    root.style.setProperty('--on-accent', readableOn(accent))
+    root.style.setProperty('--cui-accent', accent)
+    root.style.setProperty('--cui-on-accent', readableOn(accent))
   } else {
-    root.style.removeProperty('--accent')
-    root.style.removeProperty('--on-accent')
+    root.style.removeProperty('--cui-accent')
+    root.style.removeProperty('--cui-on-accent')
   }
   void root.offsetHeight // flush styles with transitions off
-  root.removeAttribute('data-theme-instant')
+  root.removeAttribute('data-cui-theme-instant')
 }

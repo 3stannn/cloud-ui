@@ -30,9 +30,88 @@
   --font-weight-black: 900;
 }
 
+/* ───────── Site page styles ─────────
+   The library's stylesheet only styles components (every name carries the cui prefix).
+   The site's own page look lives here. */
+
+/* Geist for component demos (font-sans); the site's own text is Nunito, from the brand tokens. */
+@theme {
+  --font-sans: 'Geist', ui-sans-serif, system-ui, 'Segoe UI', sans-serif;
+  --font-mono: ui-monospace, 'Cascadia Code', 'SF Mono', Menlo, Consolas, monospace;
+}
+
+/* Short names for the library tokens, used by the brand CSS. Declared on every theme scope so previews follow their own theme. */
+:root,
+[data-cui-theme] {
+  --canvas: var(--cui-canvas);
+  --soft: var(--cui-soft);
+  --surface: var(--cui-surface);
+  --raised: var(--cui-raised);
+  --selected: var(--cui-selected);
+  --fg: var(--cui-fg);
+  --fg-2: var(--cui-fg-2);
+  --muted: var(--cui-muted);
+  --line: var(--cui-line);
+  --primary: var(--cui-primary);
+  --on-primary: var(--cui-on-primary);
+  --primary-hover: var(--cui-primary-hover);
+  --accent: var(--cui-accent);
+  --on-accent: var(--cui-on-accent);
+  --accent-fill: var(--cui-accent-fill);
+  --success: var(--cui-success);
+  --warning: var(--cui-warning);
+  --danger: var(--cui-danger);
+  --accent-soft: var(--cui-accent-soft);
+  --success-soft: var(--cui-success-soft);
+  --warning-soft: var(--cui-warning-soft);
+  --danger-soft: var(--cui-danger-soft);
+  --success-fill: var(--cui-success-fill);
+  --warning-fill: var(--cui-warning-fill);
+  --danger-fill: var(--cui-danger-fill);
+  --surface-hover: var(--cui-surface-hover);
+  --soft-hover: var(--cui-soft-hover);
+  --fill: var(--cui-fill);
+  --fill-hover: var(--cui-fill-hover);
+  --line-strong: var(--cui-line-strong);
+  --shadow-rgb: var(--cui-shadow-rgb);
+  --card-radius: var(--cui-card-radius);
+}
+
+[data-cui-mode='light'] {
+  color-scheme: light;
+}
+[data-cui-mode='dark'] {
+  color-scheme: dark;
+}
+
+@layer base {
+  :where([data-cui-theme]) {
+    font-family: var(--font-sans);
+    line-height: 1.55;
+    color: var(--cui-fg);
+    background: var(--cui-canvas);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    -webkit-tap-highlight-color: transparent;
+  }
+  :where([data-cui-theme], [data-cui-theme] *)::selection {
+    background: var(--cui-accent-soft);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where([data-cui-theme], [data-cui-theme] *),
+  :where([data-cui-theme], [data-cui-theme] *)::before,
+  :where([data-cui-theme], [data-cui-theme] *)::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
 /* Brand roles follow the active theme. Declared on every theme scope so ThemeScope previews mix their own. */
 :root,
-[data-theme] {
+[data-cui-theme] {
   --ink: var(--fg);
   --ink-2: var(--fg-2);
   --bg: var(--canvas);
@@ -53,7 +132,7 @@
 .btn-dark:hover {
   background: var(--primary-hover);
 }
-[data-mode='dark'] .nav-menu {
+[data-cui-mode='dark'] .nav-menu {
   background: color-mix(in oklab, var(--raised) 88%, transparent);
 }
 /* The page you are on reads as ink, like SiteHeader's current link. */
@@ -65,10 +144,12 @@
   margin-left: 8px;
   align-items: center;
 }
-/* No focus rings anywhere on the site. Unlayered, so it beats the library's, the brand's and any outline utility.
-   Tab still moves focus as usual, and icon buttons show their tooltip on it. */
-* {
-  outline: none;
+/* No focus rings anywhere on the site. !important, because the library's and the brand's :focus-visible rules
+   out-specify a bare selector. Tab still moves focus as usual, and icon buttons show their tooltip on it. */
+*,
+*:focus,
+*:focus-visible {
+  outline: none !important;
 }
 
 @layer base {

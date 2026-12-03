@@ -3,8 +3,8 @@ import { useControllableState } from '@/hooks/use-controllable-state'
 import { cn } from '@/lib/cn'
 
 const fills = {
-  soft: { track: 'bg-fill text-fg', button: 'bg-fill hover:bg-fill-hover' },
-  solid: { track: 'bg-primary text-on-primary', button: 'bg-on-primary/10 hover:bg-on-primary/15' },
+  soft: { track: 'bg-cui-fill text-cui-fg', button: 'bg-cui-fill hover:bg-cui-fill-hover' },
+  solid: { track: 'bg-cui-primary text-cui-on-primary', button: 'bg-cui-on-primary/10 hover:bg-cui-on-primary/15' },
 } as const
 
 /** Space between the track's edge and the buttons. The buttons round at `corner` minus this, so the corners stay concentric. */
@@ -86,7 +86,7 @@ export function RollingCounter({
       className={cn(
         'inline-flex select-none items-center rounded-(--r) p-1',
         f.track,
-        stroke && 'shadow-[inset_0_0_0_1px_var(--line-strong)]',
+        stroke && 'shadow-[inset_0_0_0_1px_var(--cui-line-strong)]',
         disabled && 'pointer-events-none opacity-50',
         className,
       )}
@@ -125,7 +125,7 @@ function Step({ label, disabled, className, onClick, children }: { label: string
       onClick={onClick}
       className={cn(
         'grid size-8 shrink-0 cursor-pointer place-items-center rounded-(--ri)',
-        'transition-[background-color,scale,opacity] duration-300 ease-spring active:scale-[0.92] active:duration-100 active:ease-glide',
+        'transition-[background-color,scale,opacity] duration-300 ease-cui-spring active:scale-[0.92] active:duration-100 active:ease-cui-glide',
         'disabled:cursor-default disabled:opacity-40',
         className,
       )}

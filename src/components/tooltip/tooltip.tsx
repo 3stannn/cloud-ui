@@ -14,8 +14,8 @@ const placements = {
 
 const variants = {
   // Inverted: black on light themes, white on dark ones.
-  solid: 'bg-primary text-on-primary',
-  raised: 'bg-raised text-fg ring-1 ring-line shadow-pill',
+  solid: 'bg-cui-primary text-cui-on-primary',
+  raised: 'bg-cui-raised text-cui-fg ring-1 ring-cui-line shadow-cui-pill',
 } as const
 
 // Once one tooltip has shown, moving to the next one shows it at once instead of waiting again.
@@ -90,7 +90,7 @@ export function Tooltip({ content, children, placement = 'top', variant = 'solid
           data-open={open || undefined}
           className={cn(
             'w-max max-w-64 shrink-0 rounded-lg px-2 py-1 text-[12px] font-medium leading-4',
-            'scale-[0.96] opacity-0 transition-[opacity,scale,translate] duration-150 ease-glide',
+            'scale-[0.96] opacity-0 transition-[opacity,scale,translate] duration-150 ease-cui-glide',
             'data-open:scale-100 data-open:opacity-100 data-open:duration-200',
             p.origin,
             !open && p.hidden,

@@ -42,7 +42,7 @@ export function Avatar({ src, name, size = 'md', shape = 'circle', className, ..
       role="img"
       aria-label={name}
       className={cn(
-        'relative inline-flex shrink-0 select-none items-center justify-center overflow-hidden bg-soft font-semibold leading-none text-fg-2',
+        'relative inline-flex shrink-0 select-none items-center justify-center overflow-hidden bg-cui-soft font-semibold leading-none text-cui-fg-2',
         s.box,
         s.text,
         shape === 'circle' ? 'rounded-full' : s.rounded,
@@ -64,7 +64,7 @@ export function Avatar({ src, name, size = 'md', shape = 'circle', className, ..
           alt=""
           onLoad={() => setLoaded(src)}
           onError={() => setFailed(src)}
-          className={cn('absolute inset-0 size-full object-cover transition-opacity duration-300 ease-glide', loaded === src ? 'opacity-100' : 'opacity-0')}
+          className={cn('absolute inset-0 size-full object-cover transition-opacity duration-300 ease-cui-glide', loaded === src ? 'opacity-100' : 'opacity-0')}
         />
       )}
     </span>
@@ -87,7 +87,7 @@ export function AvatarGroup({ max = 4, size = 'md', shape = 'circle', className,
   const shown = all.slice(0, max)
   const rest = all.length - shown.length
   const s = sizes[size]
-  const ring = 'ring-2 ring-canvas transition-[translate] duration-300 ease-spring hover:-translate-y-1'
+  const ring = 'ring-2 ring-cui-canvas transition-[translate] duration-300 ease-cui-spring hover:-translate-y-1'
 
   return (
     <div role="group" className={cn('flex items-center', className)} {...props}>
@@ -98,7 +98,7 @@ export function AvatarGroup({ max = 4, size = 'md', shape = 'circle', className,
         <span
           aria-label={`${rest} more`}
           className={cn(
-            'relative inline-flex shrink-0 items-center justify-center bg-soft font-semibold leading-none text-fg-2',
+            'relative inline-flex shrink-0 items-center justify-center bg-cui-soft font-semibold leading-none text-cui-fg-2',
             ring,
             s.box,
             s.text,

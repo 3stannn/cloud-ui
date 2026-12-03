@@ -33,7 +33,7 @@ const plusIcon =
       stroke="currentColor"
       strokeWidth={1.8}
       strokeLinecap="round"
-      className={cn('transition-[rotate] duration-300 ease-spring', open && 'rotate-45')}
+      className={cn('transition-[rotate] duration-300 ease-cui-spring', open && 'rotate-45')}
     >
       <path d="M12 5v14M5 12h14" />
     </svg>
@@ -108,7 +108,7 @@ function usage(values: OptionValues) {
 // Gets the open state, so it draws its own open look: a plus that turns into an x.
 const plus = (open: boolean) => (
   <svg viewBox="0 0 24 24" width={${iconSize}} height={${iconSize}} fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round"
-    className={open ? 'rotate-45 transition-[rotate] duration-300 ease-spring' : 'transition-[rotate] duration-300 ease-spring'}>
+    className={open ? 'rotate-45 transition-[rotate] duration-300 ease-cui-spring' : 'transition-[rotate] duration-300 ease-cui-spring'}>
     <path d="M12 5v14M5 12h14" />
   </svg>
 )`

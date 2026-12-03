@@ -10,9 +10,9 @@ const sizes = {
 
 // Same fills and gray focus halo as Input.
 const variants = {
-  soft: 'bg-fill hover:bg-fill-hover focus:bg-fill-hover focus:shadow-[0_0_0_4px_color-mix(in_oklab,var(--fg)_9%,transparent)]',
+  soft: 'bg-cui-fill hover:bg-cui-fill-hover focus:bg-cui-fill-hover focus:shadow-[0_0_0_4px_color-mix(in_oklab,var(--cui-fg)_9%,transparent)]',
   outline:
-    'bg-raised shadow-[inset_0_0_0_1px_var(--line-strong)] focus:shadow-[inset_0_0_0_1px_var(--line-strong),0_0_0_4px_color-mix(in_oklab,var(--fg)_9%,transparent)]',
+    'bg-cui-raised shadow-[inset_0_0_0_1px_var(--cui-line-strong)] focus:shadow-[inset_0_0_0_1px_var(--cui-line-strong),0_0_0_4px_color-mix(in_oklab,var(--cui-fg)_9%,transparent)]',
 } as const
 
 export interface TextareaProps extends Omit<ComponentProps<'textarea'>, 'size'> {
@@ -70,8 +70,8 @@ export function Textarea({
       defaultValue={defaultValue}
       onChange={handleChange}
       className={cn(
-        'block min-w-0 resize-none outline-none font-medium text-fg placeholder:font-normal placeholder:text-muted',
-        'transition-[background-color,box-shadow] duration-200 ease-glide',
+        'block min-w-0 resize-none outline-none font-medium text-cui-fg placeholder:font-normal placeholder:text-cui-muted',
+        'transition-[background-color,box-shadow] duration-200 ease-cui-glide',
         'disabled:pointer-events-none disabled:opacity-50',
         variants[variant],
         s.box,
@@ -86,7 +86,7 @@ export function Textarea({
   return (
     <div className={cn('inline-flex flex-col gap-1', s.width, className)}>
       {field}
-      <span aria-live="polite" className={cn('self-end text-[12px] tabular-nums', length >= maxLength ? 'text-fg' : 'text-muted')}>
+      <span aria-live="polite" className={cn('self-end text-[12px] tabular-nums', length >= maxLength ? 'text-cui-fg' : 'text-cui-muted')}>
         {length} / {maxLength}
       </span>
     </div>

@@ -30,8 +30,8 @@ export function ProgressBar({ value, max = 100, label, showValue = false, size =
     <div className={cn('flex w-64 flex-col gap-2', className)} {...props}>
       {(label || (showValue && known)) && (
         <div className={cn('flex items-baseline justify-between gap-4 font-medium leading-none', s.text)}>
-          <span className="text-fg">{label}</span>
-          {showValue && known && <span className="tabular-nums text-muted">{Math.round(pct)}%</span>}
+          <span className="text-cui-fg">{label}</span>
+          {showValue && known && <span className="tabular-nums text-cui-muted">{Math.round(pct)}%</span>}
         </div>
       )}
       <div
@@ -40,15 +40,15 @@ export function ProgressBar({ value, max = 100, label, showValue = false, size =
         aria-valuemax={max}
         aria-valuenow={known ? value : undefined}
         aria-label={typeof label === 'string' ? label : undefined}
-        className={cn('relative w-full overflow-hidden rounded-full bg-fill', s.track)}
+        className={cn('relative w-full overflow-hidden rounded-full bg-cui-fill', s.track)}
       >
         {known ? (
           <div
-            className="h-full rounded-full bg-primary transition-[width] duration-500 ease-glide"
+            className="h-full rounded-full bg-cui-primary transition-[width] duration-500 ease-cui-glide"
             style={{ width: `${pct}%` }}
           />
         ) : (
-          <div className="absolute inset-y-0 left-0 w-2/5 rounded-full bg-primary animate-[progress-bar-sweep_1.4s_cubic-bezier(0.65,0,0.35,1)_infinite]" />
+          <div className="absolute inset-y-0 left-0 w-2/5 rounded-full bg-cui-primary animate-[progress-bar-sweep_1.4s_cubic-bezier(0.65,0,0.35,1)_infinite]" />
         )}
       </div>
     </div>

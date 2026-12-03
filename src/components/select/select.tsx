@@ -20,8 +20,8 @@ const sizes = {
 } as const
 
 const variants = {
-  soft: 'bg-fill hover:bg-fill-hover',
-  outline: 'bg-raised shadow-[inset_0_0_0_1px_var(--line-strong)] hover:bg-fill',
+  soft: 'bg-cui-fill hover:bg-cui-fill-hover',
+  outline: 'bg-cui-raised shadow-[inset_0_0_0_1px_var(--cui-line-strong)] hover:bg-cui-fill',
 } as const
 
 type Size = keyof typeof sizes
@@ -163,7 +163,7 @@ export function Select(props: SelectProps) {
         if (open && e.relatedTarget && !e.currentTarget.contains(e.relatedTarget as Node)) setOpen(false)
       }}
     >
-      <span id={`${id}-label`} className={cn('font-medium leading-none text-fg', s.label, disabled && 'opacity-50')}>
+      <span id={`${id}-label`} className={cn('font-medium leading-none text-cui-fg', s.label, disabled && 'opacity-50')}>
         {label}
       </span>
 
@@ -185,17 +185,17 @@ export function Select(props: SelectProps) {
             }
           }}
           className={cn(
-            'flex w-full cursor-pointer select-none items-center justify-between gap-2 text-left font-medium leading-none text-fg',
-            'transition-[background-color,box-shadow,scale] duration-300 ease-spring active:scale-[0.97] active:duration-100 active:ease-glide',
+            'flex w-full cursor-pointer select-none items-center justify-between gap-2 text-left font-medium leading-none text-cui-fg',
+            'transition-[background-color,box-shadow,scale] duration-300 ease-cui-spring active:scale-[0.97] active:duration-100 active:ease-cui-glide',
             'disabled:pointer-events-none disabled:opacity-50',
             variants[variant],
             s.trigger,
           )}
         >
-          <span id={`${id}-value`} className={cn('min-w-0 truncate', !summary && 'font-normal text-muted')}>
+          <span id={`${id}-value`} className={cn('min-w-0 truncate', !summary && 'font-normal text-cui-muted')}>
             {summary ?? placeholder}
           </span>
-          <Icon d="m7 15 5 5 5-5M7 9l5-5 5 5" size={s.icon} className="text-muted" />
+          <Icon d="m7 15 5 5 5-5M7 9l5-5 5 5" size={s.icon} className="text-cui-muted" />
         </button>
 
         <div
@@ -208,10 +208,10 @@ export function Select(props: SelectProps) {
           data-open={open || undefined}
           onKeyDown={onListKeyDown}
           className={cn(
-            'absolute left-0 top-full z-50 mt-2 max-h-72 w-full origin-top overflow-y-auto bg-raised outline-none ring-1 ring-line',
-            'shadow-[0_1px_4px_rgb(var(--shadow-rgb)/0.05),0_8px_24px_-8px_rgb(var(--shadow-rgb)/0.14)]',
-            'pointer-events-none -translate-y-1 scale-[0.96] opacity-0 transition-[opacity,scale,translate] duration-150 ease-glide',
-            'data-open:pointer-events-auto data-open:translate-y-0 data-open:scale-100 data-open:opacity-100 data-open:duration-300 data-open:ease-spring',
+            'absolute left-0 top-full z-50 mt-2 max-h-72 w-full origin-top overflow-y-auto bg-cui-raised outline-none ring-1 ring-cui-line',
+            'shadow-[0_1px_4px_rgb(var(--cui-shadow-rgb)/0.05),0_8px_24px_-8px_rgb(var(--cui-shadow-rgb)/0.14)]',
+            'pointer-events-none -translate-y-1 scale-[0.96] opacity-0 transition-[opacity,scale,translate] duration-150 ease-cui-glide',
+            'data-open:pointer-events-auto data-open:translate-y-0 data-open:scale-100 data-open:opacity-100 data-open:duration-300 data-open:ease-cui-spring',
             s.list,
           )}
         >
@@ -234,20 +234,20 @@ export function Select(props: SelectProps) {
                 onPointerMove={(e) => !o.disabled && e.currentTarget.focus()}
                 onClick={() => pick(i)}
                 className={cn(
-                  'flex cursor-pointer select-none items-center gap-3 text-fg-2 outline-none transition-colors duration-150',
-                  'data-active:bg-fill data-active:text-fg aria-selected:text-fg',
+                  'flex cursor-pointer select-none items-center gap-3 text-cui-fg-2 outline-none transition-colors duration-150',
+                  'data-active:bg-cui-fill data-active:text-cui-fg aria-selected:text-cui-fg',
                   'aria-disabled:cursor-default aria-disabled:opacity-50',
                   s.item,
                 )}
               >
                 <span className="flex min-w-0 flex-1 flex-col gap-1">
                   <span className={cn('truncate leading-4', selected && 'font-medium')}>{o.label}</span>
-                  {o.description && <span className="truncate text-[12px] leading-4 text-muted">{o.description}</span>}
+                  {o.description && <span className="truncate text-[12px] leading-4 text-cui-muted">{o.description}</span>}
                 </span>
                 <Icon
                   d="M20 6 9 17l-5-5"
                   size={s.icon}
-                  className={cn('transition-[opacity,scale] duration-300 ease-spring', selected ? 'scale-100 opacity-100' : 'scale-50 opacity-0')}
+                  className={cn('transition-[opacity,scale] duration-300 ease-cui-spring', selected ? 'scale-100 opacity-100' : 'scale-50 opacity-0')}
                 />
               </div>
             )
@@ -256,7 +256,7 @@ export function Select(props: SelectProps) {
       </div>
 
       {description && (
-        <span id={`${id}-desc`} className="text-[12px] leading-4 text-muted">
+        <span id={`${id}-desc`} className="text-[12px] leading-4 text-cui-muted">
           {description}
         </span>
       )}

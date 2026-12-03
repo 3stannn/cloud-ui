@@ -17,7 +17,7 @@ function PopoverDemo({ options }: { options: OptionValues }) {
         align={options.align as PopoverProps['align']}
         trigger={<Button variant="soft">Delete file</Button>}
       >
-        <p className="font-semibold text-fg">Delete this file?</p>
+        <p className="font-semibold text-cui-fg">Delete this file?</p>
         <p className="mt-1">It moves to the trash for 30 days, then it is gone for good.</p>
         <div className="mt-4 flex justify-end gap-2">
           <Button variant="ghost" onClick={() => setOpen(false)}>
@@ -71,7 +71,7 @@ const [open, setOpen] = useState(false)
   label="Delete file"${attrs(popover, values)}
   trigger={<Button variant="soft">Delete file</Button>}
 >
-  <p className="font-semibold text-fg">Delete this file?</p>
+  <p className="font-semibold text-cui-fg">Delete this file?</p>
   <p className="mt-1">It moves to the trash for 30 days, then it is gone for good.</p>
   <div className="mt-4 flex justify-end gap-2">
     <Button variant="ghost" onClick={() => setOpen(false)}>Cancel</Button>

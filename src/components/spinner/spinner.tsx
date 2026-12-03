@@ -15,7 +15,7 @@ export interface SpinnerProps extends Omit<ComponentProps<'span'>, 'children'> {
 export function Spinner({ variant = 'ring', size = 'md', label = 'Loading', className, ...props }: SpinnerProps) {
   const px = sizes[size]
   return (
-    <span role="status" aria-label={label} className={cn('inline-flex shrink-0 items-center justify-center text-fg', className)} style={{ width: px, height: px }} {...props}>
+    <span role="status" aria-label={label} className={cn('inline-flex shrink-0 items-center justify-center text-cui-fg', className)} style={{ width: px, height: px }} {...props}>
       {variant === 'ring' && (
         <svg viewBox="0 0 24 24" width={px} height={px} fill="none" aria-hidden="true" className="animate-spin [animation-duration:0.8s]">
           <circle cx="12" cy="12" r="9.5" stroke="currentColor" strokeOpacity={0.15} strokeWidth={2.5} />

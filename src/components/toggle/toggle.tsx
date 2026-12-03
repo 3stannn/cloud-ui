@@ -56,9 +56,9 @@ export function Toggle({
       style={{ '--run': s.run } as CSSProperties}
       className={cn(
         'group inline-flex shrink-0 cursor-pointer items-center rounded-full',
-        'bg-line-strong transition-[background-color] duration-300 ease-glide hover:bg-[color-mix(in_oklab,var(--line-strong),var(--fg)_10%)]',
+        'bg-cui-line-strong transition-[background-color] duration-300 ease-cui-glide hover:bg-[color-mix(in_oklab,var(--cui-line-strong),var(--cui-fg)_10%)]',
         // On, the track takes the primary color, like a checked Checkbox: black in light themes, white in dark ones.
-        'data-checked:bg-primary data-checked:hover:bg-primary-hover',
+        'data-checked:bg-cui-primary data-checked:hover:bg-cui-primary-hover',
         'disabled:pointer-events-none disabled:opacity-50',
         s.track,
         !children && className,
@@ -72,8 +72,8 @@ export function Toggle({
         style={{ translate: checked ? 'calc(var(--run) - 100%) 0' : '0 0' }}
         className={cn(
           // White while off; on, it takes the color that reads on primary, so it stays visible in dark themes.
-          'block rounded-full bg-white group-data-checked:bg-on-primary shadow-[0_1px_2px_rgb(0_0_0/0.18),0_2px_6px_-1px_rgb(0_0_0/0.14)]',
-          'transition-[translate,width,background-color] duration-300 ease-spring group-active:duration-150 group-active:ease-glide',
+          'block rounded-full bg-white group-data-checked:bg-cui-on-primary shadow-[0_1px_2px_rgb(0_0_0/0.18),0_2px_6px_-1px_rgb(0_0_0/0.14)]',
+          'transition-[translate,width,background-color] duration-300 ease-cui-spring group-active:duration-150 group-active:ease-cui-glide',
           s.thumb,
         )}
       />
@@ -96,7 +96,7 @@ export function Toggle({
   return (
     <label
       className={cn(
-        'inline-flex cursor-pointer select-none items-center font-medium leading-none text-fg',
+        'inline-flex cursor-pointer select-none items-center font-medium leading-none text-cui-fg',
         disabled && 'pointer-events-none',
         s.label,
         className,

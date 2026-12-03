@@ -16,11 +16,11 @@ export function Skeleton({ animation = 'shimmer', className, ...props }: Skeleto
   return (
     <div
       aria-hidden="true"
-      className={cn('relative isolate overflow-hidden rounded-lg bg-fill', animation === 'pulse' && 'animate-pulse', className)}
+      className={cn('relative isolate overflow-hidden rounded-lg bg-cui-fill', animation === 'pulse' && 'animate-pulse', className)}
       {...props}
     >
       {animation === 'shimmer' && (
-        <div className="absolute inset-0 bg-linear-to-r from-transparent via-[color-mix(in_oklab,var(--fg)_6%,transparent)] to-transparent animate-[skeleton-shimmer_1.6s_ease-in-out_infinite]" />
+        <div className="absolute inset-0 bg-linear-to-r from-transparent via-[color-mix(in_oklab,var(--cui-fg)_6%,transparent)] to-transparent animate-[skeleton-shimmer_1.6s_ease-in-out_infinite]" />
       )}
     </div>
   )

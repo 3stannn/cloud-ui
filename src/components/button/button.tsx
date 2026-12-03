@@ -2,10 +2,10 @@ import type { ComponentProps } from 'react'
 import { cn } from '@/lib/cn'
 
 const variants = {
-  solid: 'bg-primary text-on-primary hover:bg-primary-hover',
-  soft: 'bg-fill text-fg hover:bg-fill-hover',
-  outline: 'bg-transparent text-fg shadow-[inset_0_0_0_1px_var(--line-strong)] hover:bg-fill',
-  ghost: 'bg-transparent text-fg hover:bg-fill',
+  solid: 'bg-cui-primary text-cui-on-primary hover:bg-cui-primary-hover',
+  soft: 'bg-cui-fill text-cui-fg hover:bg-cui-fill-hover',
+  outline: 'bg-transparent text-cui-fg shadow-[inset_0_0_0_1px_var(--cui-line-strong)] hover:bg-cui-fill',
+  ghost: 'bg-transparent text-cui-fg hover:bg-cui-fill',
 } as const
 
 const sizes = {
@@ -33,7 +33,7 @@ export function Button({ variant = 'solid', size = 'md', shape = 'rounded', type
       className={cn(
         'inline-flex shrink-0 cursor-pointer select-none items-center justify-center whitespace-nowrap font-medium leading-none',
         // color fades with the background, so switching variant (e.g. Follow → Following) never flashes dark-on-dark.
-        'transition-[background-color,color,box-shadow,scale] duration-300 ease-spring active:scale-[0.95] active:duration-100 active:ease-glide',
+        'transition-[background-color,color,box-shadow,scale] duration-300 ease-cui-spring active:scale-[0.95] active:duration-100 active:ease-cui-glide',
         'disabled:pointer-events-none disabled:opacity-50',
         variants[variant],
         sizes[size],

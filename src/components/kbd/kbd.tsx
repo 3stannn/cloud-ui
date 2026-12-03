@@ -10,8 +10,8 @@ const sizes = {
 // raised: a key cap with a 2px lower edge; when pressed it sinks onto the edge.
 const variants = {
   raised:
-    'bg-raised text-fg-2 shadow-[inset_0_0_0_1px_var(--line-strong),inset_0_-2px_0_var(--line-strong)] data-pressed:translate-y-0.5 data-pressed:shadow-[inset_0_0_0_1px_var(--line-strong)]',
-  flat: 'bg-fill text-fg-2 data-pressed:bg-fill-hover data-pressed:text-fg',
+    'bg-cui-raised text-cui-fg-2 shadow-[inset_0_0_0_1px_var(--cui-line-strong),inset_0_-2px_0_var(--cui-line-strong)] data-pressed:translate-y-0.5 data-pressed:shadow-[inset_0_0_0_1px_var(--cui-line-strong)]',
+  flat: 'bg-cui-fill text-cui-fg-2 data-pressed:bg-cui-fill-hover data-pressed:text-cui-fg',
 } as const
 
 export interface KbdProps extends ComponentProps<'kbd'> {
@@ -28,7 +28,7 @@ export function Kbd({ size = 'md', variant = 'raised', pressed = false, classNam
       data-pressed={pressed || undefined}
       className={cn(
         'inline-flex shrink-0 select-none items-center justify-center whitespace-nowrap font-sans font-medium leading-none',
-        'transition-[translate,box-shadow,background-color,color] duration-100 ease-glide',
+        'transition-[translate,box-shadow,background-color,color] duration-100 ease-cui-glide',
         variants[variant],
         sizes[size],
         className,

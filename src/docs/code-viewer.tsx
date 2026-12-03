@@ -68,7 +68,7 @@ export function Snippet({
   if (stacked) {
     return (
       <div style={{ '--snip-r': radius } as CSSProperties} className={cn('grid gap-0.5 rounded-(--snip-r) p-2', className)}>
-        <pre className="whitespace-pre-wrap px-2 pt-2 font-mono text-[11px] leading-[1.6] text-fg-2">
+        <pre className="whitespace-pre-wrap px-2 pt-2 font-mono text-[11px] leading-[1.6] text-cui-fg-2">
           <code>{highlight(code)}</code>
         </pre>
         <CopyButton text={code} className="justify-self-end rounded-[calc(var(--snip-r)-8px)]" />
@@ -78,9 +78,9 @@ export function Snippet({
   return (
     <div
       style={{ '--snip-r': radius } as CSSProperties}
-      className={cn('flex items-start gap-2 rounded-(--snip-r) bg-soft py-2 pl-4 pr-2', className)}
+      className={cn('flex items-start gap-2 rounded-(--snip-r) bg-cui-soft py-2 pl-4 pr-2', className)}
     >
-      <pre className="min-w-0 flex-1 whitespace-pre-wrap py-2 font-mono text-[11px] leading-[1.6] text-fg-2 wrap-anywhere">
+      <pre className="min-w-0 flex-1 whitespace-pre-wrap py-2 font-mono text-[11px] leading-[1.6] text-cui-fg-2 wrap-anywhere">
         <code>{highlight(code)}</code>
       </pre>
       <CopyButton text={code} className="rounded-[calc(var(--snip-r)-8px)]" />
@@ -98,9 +98,9 @@ export function CodeViewer({ files, collapsedHeight = 416 }: { files: string[]; 
 
   return (
     // No overflow-hidden: the file menu floats over the code below and must not be clipped.
-    <div className="min-w-0 rounded-card bg-surface">
+    <div className="min-w-0 rounded-cui-card bg-cui-surface">
       {/* Controls sit 12px in from the card's corners, so they round at card radius minus 12px. */}
-      <div className="border-b border-line p-3">
+      <div className="border-b border-cui-line p-3">
         <Dropdown
           label="File"
           value={active}
@@ -110,17 +110,17 @@ export function CodeViewer({ files, collapsedHeight = 416 }: { files: string[]; 
           }}
           onHighlightChange={() => playHover()}
           options={files.map((f) => ({ value: f, label: f.split('/').pop() ?? f }))}
-          className="max-w-full [&>button]:rounded-[calc(var(--card-radius)-12px)]"
+          className="max-w-full [&>button]:rounded-[calc(var(--cui-card-radius)-12px)]"
         />
       </div>
       <div className="flex items-center justify-between gap-2 pl-4 pr-3 pt-3">
-        <p className="min-w-0 text-[12px] text-muted wrap-anywhere">src/{active}</p>
-        <CopyButton text={code} className="shrink-0 rounded-[calc(var(--card-radius)-12px)]" />
+        <p className="min-w-0 text-[12px] text-cui-muted wrap-anywhere">src/{active}</p>
+        <CopyButton text={code} className="shrink-0 rounded-[calc(var(--cui-card-radius)-12px)]" />
       </div>
       <div className="relative">
         <pre
           className={cn(
-            'whitespace-pre-wrap px-4 pb-4 pt-2 font-mono text-[11px] leading-[1.6] text-fg-2 wrap-anywhere',
+            'whitespace-pre-wrap px-4 pb-4 pt-2 font-mono text-[11px] leading-[1.6] text-cui-fg-2 wrap-anywhere',
             long && !expanded && 'overflow-hidden',
           )}
           style={{ maxHeight: expanded || !long ? undefined : collapsedHeight }}
@@ -128,19 +128,19 @@ export function CodeViewer({ files, collapsedHeight = 416 }: { files: string[]; 
           <code>{highlight(code)}</code>
         </pre>
         {long && !expanded && (
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-linear-to-t from-surface to-transparent" />
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-linear-to-t from-cui-surface to-transparent" />
         )}
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2 pb-3 pl-4 pr-3">
         {packages.length > 0 ? (
-          <p className="text-[12px] text-muted">
-            Also needs <code className="font-mono text-[12px] text-fg-2">npm i {packages.join(' ')}</code>
+          <p className="text-[12px] text-cui-muted">
+            Also needs <code className="font-mono text-[12px] text-cui-fg-2">npm i {packages.join(' ')}</code>
           </p>
         ) : (
           <span />
         )}
         {long && (
-          <Button size="sm" variant="soft" className="rounded-[calc(var(--card-radius)-12px)]" onClick={() => setExpanded((e) => !e)}>
+          <Button size="sm" variant="soft" className="rounded-[calc(var(--cui-card-radius)-12px)]" onClick={() => setExpanded((e) => !e)}>
             {expanded ? 'Collapse' : 'Show all'}
           </Button>
         )}

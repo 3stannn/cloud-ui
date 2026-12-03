@@ -39,15 +39,7 @@ export interface ComponentEntry {
   usage: (options: OptionValues) => string
   /** Id of the sound it plays (a SoundEntry id, e.g. 'click'), or several, if any. Sounds are added only when asked for. */
   sound?: string | string[]
-  /** Keeps a component with a sound free instead of Pro. */
-  free?: boolean
-  /** Makes a component Pro even without a sound. */
-  pro?: boolean
 }
-
-/** Components that play a sound are Pro, unless marked `free`, and so is any marked `pro`. */
-export const isPro = (entry: Pick<ComponentEntry, 'sound' | 'free' | 'pro'>) =>
-  !!entry.pro || (!entry.free && [entry.sound ?? []].flat().length > 0)
 
 /** Props that differ from the defaults, as JSX attributes. */
 export function attrs(entry: Pick<ComponentEntry, 'options'>, values: OptionValues) {

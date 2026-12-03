@@ -36,7 +36,7 @@ export function TooltipLayer() {
     const x = Math.min(Math.max(center - w / 2, EDGE), vw - EDGE - w)
     // Inverted colors of wherever the trigger sits, so it reads right on a dark preview too.
     const cs = getComputedStyle(el)
-    const style = { '--primary': cs.getPropertyValue('--primary'), '--on-primary': cs.getPropertyValue('--on-primary') } as CSSProperties
+    const style = { '--cui-primary': cs.getPropertyValue('--cui-primary'), '--cui-on-primary': cs.getPropertyValue('--cui-on-primary') } as CSSProperties
     setPos({ x, y: side === 'top' ? r.top - GAP - h : r.bottom + GAP, side, origin: center - x, style })
   }, [tip.el])
 
@@ -150,8 +150,8 @@ export function TooltipLayer() {
       data-open={tip.open || undefined}
       style={{ left: pos.x, top: pos.y, transformOrigin: `${pos.origin}px ${pos.side === 'top' ? '100%' : '0'}`, ...pos.style }}
       className={cn(
-        'pointer-events-none fixed z-200 w-max max-w-64 rounded-lg bg-primary px-2 py-1 text-[12px] font-bold leading-4 text-on-primary',
-        'scale-[0.96] opacity-0 transition-[opacity,scale,translate] duration-150 ease-glide',
+        'pointer-events-none fixed z-200 w-max max-w-64 rounded-lg bg-cui-primary px-2 py-1 text-[12px] font-bold leading-4 text-cui-on-primary',
+        'scale-[0.96] opacity-0 transition-[opacity,scale,translate] duration-150 ease-cui-glide',
         'data-open:scale-100 data-open:opacity-100 data-open:duration-200',
         !tip.open && (pos.side === 'top' ? 'translate-y-1' : '-translate-y-1'),
       )}

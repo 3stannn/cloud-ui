@@ -1,6 +1,6 @@
 // A tiny path router for the docs pages. Any same-origin <a href> to another page is
 // handled here, so plain links (nav, hero, footer) work without a special component.
-// In-page #anchors keep working as usual, also across pages ("/#pricing" from a component page).
+// In-page #anchors keep working as usual, also across pages ("/#components" from a component page).
 import { useEffect, useState, type ComponentProps } from 'react'
 
 export function usePath() {
