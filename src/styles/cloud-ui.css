@@ -201,8 +201,11 @@
 }
 
 /* ───────── Base ───────── */
+/* Page-level styles apply only where a theme is opted into with data-theme (on <html>
+   for the whole page, or on a ThemeScope). Without it, CloudUI leaves the host page alone:
+   no background on <html>, no font or line height, no focus ring or selection colour. */
 @layer base {
-  html {
+  :where([data-theme]) {
     font-family: var(--font-sans);
     line-height: 1.55;
     color: var(--fg);
@@ -211,11 +214,11 @@
     -moz-osx-font-smoothing: grayscale;
     -webkit-tap-highlight-color: transparent;
   }
-  :focus-visible {
+  :where([data-theme], [data-theme] *):focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 4px;
   }
-  ::selection {
+  :where([data-theme], [data-theme] *)::selection {
     background: var(--accent-soft);
   }
 }
@@ -236,10 +239,11 @@
   mix-blend-mode: normal;
 }
 
+/* Reduced motion, only inside an opted-in theme so the host's own motion choices stand. */
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
+  :where([data-theme], [data-theme] *),
+  :where([data-theme], [data-theme] *)::before,
+  :where([data-theme], [data-theme] *)::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
