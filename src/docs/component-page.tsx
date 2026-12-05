@@ -18,7 +18,13 @@ type Stage = 'light' | 'dark'
 export function ComponentPage({ id }: { id: string }) {
   const entry = componentEntries.find((c) => c.id === id)
   if (!entry) return <NotFound />
-  return <ComponentDetail key={entry.id} entry={entry} />
+  // The side list lives outside the keyed detail, so it isn't remounted on a switch and keeps its scroll.
+  return (
+    <div className="container wide grid grid-cols-[minmax(0,1fr)] gap-12 pt-4 md:pt-8 lg:grid-cols-[192px_minmax(0,1fr)] xl:grid-cols-[192px_minmax(0,1fr)_256px]">
+      <SideList active={entry.id} />
+      <ComponentDetail key={entry.id} entry={entry} />
+    </div>
+  )
 }
 
 function ComponentDetail({ entry }: { entry: ComponentEntry }) {
@@ -55,9 +61,7 @@ function ComponentDetail({ entry }: { entry: ComponentEntry }) {
   const preview = <entry.Demo options={options} />
 
   return (
-    <div className="container wide grid grid-cols-[minmax(0,1fr)] gap-12 pt-4 md:pt-8 lg:grid-cols-[192px_minmax(0,1fr)] xl:grid-cols-[192px_minmax(0,1fr)_256px]">
-      <SideList active={entry.id} />
-
+    <>
       <div className="min-w-0">
         <nav aria-label="Breadcrumb" className="text-[12px] text-cui-muted">
           <a href="/#components" className="transition-colors hover:text-cui-fg">
@@ -159,7 +163,7 @@ function ComponentDetail({ entry }: { entry: ComponentEntry }) {
           {preview}
         </FullScreen>
       )}
-    </div>
+    </>
   )
 }
 
