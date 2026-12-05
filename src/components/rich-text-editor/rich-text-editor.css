@@ -1,0 +1,120 @@
+/* What the Rich Text Editor writes: headings, lists, quotes, code and links inside the editable
+   area. Scoped to .cui-rte-content so nothing leaks into the host page. Sizes stay on the scale:
+   body 14, h1 24, h2 16, h3 14; gaps 4 / 8 / 12 / 16. */
+
+.cui-rte-content {
+  outline: none;
+  font-size: 14px;
+  line-height: 1.75;
+  color: var(--cui-fg-2);
+  overflow-wrap: anywhere;
+}
+
+.cui-rte-content > * + * {
+  margin-top: 8px;
+}
+
+.cui-rte-content > :is(h1, h2, h3):not(:first-child) {
+  margin-top: 16px;
+}
+
+.cui-rte-content h1 {
+  font-size: 24px;
+  line-height: 1.33;
+  font-weight: 700;
+  color: var(--cui-fg);
+}
+
+.cui-rte-content h2 {
+  font-size: 16px;
+  line-height: 1.5;
+  font-weight: 700;
+  color: var(--cui-fg);
+}
+
+.cui-rte-content h3 {
+  font-size: 14px;
+  line-height: 1.75;
+  font-weight: 600;
+  color: var(--cui-fg);
+}
+
+.cui-rte-content :is(strong, b) {
+  font-weight: 600;
+  color: var(--cui-fg);
+}
+
+.cui-rte-content :is(em, i) {
+  font-style: italic;
+}
+
+.cui-rte-content u {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.cui-rte-content :is(s, strike) {
+  text-decoration: line-through;
+}
+
+.cui-rte-content a {
+  color: var(--cui-fg);
+  text-decoration: underline;
+  text-decoration-color: var(--cui-muted);
+  text-underline-offset: 2px;
+  cursor: text;
+}
+
+.cui-rte-content blockquote {
+  padding-left: 16px;
+  box-shadow: inset 2px 0 0 var(--cui-line-strong);
+  color: var(--cui-muted);
+}
+
+.cui-rte-content ul,
+.cui-rte-content ol {
+  padding-left: 24px;
+}
+
+.cui-rte-content ul {
+  list-style: disc;
+}
+
+.cui-rte-content ol {
+  list-style: decimal;
+}
+
+.cui-rte-content li + li {
+  margin-top: 4px;
+}
+
+.cui-rte-content li::marker {
+  color: var(--cui-muted);
+}
+
+/* Real code is the one place for a monospace face. */
+.cui-rte-content code,
+.cui-rte-content pre {
+  font-family: ui-monospace, 'SF Mono', 'Cascadia Code', Menlo, Consolas, monospace;
+  font-size: 12px;
+  color: var(--cui-fg);
+}
+
+.cui-rte-content code {
+  padding: 2px 4px;
+  border-radius: 4px;
+  background: var(--cui-fill-hover);
+}
+
+.cui-rte-content pre {
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--cui-fill);
+  line-height: 1.75;
+  white-space: pre-wrap;
+}
+
+.cui-rte-content pre code {
+  padding: 0;
+  background: none;
+}

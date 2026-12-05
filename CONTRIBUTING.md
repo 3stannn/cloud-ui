@@ -305,7 +305,7 @@ The **Icons** page (`/icons`) shows the nine pairs; press one to watch it morph.
 
 **Engine** (`src/lib/sound.ts`): shared AudioContext, global mute and volume, stereo placement, offline rendering, `.wav` export, envelope, noise and material helpers.
 
-**Components** (`src/components/<name>/`): Accordion, Alert, Avatar, Badge, Breadcrumbs, Button, Calendar, Checkbox, Cloud Buddy, Color Picker, Copy Button, Date Field, Dot Matrix Loader, Dropdown, Input, Kbd, Like Button, Modal, Number Field, OTP Input, Pagination, Popover, Pricing Card, Progress Bar, Radio Group, Rating, Rim Button, Rolling Counter, Segmented Control, Select, Separator, Skeleton, Slider, Cloud Icon, Spinner, Status Dot, Stepper, Tabs, Textarea, Toast, Toggle, Tooltip.
+**Components** (`src/components/<name>/`): Accordion, Alert, Avatar, Badge, Breadcrumbs, Button, Calendar, Checkbox, Cloud Buddy, Color Picker, Copy Button, Date Field, Dot Matrix Loader, Dropdown, Input, Kbd, Like Button, Modal, Number Field, OTP Input, Pagination, Popover, Pricing Card, Progress Bar, QR Modal, Radio Group, Rating, Rich Text Editor, Rim Button, Rolling Counter, Segmented Control, Select, Separator, Skeleton, Slider, Cloud Icon, Spinner, Status Dot, Stepper, Tabs, Textarea, Toast, Toggle, Tooltip.
 
 **Sounds** (`src/sounds/<name>/`): Buzz, Click, Ding, Hover, Lift, Pop, Slider, Squish, Thock, Thud, Twinkle.
 

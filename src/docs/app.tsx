@@ -93,7 +93,7 @@ export function App() {
               ],
             },
           ]}
-          copyright={`© ${new Date().getFullYear()} CloudUI`}
+          copyright={`© ${new Date().getFullYear()} CloudUI · Made by Thristan Dave Bumagat`}
           wordmark="CLOUDUI"
         />
         {/* Any element with data-tooltip gets the site's tooltip. */}

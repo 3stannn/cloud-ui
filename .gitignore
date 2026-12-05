@@ -49,3 +49,6 @@ desktop.ini
 # Package build (npm run build:lib) and npm pack tarballs
 lib/
 *.tgz
+
+# Your own media for trying components locally (copyrighted songs, covers). Never committed or shipped.
+local-media/

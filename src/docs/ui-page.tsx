@@ -1,4 +1,5 @@
-import { useState, type ReactNode } from 'react'
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { cn } from '@/lib/cn'
 import { RimButton } from '@/components/rim-button/rim-button'
 import { SegmentedControl } from '@/components/segmented-control/segmented-control'
 import { Slider } from '@/components/slider/slider'
@@ -235,22 +236,115 @@ function Components() {
 }
 
 /**
+ * A cropped thumb (a full-size component in a short box that runs off the card's bottom) shrinks and
+ * rises on hover until all of it fits in the card. Reports whether it crops, so the card keeps clipping
+ * it even while something inside has focus. A thumb that fits in the card is left as it is.
+ */
+function RevealOnHover({
+  hovered,
+  onCropChange,
+  children,
+}: {
+  hovered: boolean
+  onCropChange: (crops: boolean) => void
+  children: ReactNode
+}) {
+  const box = useRef<HTMLDivElement>(null)
+  const [fit, setFit] = useState<{ s: number; y: number } | null>(null)
+  // The tallest and widest the thumb has been. A looping thumb (Chain of Thought) grows and shrinks;
+  // judging it by its biggest keeps it from flipping between cropped and not.
+  const most = useRef({ w: 0, h: 0 })
+
+  // Measured at rest and on every resize. Offset and scroll sizes ignore the hover transform, so this never chases itself.
+  useLayoutEffect(() => {
+    const b = box.current
+    // Found through the DOM: a parent's ref isn't attached yet when this child's layout effect runs.
+    const c = b?.closest<HTMLElement>('[data-tile]')
+    if (!b || !c) return
+    const measure = () => {
+      // The Stage may zoom the thumb on narrow screens; work in the thumb's own layout pixels.
+      const zoom = parseFloat(b.parentElement ? getComputedStyle(b.parentElement).zoom : '1') || 1
+      const card = { w: c.clientWidth / zoom, h: c.clientHeight / zoom }
+      most.current = { w: Math.max(most.current.w, b.scrollWidth), h: Math.max(most.current.h, b.scrollHeight) }
+      const full = most.current
+      // The box sits centered in the card, and what overflows it runs down and out to the sides.
+      const top = (card.h - b.offsetHeight) / 2
+      const crops = top + full.h > card.h + 1 || full.w > card.w + 1
+      onCropChange(crops)
+      if (!crops) return setFit((f) => (f ? null : f))
+      const s = Math.min(1, (card.w - 32 / zoom) / full.w, (card.h - 32 / zoom) / full.h)
+      // Scaled from the top, then moved up so the whole component sits centered where the box was.
+      const y = (b.offsetHeight - full.h * s) / 2
+      setFit((f) => (f && f.s === s && f.y === y ? f : { s, y }))
+    }
+    // Re-measured when the card resizes, and once a frame at most while the thumb's content changes.
+    let frame = 0
+    const soon = () => {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(measure)
+    }
+    const ro = new ResizeObserver(soon)
+    ro.observe(c)
+    ro.observe(b)
+    const mo = new MutationObserver(soon)
+    // Not attributes: a playing thumb restyles every frame, and that never changes its size.
+    mo.observe(b, { childList: true, subtree: true, characterData: true })
+    measure()
+    return () => {
+      cancelAnimationFrame(frame)
+      ro.disconnect()
+      mo.disconnect()
+    }
+  }, [onCropChange])
+
+  return (
+    <div
+      ref={box}
+      className="origin-top transition-transform duration-500 ease-cui-glide"
+      style={hovered && fit ? { transform: `translateY(${fit.y}px) scale(${fit.s})` } : undefined}
+    >
+      {children}
+    </div>
+  )
+}
+
+/**
  * A live preview tile: the component works right on the card, with its sound.
  * The empty space around it and the name below open the component's page.
  */
 function ComponentCard({ entry }: { entry: ComponentEntry }) {
   const href = `/components/${entry.id}`
+  const [hovered, setHovered] = useState(false)
+  const [crops, setCrops] = useState(false)
   return (
     // Lifted while something inside has focus, so an opened menu floats over the cards below.
-    // At rest the card crops what runs past its edge (e.g. the Color Picker thumb).
-    <article aria-labelledby={`card-${entry.id}`} className="group relative focus-within:z-10">
-      <div className="relative aspect-16/10 rounded-3xl not-focus-within:overflow-clip bg-cui-surface shadow-[inset_0_0_0_1px_var(--cui-line)] transition-[background-color] duration-300 has-[>a:hover]:bg-cui-surface-hover">
+    // At rest the card crops what runs past its edge (e.g. the Color Picker thumb); hovering shows all of it.
+    <article
+      aria-labelledby={`card-${entry.id}`}
+      className="group relative focus-within:z-10"
+      onPointerEnter={(e) => e.pointerType === 'mouse' && setHovered(true)}
+      onPointerLeave={() => setHovered(false)}
+    >
+      <div
+        data-tile
+        className={cn(
+          // A cropped thumb stays clipped; others unclip while focused so an opened menu can float out.
+          'relative aspect-16/10 rounded-3xl bg-cui-surface shadow-[inset_0_0_0_1px_var(--cui-line)] transition-[background-color] duration-300 has-[>a:hover]:bg-cui-surface-hover',
+          crops ? 'overflow-clip' : 'not-focus-within:overflow-clip',
+        )}
+      >
         {/* The card's background is a link too; it sits behind the component, so the component stays usable. */}
         <a href={href} tabIndex={-1} aria-hidden="true" className="absolute inset-0 rounded-[inherit]" />
         {/* The same 32px clear on every side of every card; bigger demos shrink to fit inside it. pointer-events
             pass through the empty stage to the link, and come back on the demo itself. */}
         <Stage fitHeight className="pointer-events-none absolute inset-0 p-8 *:pointer-events-auto">
-          {entry.Thumb ? <entry.Thumb /> : <entry.Demo options={defaultOptions(entry)} />}
+          {entry.Thumb ? (
+            <RevealOnHover hovered={hovered} onCropChange={setCrops}>
+              <entry.Thumb />
+            </RevealOnHover>
+          ) : (
+            <entry.Demo options={defaultOptions(entry)} />
+          )}
         </Stage>
       </div>
       <div className="mt-2 flex items-center justify-between gap-3 px-1">

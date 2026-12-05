@@ -9,6 +9,7 @@ import { Button, Segmented } from './chrome'
 import { Snippet } from './code-viewer'
 import { Close, CopyCheck, Expand } from './icons'
 import { componentCategories, componentEntries, defaultOptions, sounds, type ComponentEntry } from './registry'
+import type { ComponentExample } from './entries'
 import { PACKAGE, packageUsage } from './source'
 import { Stage } from './stage'
 
@@ -135,6 +136,20 @@ function ComponentDetail({ entry }: { entry: ComponentEntry }) {
           </p>
           <Snippet code={usage} radius="var(--cui-card-radius)" className="mt-3 bg-cui-surface pl-4" />
         </section>
+
+        {/* Examples: every fixed setup at once, each with its own preview and code. */}
+        {entry.examples && entry.examples.length > 0 && (
+          <section aria-labelledby="examples-title" className="mt-12">
+            <h2 id="examples-title" className="text-[16px] font-bold">
+              Examples
+            </h2>
+            <div className="mt-3 grid gap-12">
+              {entry.examples.map((ex) => (
+                <Example key={ex.id} example={ex} stage={stage} overlay={ex.overlay ?? entry.overlay} />
+              ))}
+            </div>
+          </section>
+        )}
       </div>
 
       <InfoPanel entry={entry} />
@@ -145,6 +160,29 @@ function ComponentDetail({ entry }: { entry: ComponentEntry }) {
         </FullScreen>
       )}
     </div>
+  )
+}
+
+/* ───────── Examples ───────── */
+
+function Example({ example, stage, overlay = 0 }: { example: ComponentExample; stage: Stage; overlay?: number }) {
+  const code = packageUsage(example.code)
+  return (
+    <section id={`example-${example.id}`} aria-labelledby={`example-${example.id}-title`} className="scroll-mt-[calc(var(--nav-height)+16px)]">
+      <h3 id={`example-${example.id}-title`} className="text-[16px] font-bold">
+        {example.title}
+      </h3>
+      {example.description && <p className="mt-1 text-[12px] text-cui-muted">{example.description}</p>}
+      {/* 8px frame: preview and snippet round at card radius minus 8px. */}
+      <div className="mt-3 grid gap-2 rounded-cui-card bg-cui-surface p-2">
+        <ThemeScope theme={stage} className="rounded-[calc(var(--cui-card-radius)-8px)] bg-cui-canvas">
+          <Stage className="min-h-64 px-6 sm:px-12" style={{ paddingBlock: Math.max(48, overlay + 32) }}>
+            <example.Demo />
+          </Stage>
+        </ThemeScope>
+        <Snippet code={code} radius="calc(var(--cui-card-radius) - 8px)" className="bg-cui-raised pl-4" />
+      </div>
+    </section>
   )
 }
 

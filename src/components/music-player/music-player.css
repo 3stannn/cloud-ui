@@ -1,0 +1,10 @@
+/* Music Player: the equalizer bars. Each bar bounces between a dot and its own peak while a track plays. */
+@keyframes music-player-eq {
+  0%,
+  100% {
+    height: 2px;
+  }
+  50% {
+    height: var(--music-player-peak, 12px);
+  }
+}

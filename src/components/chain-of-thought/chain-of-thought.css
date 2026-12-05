@@ -1,0 +1,25 @@
+/* Chain of Thought: a light passing along the words while the model is still at work. */
+@keyframes cui-chain-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+.cui-chain-shimmer {
+  background: linear-gradient(90deg, var(--cui-muted) 35%, var(--cui-fg) 50%, var(--cui-muted) 65%) 0 0 / 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: cui-chain-shimmer 2s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cui-chain-shimmer {
+    background: none;
+    color: var(--cui-muted);
+    animation: none;
+  }
+}

@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent, type ReactNode } from 'react'
 import { useControllableState } from '@/hooks/use-controllable-state'
 import { cn } from '@/lib/cn'
 
@@ -38,6 +38,7 @@ export interface RollingCounterProps {
 /**
  * A number with − and + either side. Each digit rolls on its own: up when the value rises,
  * down when it falls, ones first and the rest just after, with a little blur and bounce.
+ * Hold a button to keep counting.
  */
 export function RollingCounter({
   value: valueProp,
@@ -66,11 +67,39 @@ export function RollingCounter({
   const [mounted, setMounted] = useState(false)
   useEffect(() => setMounted(true), [])
 
+  // Read through a ref so a held button keeps counting from the newest value.
+  const latest = useRef(value)
+  latest.current = value
+
   const change = (direction: 1 | -1) => {
-    const next = Math.min(max, Math.max(min, value + step * direction))
-    if (next === value) return
+    const prev = latest.current
+    const next = Math.min(max, Math.max(min, prev + step * direction))
+    if (next === prev) return
+    latest.current = next
     setValue(next)
     onValueChange?.(next, direction)
+  }
+
+  // Press and hold: one step now, then repeat after a pause, getting quicker.
+  const hold = useRef(0)
+  const stopHold = () => window.clearTimeout(hold.current)
+  useEffect(() => stopHold, [])
+  const startHold = (direction: 1 | -1) => (e: PointerEvent<HTMLButtonElement>) => {
+    if (e.button !== 0) return
+    change(direction)
+    let delay = 400
+    const tick = () => {
+      const before = latest.current
+      change(direction)
+      if (latest.current === before) return // hit min or max
+      delay = Math.max(48, delay * 0.8)
+      hold.current = window.setTimeout(tick, delay)
+    }
+    hold.current = window.setTimeout(tick, delay)
+  }
+  // Pointers step on press, so a click only counts when it came from the keyboard (Enter or Space).
+  const keyStep = (direction: 1 | -1) => (e: MouseEvent<HTMLButtonElement>) => {
+    if (e.detail === 0) change(direction)
   }
 
   const digits = String(Math.abs(value)).split('').map(Number)
@@ -91,7 +120,7 @@ export function RollingCounter({
         className,
       )}
     >
-      <Step label="Decrease" disabled={disabled || value <= min} className={f.button} onClick={() => change(-1)}>
+      <Step label="Decrease" disabled={disabled || value <= min} className={f.button} onPress={startHold(-1)} onRelease={stopHold} onClick={keyStep(-1)}>
         <path d="M5 12h14" />
       </Step>
 
@@ -109,19 +138,33 @@ export function RollingCounter({
         })}
       </output>
 
-      <Step label="Increase" disabled={disabled || value >= max} className={f.button} onClick={() => change(1)}>
+      <Step label="Increase" disabled={disabled || value >= max} className={f.button} onPress={startHold(1)} onRelease={stopHold} onClick={keyStep(1)}>
         <path d="M12 5v14M5 12h14" />
       </Step>
     </div>
   )
 }
 
-function Step({ label, disabled, className, onClick, children }: { label: string; disabled?: boolean; className: string; onClick: () => void; children: ReactNode }) {
+interface StepProps {
+  label: string
+  disabled?: boolean
+  className: string
+  onPress: (e: PointerEvent<HTMLButtonElement>) => void
+  onRelease: () => void
+  onClick: (e: MouseEvent<HTMLButtonElement>) => void
+  children: ReactNode
+}
+
+function Step({ label, disabled, className, onPress, onRelease, onClick, children }: StepProps) {
   return (
     <button
       type="button"
       aria-label={label}
       disabled={disabled}
+      onPointerDown={onPress}
+      onPointerUp={onRelease}
+      onPointerLeave={onRelease}
+      onPointerCancel={onRelease}
       onClick={onClick}
       className={cn(
         'grid size-8 shrink-0 cursor-pointer place-items-center rounded-(--ri)',

@@ -23,7 +23,7 @@ function PopoverDemo({ options }: { options: OptionValues }) {
           <Button variant="ghost" onClick={() => setOpen(false)}>
             Cancel
           </Button>
-          <Button onClick={() => setOpen(false)}>Delete</Button>
+          <Button className="bg-cui-danger text-white hover:bg-cui-danger/90" onClick={() => setOpen(false)}>Delete</Button>
         </div>
       </Popover>
     </>
@@ -75,7 +75,7 @@ const [open, setOpen] = useState(false)
   <p className="mt-1">It moves to the trash for 30 days, then it is gone for good.</p>
   <div className="mt-4 flex justify-end gap-2">
     <Button variant="ghost" onClick={() => setOpen(false)}>Cancel</Button>
-    <Button onClick={() => setOpen(false)}>Delete</Button>
+    <Button className="bg-cui-danger text-white hover:bg-cui-danger/90" onClick={() => setOpen(false)}>Delete</Button>
   </div>
 </Popover>`,
 }

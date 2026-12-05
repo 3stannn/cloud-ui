@@ -1,7 +1,9 @@
 // The Docs pages (/docs and /docs/<slug>): a side list of pages, the page itself, and what's on it.
 // Every page is data below; lists of components, sounds, hooks and themes come from the registry, so they stay current.
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { Dropdown } from '@/components/dropdown/dropdown'
+import { FloatingToc } from '@/components/floating-toc/floating-toc'
 import { glyph, CloudGlyph, CloudIcon, cloudIcons, type CloudIconShape } from '@/components/cloud-icon/cloud-icon'
 import { useIndicator } from '@/hooks/use-indicator'
 import { cn } from '@/lib/cn'
@@ -670,7 +672,7 @@ export function DocsPage({ slug }: { slug: string }) {
   }, [page?.title])
 
   return (
-    <div className="container wide grid grid-cols-[minmax(0,1fr)] gap-12 pt-4 md:pt-8 lg:grid-cols-[192px_minmax(0,1fr)] xl:grid-cols-[192px_minmax(0,1fr)_192px]">
+    <div className="container wide grid grid-cols-[minmax(0,1fr)] gap-12 pt-4 md:pt-8 lg:grid-cols-[192px_minmax(0,1fr)]">
       <DocsNav active={slug} />
       {page ? (
         <>
@@ -765,53 +767,24 @@ function DocsNav({ active }: { active: string }) {
 
 /* ───────── On this page ───────── */
 
+// The bars float at the right edge, centered on the screen; hover them and the headings spring out toward the page.
 function OnThisPage({ sections }: { sections: DocSection[] }) {
-  const [active, setActive] = useState(sections[0]?.id)
-
-  // The current section is the last heading that has passed a quarter of the way down the screen.
-  // Checked on every scroll, so a fast jump can't skip past one.
+  const items = useMemo(() => sections.map((s) => ({ id: s.id, label: s.title })), [sections])
+  // Lands a jump where a #link would: under the sticky nav, by the headings' own scroll margin (it changes with the nav's height).
+  const [offset, setOffset] = useState(88)
   useEffect(() => {
-    const update = () => {
-      const line = window.innerHeight / 4
-      let current = sections[0]?.id
-      for (const s of sections) {
-        const el = document.getElementById(s.id)
-        if (el && el.getBoundingClientRect().top <= line) current = s.id
-      }
-      setActive(current)
+    const read = () => {
+      const el = sections[0] && document.getElementById(sections[0].id)
+      if (el) setOffset(parseFloat(getComputedStyle(el).scrollMarginTop) || 88)
     }
-    update()
-    window.addEventListener('scroll', update, { passive: true })
-    window.addEventListener('resize', update)
-    return () => {
-      window.removeEventListener('scroll', update)
-      window.removeEventListener('resize', update)
-    }
+    read()
+    window.addEventListener('resize', read)
+    return () => window.removeEventListener('resize', read)
   }, [sections])
 
-  return (
-    <nav aria-label="On this page" className="hidden xl:block">
-      <div className="sticky top-[calc(var(--nav-height)+16px)] grid gap-3">
-        <p className="text-[12px] text-cui-muted">On this page</p>
-        <ul className="grid gap-2 border-l border-cui-line">
-          {sections.map((s) => (
-            <li key={s.id}>
-              <a
-                href={`#${s.id}`}
-                aria-current={active === s.id ? 'location' : undefined}
-                className={cn(
-                  '-ml-px block border-l pl-3 text-[12px] transition-colors duration-200',
-                  active === s.id ? 'border-cui-fg font-bold text-cui-fg' : 'border-transparent text-cui-muted hover:text-cui-fg',
-                )}
-              >
-                {s.title}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </nav>
-  )
+  if (sections.length < 2) return null
+  // Portaled to the body: the page's fade-in leaves a translate on <main>, which would pin a fixed element to it instead of the screen.
+  return createPortal(<FloatingToc items={items} offset={offset} className="fixed right-6 top-1/2 z-40 hidden -translate-y-1/2 lg:inline-flex" />, document.body)
 }
 
 /* ───────── Previous and next ───────── */

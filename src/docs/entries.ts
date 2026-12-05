@@ -39,6 +39,20 @@ export interface ComponentEntry {
   usage: (options: OptionValues) => string
   /** Id of the sound it plays (a SoundEntry id, e.g. 'click'), or several, if any. Sounds are added only when asked for. */
   sound?: string | string[]
+  /** Fixed setups shown one under another below the Code, each with its own preview and snippet. */
+  examples?: ComponentExample[]
+}
+
+export interface ComponentExample {
+  id: string
+  title: string
+  /** One short line under the title. */
+  description?: string
+  Demo: ComponentType
+  /** Its usage snippet, importing from '@/…' like `usage` does. */
+  code: string
+  /** Room for an opening menu, like ComponentEntry.overlay. Falls back to the entry's. */
+  overlay?: number
 }
 
 /** Props that differ from the defaults, as JSX attributes. */

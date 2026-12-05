@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type ComponentProps, type KeyboardEvent } from 'react'
+import { Fragment, useEffect, useId, useRef, useState, type ComponentProps, type KeyboardEvent, type ReactNode } from 'react'
 import { useClickOutside } from '@/hooks/use-click-outside'
 import { useControllableState } from '@/hooks/use-controllable-state'
 import { useRovingFocus } from '@/hooks/use-roving-focus'
@@ -8,13 +8,24 @@ export interface DropdownOption {
   value: string
   label: string
   disabled?: boolean
+  /** A 16px icon before the label, e.g. a stroke SVG. */
+  icon?: ReactNode
+  /** A second, quieter line under the label. */
+  description?: string
+  /** Shown at the row's end, e.g. '⌘N'. Display only: wire the keys yourself. */
+  shortcut?: string
+  /** Marks a destructive row, e.g. Delete. */
+  danger?: boolean
+  /** Heading of the group this row belongs to. Rows in a row with the same section are grouped under it. */
+  section?: string
 }
 
 // Trigger radii match Button. Menu items round at menu radius minus menu padding.
+// Rows with a description grow to fit both lines; heading and sub text stay one step quieter.
 const sizes = {
-  sm: { wrap: 'w-44', trigger: 'h-6 gap-2 rounded-lg pl-2 pr-1 text-[12px]', menu: 'rounded-xl p-1', item: 'h-6 rounded-lg px-2 text-[12px]', icon: 16 },
-  md: { wrap: 'w-56', trigger: 'h-8 gap-2 rounded-lg pl-3 pr-2 text-[12px]', menu: 'rounded-xl p-1', item: 'h-8 rounded-lg px-2 text-[12px]', icon: 16 },
-  lg: { wrap: 'w-64', trigger: 'h-12 gap-2 rounded-xl pl-4 pr-3 text-[16px]', menu: 'rounded-2xl p-1', item: 'h-8 rounded-xl px-3 text-[16px]', icon: 16 },
+  sm: { wrap: 'w-44', trigger: 'h-6 gap-2 rounded-lg pl-2 pr-1 text-[12px]', menu: 'rounded-xl p-1', item: 'h-6 rounded-lg px-2 text-[12px]', tall: 'py-1', head: 'px-2 pb-1 pt-2', sub: 'text-[12px]', icon: 16 },
+  md: { wrap: 'w-56', trigger: 'h-8 gap-2 rounded-lg pl-3 pr-2 text-[12px]', menu: 'rounded-xl p-1', item: 'h-8 rounded-lg px-2 text-[12px]', tall: 'py-2', head: 'px-2 pb-1 pt-2', sub: 'text-[12px]', icon: 16 },
+  lg: { wrap: 'w-64', trigger: 'h-12 gap-2 rounded-xl pl-4 pr-3 text-[16px]', menu: 'rounded-2xl p-1', item: 'h-8 rounded-xl px-3 text-[16px]', tall: 'py-2', head: 'px-3 pb-1 pt-2', sub: 'text-[14px]', icon: 16 },
 } as const
 
 const variants = {
@@ -93,28 +104,57 @@ export function DropdownMenu({
     >
       {options.map((o, i) => {
         const isSelected = o.value === value
+        const newSection = o.section !== undefined && o.section !== options[i - 1]?.section
         return (
-          <div
-            key={o.value}
-            ref={(el) => onItemRef?.(i, el)}
-            role="option"
-            aria-selected={isSelected}
-            aria-disabled={o.disabled || undefined}
-            data-active={i === active || undefined}
-            tabIndex={i === active ? 0 : -1}
-            onFocus={() => onActiveChange?.(i)}
-            onPointerMove={(e) => !o.disabled && e.currentTarget.focus()}
-            onClick={() => onPick?.(i)}
-            className={cn(
-              'flex cursor-pointer select-none items-center justify-between gap-3 text-cui-fg-2 outline-none transition-colors duration-150',
-              'data-active:bg-cui-fill data-active:text-cui-fg aria-selected:font-medium aria-selected:text-cui-fg',
-              'aria-disabled:cursor-default aria-disabled:opacity-50',
-              s.item,
+          <Fragment key={o.value}>
+            {newSection && (
+              <div
+                role="presentation"
+                className={cn(
+                  'select-none text-[12px] font-medium text-cui-muted',
+                  i > 0 && 'mt-1 border-t border-cui-line',
+                  s.head,
+                )}
+              >
+                {o.section}
+              </div>
             )}
-          >
-            <span className="min-w-0 truncate">{o.label}</span>
-            {isSelected && <Icon d="M20 6 9 17l-5-5" size={s.icon} />}
-          </div>
+            <div
+              ref={(el) => onItemRef?.(i, el)}
+              role="option"
+              aria-selected={isSelected}
+              aria-disabled={o.disabled || undefined}
+              data-active={i === active || undefined}
+              data-danger={o.danger || undefined}
+              tabIndex={i === active ? 0 : -1}
+              onFocus={() => onActiveChange?.(i)}
+              onPointerMove={(e) => !o.disabled && e.currentTarget.focus()}
+              onClick={() => onPick?.(i)}
+              className={cn(
+                'flex cursor-pointer select-none items-center gap-2 text-cui-fg-2 outline-none transition-colors duration-150',
+                'data-active:bg-cui-fill data-active:text-cui-fg aria-selected:font-medium aria-selected:text-cui-fg',
+                'data-danger:text-cui-danger data-danger:data-active:text-cui-danger',
+                'aria-disabled:cursor-default aria-disabled:opacity-50',
+                s.item,
+                o.description && cn('h-auto', s.tall),
+              )}
+            >
+              {o.icon && <span className={cn('flex shrink-0 text-cui-muted in-data-active:text-current in-data-danger:text-current', o.description && 'self-start pt-0.5')}>{o.icon}</span>}
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className="truncate">{o.label}</span>
+                {o.description && <span className={cn('truncate font-normal text-cui-muted', s.sub)}>{o.description}</span>}
+              </span>
+              {o.shortcut && (
+                // One span per key so ⌘ and the letter don't run together.
+                <kbd className="flex shrink-0 gap-1 font-[inherit] text-[12px] font-normal text-cui-muted">
+                  {[...o.shortcut].map((k, n) => (
+                    <span key={n}>{k}</span>
+                  ))}
+                </kbd>
+              )}
+              {isSelected && <Icon d="M20 6 9 17l-5-5" size={s.icon} />}
+            </div>
+          </Fragment>
         )
       })}
     </div>
@@ -266,7 +306,10 @@ export function Dropdown({
           s.trigger,
         )}
       >
-        <span className={cn('min-w-0 truncate', !current && 'text-cui-muted')}>{current ? current.label : placeholder}</span>
+        <span className="flex min-w-0 items-center gap-2">
+          {current?.icon && <span className="flex shrink-0 text-cui-muted">{current.icon}</span>}
+          <span className={cn('min-w-0 truncate', !current && 'text-cui-muted')}>{current ? current.label : placeholder}</span>
+        </span>
         <Icon d="m6 9 6 6 6-6" size={s.icon} className={cn('text-cui-muted transition-[rotate] duration-300 ease-cui-spring', open && 'rotate-180')} />
       </button>
 
