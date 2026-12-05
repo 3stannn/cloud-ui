@@ -2,52 +2,30 @@
 import { useEffect, useSyncExternalStore, type ReactNode } from 'react'
 import type { ComponentEntry } from '@/docs/entries'
 import { MusicPlayer } from './music-player'
+import Logo from '@/docs/brand/Logo'
+import DitherClouds from '@/docs/brand/DitherClouds'
 
-// Made-up tracks with abstract gray covers. No audio files: the player runs its silent clock over `duration`.
+// Made-up tracks. Covers: the CloudUI mark and the hero's dithered clouds. No audio files: the player runs its silent clock over `duration`.
 const tracks: { title: string; artist: string; duration: number; cover?: ReactNode; src?: string }[] = [
   {
     title: 'Slow Weather',
     artist: 'Nora Vale',
     duration: 256,
     cover: (
-      <svg viewBox="0 0 100 100" className="size-full" aria-hidden>
-        <defs>
-          <radialGradient id="mp-a" cx="30%" cy="25%" r="90%">
-            <stop offset="0" stopColor="#e8e8ec" />
-            <stop offset="1" stopColor="#2a2a30" />
-          </radialGradient>
-        </defs>
-        <rect width="100" height="100" fill="url(#mp-a)" />
-        <circle cx="62" cy="62" r="26" fill="#0b0b0f" opacity="0.85" />
-        <circle cx="62" cy="62" r="10" fill="#f4f4f6" opacity="0.9" />
-      </svg>
+      <div className="grid size-full place-items-center bg-[#18181e] text-[#f4f4f6]">
+        <Logo size={96} />
+      </div>
     ),
   },
   {
     title: 'Paper Moons',
     artist: 'The Quiet Hours',
     duration: 198,
+    // A daytime sky in every theme: the light scope pins the tokens DitherClouds reads.
     cover: (
-      <svg viewBox="0 0 100 100" className="size-full" aria-hidden>
-        <rect width="100" height="100" fill="#d9d9de" />
-        {[0, 1, 2, 3, 4, 5].map((i) => (
-          <rect key={i} x="0" y={i * 17} width="100" height="9" fill="#0b0b0f" opacity={0.15 + i * 0.14} />
-        ))}
-        <circle cx="50" cy="44" r="20" fill="#f4f4f6" />
-      </svg>
-    ),
-  },
-  {
-    title: 'Glasshouse',
-    artist: 'Mika Ono, Ash Lowe',
-    duration: 231,
-    cover: (
-      <svg viewBox="0 0 100 100" className="size-full" aria-hidden>
-        <rect width="100" height="100" fill="#18181e" />
-        <path d="M0 100 L50 30 L100 100 Z" fill="#6b6b75" />
-        <path d="M20 100 L60 48 L100 100 Z" fill="#c9c9d1" />
-        <circle cx="76" cy="24" r="8" fill="#f4f4f6" />
-      </svg>
+      <div data-cui-theme="light" className="size-full">
+        <DitherClouds className="block size-full" scale={1.6} tones={{ sky: 0.24, cloud: 0, shade: 0.4 }} />
+      </div>
     ),
   },
 ]
