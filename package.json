@@ -1,6 +1,6 @@
 {
   "name": "cloudui-react",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Open-source, monochrome React components with synthesized UI sounds, built on the Web Audio API.",
   "license": "MIT",
   "homepage": "https://cloudui-ten.vercel.app/",
