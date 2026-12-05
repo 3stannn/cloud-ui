@@ -5,18 +5,8 @@ import { MusicPlayer } from './music-player'
 import Logo from '@/docs/brand/Logo'
 import DitherClouds from '@/docs/brand/DitherClouds'
 
-// Made-up tracks. Covers: the CloudUI mark and the hero's dithered clouds. No audio files: the player runs its silent clock over `duration`.
+// Made-up tracks. Covers: the hero's dithered clouds (the default), then the CloudUI mark. No audio files: the player runs its silent clock over `duration`.
 const tracks: { title: string; artist: string; duration: number; cover?: ReactNode; src?: string }[] = [
-  {
-    title: 'Slow Weather',
-    artist: 'Nora Vale',
-    duration: 256,
-    cover: (
-      <div className="grid size-full place-items-center bg-[#18181e] text-[#f4f4f6]">
-        <Logo size={96} />
-      </div>
-    ),
-  },
   {
     title: 'Paper Moons',
     artist: 'The Quiet Hours',
@@ -25,6 +15,16 @@ const tracks: { title: string; artist: string; duration: number; cover?: ReactNo
     cover: (
       <div data-cui-theme="light" className="size-full">
         <DitherClouds className="block size-full" scale={1.6} tones={{ sky: 0.24, cloud: 0, shade: 0.4 }} />
+      </div>
+    ),
+  },
+  {
+    title: 'Slow Weather',
+    artist: 'Nora Vale',
+    duration: 256,
+    cover: (
+      <div className="grid size-full place-items-center bg-[#18181e] text-[#f4f4f6]">
+        <Logo size={96} />
       </div>
     ),
   },
