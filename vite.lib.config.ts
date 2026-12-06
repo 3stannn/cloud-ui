@@ -30,8 +30,24 @@ function styles(): Plugin {
       this.emitFile({
         type: 'asset',
         fileName: 'styles.css',
-        source: `/* cloud-ui styles. Use after @import "tailwindcss"; */\n\n@source "./index.js";\n\n${tokens}\n${componentCss}`,
+        source: `/* cloud-ui styles. Use after @import "tailwindcss"; */\n\n@source "./**/*.js";\n\n${tokens}\n${componentCss}`,
       })
+    },
+  }
+}
+
+/**
+ * Marks only the files that use React as client code. Components and hooks get "use client";
+ * plain data and functions (cloudIcons, glyph, sounds, themes, cn) don't, so a Next.js server
+ * component can use them too: `<CloudIcon icon={cloudIcons.play} />` in a server page works.
+ */
+function useClient(): Plugin {
+  const reactish = /^react(-dom)?(\/|$)/
+  return {
+    name: 'cloud-ui-use-client',
+    renderChunk(code, chunk) {
+      if (!chunk.imports.some((id) => reactish.test(id))) return null
+      return { code: `"use client";\n${code}`, map: null }
     },
   }
 }
@@ -45,6 +61,7 @@ export default defineConfig({
       entryRoot: 'src',
     }),
     styles(),
+    useClient(),
   ],
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
@@ -60,8 +77,8 @@ export default defineConfig({
     },
     rollupOptions: {
       external: (id) => external.some((dep) => id === dep || id.startsWith(`${dep}/`)),
-      // Components use hooks and Web Audio, so they run on the client (Next.js App Router).
-      output: { banner: '"use client";' },
+      // One file per module, so "use client" can sit on just the ones that need it (see useClient).
+      output: { preserveModules: true, preserveModulesRoot: 'src', entryFileNames: '[name].js' },
     },
   },
 })

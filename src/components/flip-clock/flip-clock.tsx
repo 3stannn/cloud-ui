@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type AnimationEvent, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type AnimationEvent, type CSSProperties, type ReactNode } from 'react'
 import { useReducedMotion } from '@/hooks/use-reduced-motion'
 import { cn } from '@/lib/cn'
 import './flip-clock.css'
@@ -167,6 +167,17 @@ export interface FlipClockProps {
   className?: string
 }
 
+const noSubscribe = () => () => {}
+
+/**
+ * False on a server render and while hydrating it, true otherwise. The server can't know the
+ * viewer's time or time zone, so until then the cards stay blank (and match the server's HTML),
+ * then flip to the time, like a board powering up. A page rendered only in the browser shows it at once.
+ */
+function useInBrowser() {
+  return useSyncExternalStore(noSubscribe, () => true, () => false)
+}
+
 /** Reads the clock, lined up to the start of each second. */
 function useNow(enabled: boolean) {
   const [now, setNow] = useState(() => new Date())
@@ -201,7 +212,9 @@ export function FlipClock({
   className,
 }: FlipClockProps) {
   const now = useNow(time === undefined)
-  const date = time ?? now
+  const inBrowser = useInBrowser()
+  // A given time in a given zone reads the same everywhere; anything else waits for the browser.
+  const date = inBrowser || (time !== undefined && timeZone !== undefined) ? (time ?? now) : null
 
   const format = useMemo(
     () =>
@@ -214,18 +227,19 @@ export function FlipClock({
       }),
     [hour12, timeZone],
   )
-  const parts = format.formatToParts(date)
-  const get = (type: Intl.DateTimeFormatPartTypes) => parts.find((p) => p.type === type)?.value ?? ''
+  const parts = date ? format.formatToParts(date) : []
+  // Blank cards ('  ') until there's a time to show.
+  const get = (type: Intl.DateTimeFormatPartTypes) => parts.find((p) => p.type === type)?.value ?? '  '
   const groups = [get('hour'), get('minute'), ...(seconds ? [get('second')] : [])].map((g) => g.padStart(2, '0'))
-  const period = hour12 ? get('dayPeriod') : ''
+  const period = hour12 ? (date ? get('dayPeriod') : 'AM') : ''
 
   const s = sizes[size]
   const card = { fill, size, duration, onFlip }
-  const spoken = `${groups.join(':')}${period ? ` ${period}` : ''}`
+  const spoken = date ? `${groups.join(':')}${period ? ` ${period}` : ''}` : undefined
 
   return (
     <time
-      dateTime={date.toISOString()}
+      dateTime={date?.toISOString()}
       aria-label={spoken}
       className={cn('inline-flex select-none items-center', s.groupGap, className)}
     >
@@ -242,7 +256,8 @@ export function FlipClock({
         </span>
       ))}
       {period && (
-        <span aria-hidden className={cn('font-semibold leading-none text-cui-muted', s.label)}>
+        // Kept in place (hidden) while the cards are blank, so nothing shifts when the time arrives.
+        <span aria-hidden className={cn('font-semibold leading-none text-cui-muted', s.label, !date && 'invisible')}>
           {period}
         </span>
       )}

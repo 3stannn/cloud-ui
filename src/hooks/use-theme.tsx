@@ -1,5 +1,6 @@
-import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useLayoutEffect, useMemo, useRef, useSyncExternalStore, type ComponentProps, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
+import { useMediaQuery } from '@/hooks/use-media-query'
 import { cn } from '@/lib/cn'
 import {
   ACCENT_STORAGE_KEY,
@@ -34,38 +35,55 @@ interface ThemeContextValue {
 
 const ThemeContext = createContext<ThemeContextValue | null>(null)
 
+/*
+ * The saved choice, read as an external store: a server render, and the browser's hydration of it,
+ * see nothing saved, so both draw the default and match (no hydration error); right after, the
+ * browser reads what's saved. A page rendered only in the browser reads it straight away.
+ * Kept in memory too, for when storage is blocked (private mode).
+ */
+const memory = new Map<string, string | null>()
+const storageListeners = new Set<() => void>()
+
 function read(key: string) {
   try {
     return localStorage.getItem(key)
   } catch {
-    return null
+    return memory.get(key) ?? null
   }
 }
 function write(key: string, value: string | null) {
+  memory.set(key, value)
   try {
     if (value === null) localStorage.removeItem(key)
     else localStorage.setItem(key, value)
   } catch {
     /* ignore */
   }
+  storageListeners.forEach((onChange) => onChange())
 }
+function subscribeStorage(onChange: () => void) {
+  storageListeners.add(onChange)
+  // Another tab changed it.
+  window.addEventListener('storage', onChange)
+  return () => {
+    storageListeners.delete(onChange)
+    window.removeEventListener('storage', onChange)
+  }
+}
+const useSaved = (key: string) =>
+  useSyncExternalStore(
+    subscribeStorage,
+    () => read(key),
+    () => null,
+  )
 
 const DARK_QUERY = '(prefers-color-scheme: dark)'
 
 export function ThemeProvider({ children, defaultTheme = 'system' }: { children: ReactNode; defaultTheme?: ThemePreference }) {
-  const [theme, setThemeState] = useState<ThemePreference>(() => {
-    const saved = read(THEME_STORAGE_KEY)
-    return saved === 'system' || isThemeId(saved) ? saved : defaultTheme
-  })
-  const [accent, setAccentState] = useState<string | null>(() => read(ACCENT_STORAGE_KEY))
-  const [systemDark, setSystemDark] = useState(() => typeof window !== 'undefined' && window.matchMedia(DARK_QUERY).matches)
-
-  useEffect(() => {
-    const mq = window.matchMedia(DARK_QUERY)
-    const onChange = () => setSystemDark(mq.matches)
-    mq.addEventListener('change', onChange)
-    return () => mq.removeEventListener('change', onChange)
-  }, [])
+  const saved = useSaved(THEME_STORAGE_KEY)
+  const theme: ThemePreference = saved === 'system' || isThemeId(saved) ? saved : defaultTheme
+  const accent = useSaved(ACCENT_STORAGE_KEY)
+  const systemDark = useMediaQuery(DARK_QUERY)
 
   const resolved: ThemeId = theme === 'system' ? (systemDark ? 'dark' : 'light') : theme
 
@@ -74,18 +92,17 @@ export function ThemeProvider({ children, defaultTheme = 'system' }: { children:
   }, [resolved, accent])
 
   const setTheme = useCallback((next: ThemePreference, origin?: ThemeOrigin) => {
-    write(THEME_STORAGE_KEY, next)
     const doc = document as Document & {
       startViewTransition?: (cb: () => void) => { ready: Promise<void>; finished: Promise<void> }
     }
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     if (!origin || !doc.startViewTransition || reduce) {
-      setThemeState(next)
+      write(THEME_STORAGE_KEY, next)
       return
     }
     const root = document.documentElement
     root.setAttribute('data-cui-theme-switching', '')
-    const transition = doc.startViewTransition(() => flushSync(() => setThemeState(next)))
+    const transition = doc.startViewTransition(() => flushSync(() => write(THEME_STORAGE_KEY, next)))
     transition.ready
       .then(() => {
         const { x, y } = origin
@@ -99,10 +116,7 @@ export function ThemeProvider({ children, defaultTheme = 'system' }: { children:
     transition.finished.finally(() => root.removeAttribute('data-cui-theme-switching'))
   }, [])
 
-  const setAccent = useCallback((hex: string | null) => {
-    write(ACCENT_STORAGE_KEY, hex)
-    setAccentState(hex)
-  }, [])
+  const setAccent = useCallback((hex: string | null) => write(ACCENT_STORAGE_KEY, hex), [])
 
   const value = useMemo<ThemeContextValue>(
     () => ({ theme, resolved, mode: modeOf(resolved), accent, setTheme, setAccent, themes }),

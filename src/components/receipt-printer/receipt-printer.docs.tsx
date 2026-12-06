@@ -114,7 +114,7 @@ ${list(o.summary)}
 ${list(o.details)}
   ]}
   barcode="${o.barcode}"
-  logo={<YourLogo />}
+  logo={<img src="/logo.svg" alt="" className="size-full" />}
   action={<RimButton onClick={() => setRun((n) => n + 1)}>Print again</RimButton>}
 />`
   },

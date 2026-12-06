@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react'
+import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent } from 'react'
 import { useControllableState } from '@/hooks/use-controllable-state'
 import { cn } from '@/lib/cn'
 import './calendar.css'
@@ -99,6 +99,18 @@ function Icon({ d, className }: { d: string; className?: string }) {
   )
 }
 
+const noSubscribe = () => () => {}
+
+/**
+ * Today on the viewer's clock. Null on a server render and while hydrating it: the server's day
+ * can differ from the viewer's (another time zone), so today's mark waits for the browser and the
+ * first browser render matches the server's HTML. A page rendered only in the browser has it at once.
+ */
+function useToday() {
+  const inBrowser = useSyncExternalStore(noSubscribe, () => true, () => false)
+  return inBrowser ? startOfDay(new Date()) : null
+}
+
 /**
  * A month grid to pick one day, or a range with `mode="range"` (click the start, then the end;
  * the band follows the pointer in between). Click the title to jump by month, then by year.
@@ -121,16 +133,17 @@ export function Calendar(props: CalendarProps) {
       range ? (props.onValueChange as RangeProps['onValueChange'])?.(next) : (props.onValueChange as SingleProps['onValueChange'])?.(next.from),
   })
 
-  const today = startOfDay(new Date())
+  const today = useToday()
   const lo = min && startOfDay(min)
   const hi = max && startOfDay(max)
   const off = (d: Date) => (!!lo && d < lo) || (!!hi && d > hi) || !!isDateDisabled?.(d)
 
-  const [view, setView] = useState(() => startOfMonth(defaultMonth ?? picked.from ?? today))
+  const [view, setView] = useState(() => startOfMonth(defaultMonth ?? picked.from ?? new Date()))
   const [level, setLevel] = useState<Level>('days')
   const [dir, setDir] = useState<'prev' | 'next' | 'in' | 'out' | null>(null)
   // The keyboard's place: a day in the day grid, a month's first day in the month and year grids.
-  const [focused, setFocused] = useState(() => picked.from ?? today)
+  // Null until a day is focused: the Tab stop then falls back to the picked day, today, or the 1st.
+  const [focused, setFocused] = useState<Date | null>(() => picked.from)
   const [cursor, setCursor] = useState(view)
   const [hover, setHover] = useState<Date | null>(null)
   const focusAfterMove = useRef(false)
@@ -225,7 +238,7 @@ export function Calendar(props: CalendarProps) {
 
   const pickMonth = (m: Date) => {
     if (monthOff(m)) return
-    setFocused(day(m.getFullYear(), m.getMonth(), Math.min(focused.getDate(), daysIn(m.getFullYear(), m.getMonth()))))
+    setFocused(day(m.getFullYear(), m.getMonth(), Math.min((focused ?? dayStop).getDate(), daysIn(m.getFullYear(), m.getMonth()))))
     changeLevel('days', m)
   }
   const pickYear = (y: number) => {
@@ -259,7 +272,7 @@ export function Calendar(props: CalendarProps) {
       return
     }
 
-    const from = y ? day(y, m - 1, d) : focused
+    const from = y ? day(y, m - 1, d) : (focused ?? dayStop)
     const back = (from.getDay() - weekStartsOn + 7) % 7
     const moves: Record<string, () => Date> = {
       ArrowLeft: () => addDays(from, -1),
@@ -384,7 +397,7 @@ export function Calendar(props: CalendarProps) {
                           data-date={key(d)}
                           tabIndex={sameDay(d, dayStop) ? 0 : -1}
                           aria-label={format.full.format(d)}
-                          aria-current={sameDay(d, today) ? 'date' : undefined}
+                          aria-current={today && sameDay(d, today) ? 'date' : undefined}
                           aria-disabled={disabled || undefined}
                           onClick={() => pick(d)}
                           onFocus={() => setFocused(d)}
@@ -392,7 +405,7 @@ export function Calendar(props: CalendarProps) {
                           className={cn(button, cellLook(isStart || isEnd, band), s.cell)}
                         >
                           {d.getDate()}
-                          {dot(sameDay(d, today))}
+                          {dot(!!today && sameDay(d, today))}
                         </button>
                       </div>
                     )
@@ -409,7 +422,7 @@ export function Calendar(props: CalendarProps) {
                 {row.map((m) => {
                   const isMonths = level === 'months'
                   const picks = pickedDays.some((p) => (isMonths ? sameMonth(p, m) : p.getFullYear() === m.getFullYear()))
-                  const now = isMonths ? sameMonth(today, m) : today.getFullYear() === m.getFullYear()
+                  const now = !!today && (isMonths ? sameMonth(today, m) : today.getFullYear() === m.getFullYear())
                   const stop = isMonths ? sameMonth(m, monthStop) : m.getFullYear() === yearStop.getFullYear()
                   const disabled = isMonths ? monthOff(m) : yearOff(m.getFullYear())
                   return (

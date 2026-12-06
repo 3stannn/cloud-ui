@@ -100,7 +100,7 @@ import { playClick } from '@/sounds/click/click'
 import { playTear } from '@/sounds/tear/tear'
 
 <Ticket${values.orientation === 'vertical' ? '\n  orientation="vertical"' : ''}
-  logo={<YourLogo />}
+  logo={<img src="/logo.svg" alt="" className="h-8" />}
   name="${cloudui.name}"
   price="${cloudui.price}"
   note="${cloudui.note}"
