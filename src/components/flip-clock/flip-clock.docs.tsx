@@ -20,7 +20,7 @@ function FlipClockDemo({ options }: { options: OptionValues }) {
 
 /** The grid card: the same clock, silent, so the Components page doesn't clack every second. */
 function FlipClockThumb() {
-  return <FlipClock seconds />
+  return <FlipClock />
 }
 
 const flipClock: ComponentEntry = {
@@ -61,7 +61,7 @@ const flipClock: ComponentEntry = {
     {
       id: 'seconds',
       label: 'Seconds',
-      default: 'on',
+      default: 'off',
       choices: [
         { value: 'off', label: 'Off' },
         { value: 'on', label: 'On' },

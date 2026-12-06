@@ -1,28 +1,23 @@
 // Docs for Ticket: the live demo and its entry on the Components page. Not part of what gets copied.
 import { useState } from 'react'
 import { Button } from '@/components/button/button'
-import Logo from '@/docs/brand/Logo'
 import type { ComponentEntry, OptionValues } from '@/docs/entries'
 import { cn } from '@/lib/cn'
-import { playClick } from '@/sounds/click/click'
 import { playTear } from '@/sounds/tear/tear'
 import { Ticket, type TicketProps } from './ticket'
 
-const cloudui = {
-  name: 'Pro license',
-  price: '$19.99',
-  note: 'One-time payment, free updates for life',
-  features: ['50+ components, every one on npm', 'Sounds synthesized in code, no files', 'Light and dark themes, scoped styles'],
-  action: 'Install CloudUI',
-}
-
-function Wordmark() {
-  return (
-    <span className="flex items-center gap-2 text-[16px] leading-6 font-bold">
-      <Logo size={32} />
-      CloudUI
-    </span>
-  )
+const event = {
+  series: 'Night 03',
+  venue: 'Live · Online',
+  title: 'Soft Launch',
+  description: 'Motion, sound and the small details, built live on stage. Bring headphones.',
+  details: [
+    { label: 'Date', value: '14.11' },
+    { label: 'Time', value: '20:00' },
+    { label: 'Seat', value: 'B12' },
+  ],
+  admit: 'One',
+  reference: 'CUI-1411-B12',
 }
 
 /** A fresh ticket for each layout, so switching it mid-tear starts over whole. */
@@ -39,10 +34,8 @@ function TicketStage({ orientation }: Pick<TicketProps, 'orientation'>) {
     <div className={cn('flex max-w-full flex-col items-center', orientation === 'vertical' ? 'gap-12' : 'gap-8')}>
       <Ticket
         key={run}
-        {...cloudui}
+        {...event}
         orientation={orientation}
-        logo={<Wordmark />}
-        onAction={() => playClick()}
         onTear={() => {
           setTorn(true)
           playTear()
@@ -65,13 +58,9 @@ function TicketStage({ orientation }: Pick<TicketProps, 'orientation'>) {
   )
 }
 
-/** The card on the Components page: vertical, full size, cropped by the card's bottom edge. */
+/** The card on the Components page: the whole ticket, shrunk to fit the card, without the hint and button. */
 function TicketThumb() {
-  return (
-    <div className="h-32">
-      <Ticket {...cloudui} orientation="vertical" logo={<Wordmark />} onAction={() => playClick()} onTear={() => playTear()} />
-    </div>
-  )
+  return <Ticket {...event} onTear={() => playTear()} />
 }
 
 const ticket: ComponentEntry = {
@@ -80,7 +69,7 @@ const ticket: ComponentEntry = {
   category: 'Display',
   file: 'components/ticket/ticket.tsx',
   description:
-    'A ticket in two halves joined by a perforation. Drag either half away and it leans open; pull past the threshold and it tears off with a ragged edge, while the other half recoils. Let go early and it springs back.',
+    'An event ticket with the details up top and a stub with a barcode past a perforation. Drag either half away and it leans open; pull past the threshold and it tears off with a ragged edge, while the other half recoils. Let go early and it springs back.',
   options: [
     {
       id: 'orientation',
@@ -92,21 +81,24 @@ const ticket: ComponentEntry = {
       ],
     },
   ],
-  sound: ['tear', 'click'],
+  sound: ['tear'],
   Demo: TicketDemo,
   Thumb: TicketThumb,
   usage: (values) => `import { Ticket } from '@/components/ticket/ticket'
-import { playClick } from '@/sounds/click/click'
 import { playTear } from '@/sounds/tear/tear'
 
 <Ticket${values.orientation === 'vertical' ? '\n  orientation="vertical"' : ''}
-  logo={<img src="/logo.svg" alt="" className="h-8" />}
-  name="${cloudui.name}"
-  price="${cloudui.price}"
-  note="${cloudui.note}"
-  features={['50+ components, every one on npm', 'Sounds synthesized in code, no files', 'Light and dark themes, scoped styles']}
-  action="Install CloudUI"
-  onAction={() => playClick()}
+  series="${event.series}"
+  venue="${event.venue}"
+  title="${event.title}"
+  description="${event.description}"
+  details={[
+    { label: 'Date', value: '14.11' },
+    { label: 'Time', value: '20:00' },
+    { label: 'Seat', value: 'B12' },
+  ]}
+  admit="${event.admit}"
+  reference="${event.reference}"
   onTear={() => playTear()}
 />`,
 }

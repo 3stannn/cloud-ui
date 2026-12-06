@@ -266,14 +266,8 @@ export function CassettePlayer({
           {code && <span className="shrink-0 text-[12px] font-medium leading-4 tabular-nums text-cui-muted">{code}</span>}
         </div>
 
-        {/* Stripes run edge to edge behind the window, the label's own color ringing it off from them. */}
-        <div className="relative -mx-6 mt-4 flex h-16 justify-center">
-          <div aria-hidden className="absolute inset-0 flex flex-col justify-center gap-1">
-            <span className="h-2 bg-cui-fg" />
-            <span className="h-2 bg-cui-fg/56" />
-            <span className="h-2 bg-cui-fg/24" />
-          </div>
-          <div className="relative flex w-56 items-center justify-between rounded-full bg-cui-primary p-2 ring-4 ring-cui-canvas">
+        <div className="mt-4 flex h-16 justify-center">
+          <div className="flex w-56 items-center justify-between rounded-full bg-cui-primary p-2">
             <Hub ref={leftHub} />
             {/* The tape window: each spool shows as an arc, one shrinking as the other grows, seen through a
                 smoked glass pane with the tape scale's marks on it. The pane sits 4 in, so its corners are 8 less 4. */}

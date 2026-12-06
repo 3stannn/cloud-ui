@@ -1,26 +1,33 @@
-import { useLayoutEffect, useRef, useState, type ComponentProps, type MouseEventHandler, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject } from 'react'
-import { RimButton } from '@/components/rim-button/rim-button'
+import { useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject } from 'react'
 import { ThemeScope } from '@/hooks/use-theme'
 import { useReducedMotion } from '@/hooks/use-reduced-motion'
 import { cn } from '@/lib/cn'
 
+export interface TicketDetail {
+  /** Small caps label, e.g. Date. */
+  label: ReactNode
+  /** The value under it, e.g. 27.09. */
+  value: ReactNode
+}
+
 export interface TicketProps extends Omit<ComponentProps<'div'>, 'title'> {
-  /** Your mark, at the top of the stub. */
-  logo?: ReactNode
-  /** What the ticket is for, e.g. Lifetime license. */
-  name: ReactNode
-  /** The price as shown, e.g. $49. */
-  price: ReactNode
-  /** One line under the price. */
-  note?: ReactNode
-  /** What it includes, one line each, with a check in front. */
-  features?: ReactNode[]
-  /** The button's label. Leave it out for a ticket with no button. */
-  action?: ReactNode
-  onAction?: MouseEventHandler<HTMLButtonElement>
+  /** Top left of the ticket, e.g. Night 03. */
+  series?: ReactNode
+  /** Top right of the ticket, e.g. Live · Online. */
+  venue?: ReactNode
+  /** The event's name, set big. */
+  title: ReactNode
+  /** A line or two under the title. */
+  description?: ReactNode
+  /** Label and value pairs under the description, three to a row, e.g. Date, Time and Seat. */
+  details?: TicketDetail[]
+  /** How many it admits, on the stub. Default One. */
+  admit?: ReactNode
+  /** The ticket's reference, printed under its barcode on the stub. Also draws the bars, the same ones every time. */
+  reference?: string
   /**
-   * horizontal: the stub beside the body, stacking on its own when there's no room (default).
-   * vertical: the stub on top of the body, always, at a narrower width.
+   * horizontal: the stub beside the body, stacking under it on its own when there's no room (default).
+   * vertical: the stub under the body, always.
    */
   orientation?: 'horizontal' | 'vertical'
   /** How far either half has to be pulled before it tears off, in px. Default 96. */
@@ -29,7 +36,7 @@ export interface TicketProps extends Omit<ComponentProps<'div'>, 'title'> {
   onTear?: (half: TicketHalf) => void
 }
 
-export type TicketHalf = 'stub' | 'body'
+export type TicketHalf = 'body' | 'stub'
 
 /** Where a half sits when nobody's holding it: moved `offset` px away from the other half, turned `lean` degrees open. */
 interface Rest {
@@ -48,13 +55,13 @@ interface Drag {
   from: Rest
 }
 
-/** Radius of the notches at either end of the perforation. */
-const NOTCH = 8
+/** How deep the V notches at either end of the perforation cut in, from each half. */
+const NOTCH = 12
 /** How deep the torn edge's teeth go. */
 const TOOTH = 4
 /** How far the held half leans open as it reaches the threshold, in degrees. */
 const LEAN = 6
-/** Below this width the stub sits on top of the body instead of beside it. */
+/** Below this width a horizontal ticket puts its stub under the body. */
 const STACK_BELOW = 576
 /** Where each half comes to rest once torn: the pulled one well away, the other recoiled a little. */
 const PULLED: Rest = { offset: 24, lean: 4 }
@@ -63,21 +70,22 @@ const HOME: Rest = { offset: 0, lean: 0 }
 
 const SPRING = 'cubic-bezier(0.34, 1.3, 0.5, 1)'
 
+const label = 'text-[12px] leading-4 font-semibold tracking-[0.08em] text-cui-muted uppercase'
+
 /**
- * A ticket in two halves joined by a perforation: a stub in the opposite theme with the name and
- * price, and a body with what's included and a button. Drag either half away from the other and it
- * leans open from the far end of the perforation; past the threshold it tears off with a ragged edge
- * and the other half recoils. Let go early and it springs back. Vertical puts the stub on top; horizontal does too when narrow.
- * To put it back together, remount it with a new `key`.
+ * An event ticket in the opposite theme: a body with the series, the title, a description and
+ * details, and past a perforation a stub with a barcode, its reference and the admission. Drag either half away from the other and it leans open from the far end of the
+ * perforation; past the threshold it tears off with a ragged edge and the other half recoils. Let go
+ * early and it springs back. To put it back together, remount it with a new `key`.
  */
 export function Ticket({
-  logo,
-  name,
-  price,
-  note,
-  features = [],
-  action,
-  onAction,
+  series,
+  venue,
+  title,
+  description,
+  details = [],
+  admit = 'One',
+  reference,
   orientation = 'horizontal',
   threshold = 96,
   onTear,
@@ -85,15 +93,16 @@ export function Ticket({
   ...props
 }: TicketProps) {
   const root = useRef<HTMLDivElement>(null)
-  const stub = useRef<HTMLDivElement>(null)
   const body = useRef<HTMLDivElement>(null)
+  const stub = useRef<HTMLDivElement>(null)
   const reduced = useReducedMotion()
   const mode = useModeAround(root)
+  const theme = mode === 'dark' ? 'light' : 'dark'
   const [torn, setTorn] = useState(false)
-  const [stacked, setStacked] = useState(false)
+  const [stacked, setStacked] = useState(orientation === 'vertical')
   const [held, setHeld] = useState<TicketHalf | null>(null)
   const [shapes, setShapes] = useState<Record<TicketHalf, string> | null>(null)
-  const rest = useRef<Record<TicketHalf, Rest>>({ stub: HOME, body: HOME })
+  const rest = useRef<Record<TicketHalf, Rest>>({ body: HOME, stub: HOME })
   const drag = useRef<Drag | null>(null)
   const tore = useRef(onTear)
   tore.current = onTear
@@ -101,23 +110,22 @@ export function Ticket({
   // Cuts both halves to shape (outer corners, the notches, and the torn edge once torn) whenever their size changes.
   useLayoutEffect(() => {
     const r = root.current
-    const s = stub.current
     const b = body.current
-    if (!r || !s || !b) return
+    const s = stub.current
+    if (!r || !b || !s) return
     const update = () => {
       const stack = orientation === 'vertical' || r.offsetWidth < STACK_BELOW
-      const radius = parseFloat(getComputedStyle(r).getPropertyValue('--cui-card-radius')) || 24
       setStacked(stack)
       setShapes({
-        stub: halfPath('stub', s.offsetWidth, s.offsetHeight, radius, stack, torn),
-        body: halfPath('body', b.offsetWidth, b.offsetHeight, radius, stack, torn),
+        body: halfPath(true, b.offsetWidth, b.offsetHeight, stack, torn),
+        stub: halfPath(false, s.offsetWidth, s.offsetHeight, stack, torn),
       })
     }
     update()
     const ro = new ResizeObserver(update)
     ro.observe(r)
-    ro.observe(s)
     ro.observe(b)
+    ro.observe(s)
     return () => ro.disconnect()
   }, [torn, orientation])
 
@@ -132,7 +140,7 @@ export function Ticket({
   }, [stacked])
 
   function elOf(half: TicketHalf) {
-    return half === 'stub' ? stub.current : body.current
+    return half === 'body' ? body.current : stub.current
   }
 
   function place(half: TicketHalf, at: Rest, cross = 0) {
@@ -203,70 +211,91 @@ export function Ticket({
       'relative flex touch-none select-none transition-[filter] duration-300 ease-cui-glide',
       held === half
         ? 'z-10 cursor-grabbing drop-shadow-[0_16px_24px_rgb(var(--cui-shadow-rgb)/0.24)]'
-        : 'cursor-grab drop-shadow-[0_2px_4px_rgb(var(--cui-shadow-rgb)/0.04)]',
-      half === 'stub' ? (stacked ? 'w-full' : 'w-72 shrink-0') : 'min-w-0 flex-1',
+        : 'cursor-grab drop-shadow-[0_8px_16px_rgb(var(--cui-shadow-rgb)/0.12)]',
+      half === 'stub' ? (stacked ? 'w-full' : 'w-56 shrink-0') : 'min-w-0 flex-1',
     ),
   })
 
   return (
-    <div ref={root} data-torn={torn || undefined} data-orientation={orientation} className={cn('flex max-w-full', orientation === 'vertical' ? 'w-80' : 'w-152', stacked ? 'flex-col' : 'flex-row', className)} {...props}>
-      {/* The stub. */}
-      <div ref={stub} {...handlers('stub')}>
-        <ThemeScope
-          theme={mode === 'dark' ? 'light' : 'dark'}
-          className="flex w-full flex-col p-6"
-          style={{ clipPath: shapes ? `path('${shapes.stub}')` : undefined }}
-        >
-          {logo && <div className="mb-8 flex">{logo}</div>}
-          <p className="text-[24px] leading-8 font-bold tracking-[-0.02em]">{name}</p>
-          <p className="mt-2 text-[32px] leading-none font-extrabold tracking-[-0.04em] tabular-nums">{price}</p>
-          {note && <p className="mt-4 text-[12px] text-cui-muted">{note}</p>}
-        </ThemeScope>
-      </div>
-
+    <div
+      ref={root}
+      data-torn={torn || undefined}
+      data-orientation={orientation}
+      className={cn('flex max-w-full', orientation === 'vertical' ? 'w-72' : 'w-160', stacked ? 'flex-col' : 'flex-row', className)}
+      {...props}
+    >
       {/* The body. */}
       <div ref={body} {...handlers('body')}>
-        <div className="relative flex w-full flex-col justify-center bg-cui-surface p-2" style={{ clipPath: shapes ? `path('${shapes.body}')` : undefined }}>
+        <ThemeScope
+          theme={theme}
+          className="relative flex w-full flex-col p-6"
+          style={{
+            clipPath: shapes ? `path('${shapes.body}')` : undefined,
+            backgroundImage: 'radial-gradient(120% 64% at 50% 0%, color-mix(in oklab, var(--cui-fg) 8%, transparent), transparent)',
+          }}
+        >
+          {(series || venue) && (
+            <div className={cn('flex items-center justify-between gap-4', label)}>
+              <span>{series}</span>
+              <span className="text-right">{venue}</span>
+            </div>
+          )}
+          <p className="mt-12 text-[32px] leading-none font-extrabold tracking-[-0.04em] text-balance">{title}</p>
+          {description && <p className="mt-4 text-[14px] leading-5 text-cui-fg-2">{description}</p>}
+          {details.length > 0 && (
+            <dl className="mt-6 grid grid-cols-3 gap-4">
+              {details.map((detail, i) => (
+                <div key={i}>
+                  <dt className={label}>{detail.label}</dt>
+                  <dd className="mt-1 text-[16px] leading-6 font-bold tabular-nums">{detail.value}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
           {/* The perforation, along the edge it shares with the stub. Gone once torn. */}
           <span
             aria-hidden="true"
             className={cn(
-              'pointer-events-none absolute border-dotted border-cui-line-strong transition-opacity duration-200',
-              stacked ? 'inset-x-4 top-1 border-t-2' : 'inset-y-4 left-1 border-l-2',
+              'pointer-events-none absolute border-dotted border-cui-muted/48 transition-opacity duration-200',
+              stacked ? 'inset-x-6 bottom-0 border-b-2' : 'inset-y-6 right-0 border-r-2',
               torn && 'opacity-0',
             )}
           />
-          {features.length > 0 && (
-            <ul className="grid gap-3 p-4">
-              {features.map((feature, i) => (
-                <li key={i} className="flex items-center gap-2 text-[14px] leading-5 text-cui-fg-2">
-                  <Check />
-                  {feature}
-                </li>
-              ))}
-            </ul>
+        </ThemeScope>
+      </div>
+
+      {/* The stub. */}
+      <div ref={stub} {...handlers('stub')}>
+        <ThemeScope
+          theme={theme}
+          className={cn('flex w-full gap-6 p-6', stacked ? 'items-center' : 'flex-col justify-between')}
+          style={{ clipPath: shapes ? `path('${shapes.stub}')` : undefined }}
+        >
+          {reference && (
+            <div className={cn(stacked && 'min-w-0 flex-1')}>
+              <Barcode value={reference} />
+              <p className="mt-2 text-center text-[12px] leading-4 font-semibold tracking-[0.24em] text-cui-fg-2 tabular-nums">{reference}</p>
+            </div>
           )}
-          {action && (
-            <RimButton size="lg" className="mt-2 w-full rounded-[calc(var(--cui-card-radius)-8px)] text-[14px]" onClick={onAction}>
-              {action}
-              <ArrowUpRight />
-            </RimButton>
-          )}
-        </div>
+          <div className={cn('flex shrink-0 flex-col', stacked ? 'items-end border-l border-cui-line pl-6' : 'order-first')}>
+            <p className={label}>Admit</p>
+            <p className="mt-1 text-[24px] leading-8 font-extrabold tracking-[-0.02em]">{admit}</p>
+          </div>
+        </ThemeScope>
       </div>
     </div>
   )
 }
 
-const HALVES = ['stub', 'body'] as const
-/** Away from the other half: the stub goes left (or up), the body right (or down). */
-const OUT: Record<TicketHalf, -1 | 1> = { stub: -1, body: 1 }
-const other = (half: TicketHalf): TicketHalf => (half === 'stub' ? 'body' : 'stub')
+const HALVES = ['body', 'stub'] as const
+/** Away from the other half: the body goes up (or left), the stub down (or right). */
+const OUT: Record<TicketHalf, -1 | 1> = { body: -1, stub: 1 }
+const other = (half: TicketHalf): TicketHalf => (half === 'body' ? 'stub' : 'body')
 
-/** Each half leans open from the far end of the perforation: its bottom end, or its right end when stacked. */
+/** Each half leans open from the far end of the perforation: its right end when stacked, else its bottom end. */
 function originOf(half: TicketHalf, stacked: boolean) {
-  if (stacked) return half === 'stub' ? '100% 100%' : '100% 0'
-  return half === 'stub' ? '100% 100%' : '0 100%'
+  if (stacked) return half === 'body' ? '100% 100%' : '100% 0'
+  return half === 'body' ? '100% 100%' : '0 100%'
 }
 
 /** The transform that puts a half at `at`, slid `cross` px the other way. */
@@ -281,51 +310,38 @@ function transformOf(half: TicketHalf, stacked: boolean, at: Rest, cross = 0) {
 
 const round = (n: number) => Math.round(n * 100) / 100
 
-type Cmd = ['M' | 'L', number, number] | ['A', number, number, number, 0 | 1]
-
 /**
- * The outline of one half, as a clip path. Built side by side (stub on the left, the perforation
- * running down its right edge), then mirrored across the diagonal when stacked.
+ * The outline of one half, as a clip path: square corners, and a V notch at either end of the
+ * perforation. Built side by side (the first half on the left, the perforation running down its
+ * right edge), then mirrored across the diagonal when stacked.
  */
-function halfPath(half: TicketHalf, width: number, height: number, radius: number, stacked: boolean, torn: boolean) {
+function halfPath(first: boolean, width: number, height: number, stacked: boolean, torn: boolean) {
   // Mirrored, the side-by-side shape is `height` wide and `width` tall.
   const [w, h] = stacked ? [height, width] : [width, height]
-  const r = Math.min(radius, w / 2, h / 2)
   const n = Math.min(NOTCH, h / 4)
   const teeth = torn ? tearLine(n, h - n) : []
-  const cmds: Cmd[] =
-    half === 'stub'
-      ? [
-          ['M', r, 0],
-          ['L', w - n, 0],
-          ['A', n, w, n, 0],
-          ...teeth.map(([y, d]): Cmd => ['L', w - d, y]),
-          ['L', w, h - n],
-          ['A', n, w - n, h, 0],
-          ['L', r, h],
-          ['A', r, 0, h - r, 1],
-          ['L', 0, r],
-          ['A', r, r, 0, 1],
-        ]
-      : [
-          ['M', n, 0],
-          ['L', w - r, 0],
-          ['A', r, w, r, 1],
-          ['L', w, h - r],
-          ['A', r, w - r, h, 1],
-          ['L', n, h],
-          ['A', n, 0, h - n, 0],
-          // The body's teeth fill the gaps between the stub's, so the two edges would fit back together.
-          ...[...teeth].reverse().map(([y, d]): Cmd => ['L', TOOTH - d, y]),
-          ['L', 0, n],
-          ['A', n, n, 0, 0],
-        ]
-  const pt = (x: number, y: number) => (stacked ? `${round(y)} ${round(x)}` : `${round(x)} ${round(y)}`)
-  return (
-    cmds
-      .map((c) => (c[0] === 'A' ? `A${c[1]} ${c[1]} 0 0 ${stacked ? 1 - c[4] : c[4]} ${pt(c[2], c[3])}` : `${c[0]}${pt(c[1], c[2])}`))
-      .join('') + 'Z'
-  )
+  const points: [number, number][] = first
+    ? [
+        [0, 0],
+        [w - n, 0],
+        [w, n],
+        ...teeth.map(([y, d]): [number, number] => [w - d, y]),
+        [w, h - n],
+        [w - n, h],
+        [0, h],
+      ]
+    : [
+        [n, 0],
+        [w, 0],
+        [w, h],
+        [n, h],
+        [0, h - n],
+        // The second half's teeth fill the gaps between the first's, so the two edges would fit back together.
+        ...[...teeth].reverse().map(([y, d]): [number, number] => [TOOTH - d, y]),
+        [0, n],
+      ]
+  const pt = ([x, y]: [number, number]) => (stacked ? `${round(y)} ${round(x)}` : `${round(x)} ${round(y)}`)
+  return points.map((p, i) => `${i ? 'L' : 'M'}${pt(p)}`).join('') + 'Z'
 }
 
 /** The ragged edge between `from` and `to`, as [along, depth] points: uneven, but the same every time. */
@@ -337,6 +353,52 @@ function tearLine(from: number, to: number): [number, number][] {
     y += 8 + (((i * 37) % 5) - 2)
   }
   return points
+}
+
+/** Bars for `value`: thin and thick, the same for the same value. Decorative, not a scannable code. */
+function Barcode({ value, className }: { value: string; className?: string }) {
+  const { d, width } = useMemo(() => {
+    let seed = 2166136261
+    for (const ch of value) seed = Math.imul(seed ^ ch.charCodeAt(0), 16777619)
+    const rand = random(seed >>> 0)
+    let x = 0
+    let d = ''
+    const bar = (w: number) => {
+      d += `M${x} 0h${w}v32h-${w}Z`
+      x += w
+    }
+    // Guard bars at both ends, and bars and gaps of one to three units between them.
+    bar(1)
+    x += 1
+    bar(1)
+    x += 2
+    while (x < 120) {
+      bar(1 + Math.floor(rand() * 3))
+      x += 1 + Math.floor(rand() * 2)
+    }
+    x += 1
+    bar(1)
+    x += 1
+    bar(1)
+    return { d, width: x }
+  }, [value])
+  return (
+    <svg viewBox={`0 0 ${width} 32`} preserveAspectRatio="none" aria-hidden="true" shapeRendering="crispEdges" className={cn('block h-12 w-full', className)}>
+      <path d={d} fill="currentColor" />
+    </svg>
+  )
+}
+
+/** A small seeded random number generator (mulberry32), so the art comes out the same every render. */
+function random(seed: number) {
+  let a = seed >>> 0
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0
+    let t = a
+    t = Math.imul(t ^ (t >>> 15), t | 1)
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61)
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
 }
 
 /** The mode around an element: the nearest data-cui-mode above it, else the page's. Follows it as it changes. */
@@ -351,20 +413,4 @@ function useModeAround(ref: RefObject<HTMLElement | null>) {
     return () => mo.disconnect()
   }, [ref])
   return mode
-}
-
-function Check() {
-  return (
-    <svg viewBox="0 0 24 24" width={16} height={16} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0 text-cui-fg">
-      <path d="M20 6 9 17l-5-5" />
-    </svg>
-  )
-}
-
-function ArrowUpRight() {
-  return (
-    <svg viewBox="0 0 24 24" width={16} height={16} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0">
-      <path d="M7 7h10v10M7 17 17 7" />
-    </svg>
-  )
 }

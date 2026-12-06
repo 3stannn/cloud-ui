@@ -5,6 +5,8 @@ import { playSquish } from '@/sounds/squish/squish'
 import { ThemeScope, useTheme } from '@/hooks/use-theme'
 import { SegmentedControl } from '@/components/segmented-control/segmented-control'
 import { Input } from '@/components/input/input'
+import { Dropdown } from '@/components/dropdown/dropdown'
+import { playHover } from '@/sounds/hover/hover'
 import { cn } from '@/lib/cn'
 import { Button, Segmented } from './chrome'
 import { Snippet } from './code-viewer'
@@ -65,6 +67,17 @@ function ComponentDetail({ entry }: { entry: ComponentEntry }) {
   return (
     <>
       <div className="min-w-0">
+        {/* The side list is hidden below lg: phones and tablets jump between components here, like the docs pages. */}
+        <Dropdown
+          label="Component"
+          value={entry.id}
+          onValueChange={(id) => navigate(`/components/${id}`)}
+          onHighlightChange={() => playHover()}
+          options={componentCategories.flatMap((cat) =>
+            componentEntries.filter((c) => c.category === cat).map((c) => ({ value: c.id, label: c.name, section: cat })),
+          )}
+          className="mb-8 lg:hidden"
+        />
         <nav aria-label="Breadcrumb" className="text-[12px] text-cui-muted">
           <a href="/#components" className="transition-colors hover:text-cui-fg">
             Components
@@ -115,17 +128,21 @@ function ComponentDetail({ entry }: { entry: ComponentEntry }) {
             <h2 id="options-title" className="text-[16px] font-bold">
               Options
             </h2>
-            <div className="mt-3 grid gap-2">
+            <div className="mt-3 grid grid-cols-[minmax(0,1fr)] gap-2">
               {entry.options.map((o) => (
                 // Each option is its own box: the 8px-corner track sits 8px in, so the box rounds at 16px.
                 <div key={o.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-cui-surface py-2 pl-4 pr-2">
                   <span className="text-[12px] text-cui-fg-2">{o.label}</span>
-                  <SegmentedControl
-                    label={o.label}
-                    options={o.choices}
-                    value={options[o.id]}
-                    onValueChange={(v) => setOptions((prev) => ({ ...prev, [o.id]: v }))}
-                  />
+                  {/* Many choices (Chain of Thought's patterns) outgrow a phone: the track scrolls sideways
+                      instead of pushing the page wide. Rounded like the 8px track so its clipped ends stay round. */}
+                  <div className="max-w-full overflow-x-auto rounded-lg">
+                    <SegmentedControl
+                      label={o.label}
+                      options={o.choices}
+                      value={options[o.id]}
+                      onValueChange={(v) => setOptions((prev) => ({ ...prev, [o.id]: v }))}
+                    />
+                  </div>
                 </div>
               ))}
             </div>
