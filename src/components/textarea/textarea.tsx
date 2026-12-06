@@ -10,9 +10,9 @@ const sizes = {
 
 // Same fills and gray focus halo as Input.
 const variants = {
-  soft: 'bg-cui-fill hover:bg-cui-fill-hover focus:bg-cui-fill-hover focus:shadow-[0_0_0_4px_color-mix(in_oklab,var(--cui-fg)_9%,transparent)]',
+  soft: 'bg-cui-fill hover:bg-cui-fill-hover focus:bg-cui-fill-hover focus:shadow-[0_0_0_2px_color-mix(in_oklab,var(--cui-fg)_9%,transparent)]',
   outline:
-    'bg-cui-raised shadow-[inset_0_0_0_1px_var(--cui-line-strong)] focus:shadow-[inset_0_0_0_1px_var(--cui-line-strong),0_0_0_4px_color-mix(in_oklab,var(--cui-fg)_9%,transparent)]',
+    'bg-cui-raised shadow-[inset_0_0_0_1px_var(--cui-line-strong)] focus:shadow-[inset_0_0_0_1px_var(--cui-line-strong),0_0_0_2px_color-mix(in_oklab,var(--cui-fg)_9%,transparent)]',
 } as const
 
 export interface TextareaProps extends Omit<ComponentProps<'textarea'>, 'size'> {

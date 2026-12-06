@@ -1,33 +1,29 @@
 // Docs for Music Player: the live demo and its entry on the Components page. Not part of what gets copied.
-import { useEffect, useSyncExternalStore, type ReactNode } from 'react'
+import { useEffect, useRef, useSyncExternalStore, type ReactNode } from 'react'
 import type { ComponentEntry } from '@/docs/entries'
 import { MusicPlayer } from './music-player'
-import Logo from '@/docs/brand/Logo'
 import DitherClouds from '@/docs/brand/DitherClouds'
+import { InvertTheme, useSurroundingMode } from '@/docs/invert-theme'
 
-// Made-up tracks. Covers: the hero's dithered clouds (the default), then the CloudUI mark. No audio files: the player runs its silent clock over `duration`.
+/** The hero's dithered clouds in the card's own mode: a night sky on the dark card, a daytime one on the light. */
+function CloudCover() {
+  const ref = useRef<HTMLDivElement>(null)
+  const night = useSurroundingMode(ref) === 'dark'
+  // The scope pins the tokens DitherClouds reads.
+  return (
+    <div ref={ref} data-cui-theme={night ? 'dark' : 'light'} className="size-full">
+      <DitherClouds
+        className="block size-full"
+        scale={1.6}
+        tones={night ? { sky: 0, cloud: 0.92, shade: 0.5 } : { sky: 0.24, cloud: 0, shade: 0.4 }}
+      />
+    </div>
+  )
+}
+
+// A made-up track. No audio file: the player runs its silent clock over `duration`.
 const tracks: { title: string; artist: string; duration: number; cover?: ReactNode; src?: string }[] = [
-  {
-    title: 'Paper Moons',
-    artist: 'The Quiet Hours',
-    duration: 198,
-    // A daytime sky in every theme: the light scope pins the tokens DitherClouds reads.
-    cover: (
-      <div data-cui-theme="light" className="size-full">
-        <DitherClouds className="block size-full" scale={1.6} tones={{ sky: 0.24, cloud: 0, shade: 0.4 }} />
-      </div>
-    ),
-  },
-  {
-    title: 'Slow Weather',
-    artist: 'Nora Vale',
-    duration: 256,
-    cover: (
-      <div className="grid size-full place-items-center bg-[#18181e] text-[#f4f4f6]">
-        <Logo size={96} />
-      </div>
-    ),
-  },
+  { title: 'Paper Moons', artist: 'The Quiet Hours', duration: 198, cover: <CloudCover /> },
 ]
 
 // Your own song for trying the player locally: drop sao-paulo.mp3 and sao-paulo.jpg into /local-media
@@ -94,27 +90,30 @@ function usePlayer() {
   return state
 }
 
+/** The card in the opposite mode to what's around it: dark on a light page or stage, light on a dark one. */
 function MusicPlayerDemo() {
   const { index, playing } = usePlayer()
   const track = tracks[index]
   const go = (step: number) => player.set({ index: (player.index + step + tracks.length) % tracks.length })
   return (
-    <MusicPlayer
-      {...track}
-      audio={player.audio}
-      playing={playing}
-      onPlayingChange={(p) => player.set({ playing: p })}
-      onPrevious={() => go(-1)}
-      onNext={() => go(1)}
-      onEnded={() => {
-        go(1)
-        player.set({ playing: true })
-      }}
-    />
+    <InvertTheme>
+      <MusicPlayer
+        {...track}
+        audio={player.audio}
+        playing={playing}
+        onPlayingChange={(p) => player.set({ playing: p })}
+        onPrevious={() => go(-1)}
+        onNext={() => go(1)}
+        onEnded={() => {
+          go(1)
+          player.set({ playing: true })
+        }}
+      />
+    </InvertTheme>
   )
 }
 
-/** The card on the Components page: the same player, full size, cropped by the card's bottom edge. */
+/** The card on the Components page: the same player (dark on a light page), full size, cropped by the card's bottom edge. */
 function MusicPlayerThumb() {
   return (
     <div className="h-32">

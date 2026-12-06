@@ -1,27 +1,30 @@
 // Docs for Avatar: the live demo and its entry on the Components page. Not part of what gets copied.
 import { attrs, type ComponentEntry, type OptionValues } from '@/docs/entries'
+import { InvertTheme } from '@/docs/invert-theme'
 import { Avatar, AvatarGroup, type AvatarProps } from './avatar'
 
 const team = ['Ada Lovelace', 'Grace Hopper', 'Alan Turing', 'Katherine Johnson', 'Linus Torvalds', 'Margaret Hamilton']
 
+/** In the opposite mode to what's around it: dark avatars on a light page or stage, light on a dark one. */
 function AvatarDemo({ options }: { options: OptionValues }) {
   const size = options.size as AvatarProps['size']
   const shape = options.shape as AvatarProps['shape']
-  if (options.layout === 'group') {
-    return (
-      <AvatarGroup max={4} size={size} shape={shape} aria-label="Team">
-        {team.map((name) => (
-          <Avatar key={name} name={name} />
-        ))}
-      </AvatarGroup>
-    )
-  }
   return (
-    <div className="flex items-center gap-4">
-      <Avatar name="Ada Lovelace" size={size} shape={shape} />
-      <Avatar name="Grace Hopper" size={size} shape={shape} />
-      <Avatar size={size} shape={shape} aria-label="Guest" />
-    </div>
+    <InvertTheme>
+      {options.layout === 'group' ? (
+        <AvatarGroup max={4} size={size} shape={shape} aria-label="Team">
+          {team.map((name) => (
+            <Avatar key={name} name={name} />
+          ))}
+        </AvatarGroup>
+      ) : (
+        <div className="flex items-center gap-4">
+          <Avatar name="Ada Lovelace" size={size} shape={shape} />
+          <Avatar name="Grace Hopper" size={size} shape={shape} />
+          <Avatar size={size} shape={shape} aria-label="Guest" />
+        </div>
+      )}
+    </InvertTheme>
   )
 }
 

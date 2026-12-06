@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useId, useRef, useState, type ComponentProps, type KeyboardEvent, type ReactNode } from 'react'
+import { Fragment, useEffect, useId, useRef, useState, type ComponentProps, type KeyboardEvent } from 'react'
 import { useClickOutside } from '@/hooks/use-click-outside'
 import { useControllableState } from '@/hooks/use-controllable-state'
 import { useRovingFocus } from '@/hooks/use-roving-focus'
@@ -8,8 +8,6 @@ export interface DropdownOption {
   value: string
   label: string
   disabled?: boolean
-  /** A 16px icon before the label, e.g. a stroke SVG. */
-  icon?: ReactNode
   /** A second, quieter line under the label. */
   description?: string
   /** Shown at the row's end, e.g. '⌘N'. Display only: wire the keys yourself. */
@@ -139,7 +137,6 @@ export function DropdownMenu({
                 o.description && cn('h-auto', s.tall),
               )}
             >
-              {o.icon && <span className={cn('flex shrink-0 text-cui-muted in-data-active:text-current in-data-danger:text-current', o.description && 'self-start pt-0.5')}>{o.icon}</span>}
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="truncate">{o.label}</span>
                 {o.description && <span className={cn('truncate font-normal text-cui-muted', s.sub)}>{o.description}</span>}
@@ -307,7 +304,6 @@ export function Dropdown({
         )}
       >
         <span className="flex min-w-0 items-center gap-2">
-          {current?.icon && <span className="flex shrink-0 text-cui-muted">{current.icon}</span>}
           <span className={cn('min-w-0 truncate', !current && 'text-cui-muted')}>{current ? current.label : placeholder}</span>
         </span>
         <Icon d="m6 9 6 6 6-6" size={s.icon} className={cn('text-cui-muted transition-[rotate] duration-300 ease-cui-spring', open && 'rotate-180')} />

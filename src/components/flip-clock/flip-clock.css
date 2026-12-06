@@ -1,0 +1,40 @@
+/* Flip Clock: the two halves of a flap. The top folds down out of view, then the bottom falls into place. */
+@keyframes cui-flip-fold {
+  from {
+    transform: rotateX(0deg);
+  }
+  to {
+    transform: rotateX(-90deg);
+  }
+}
+
+@keyframes cui-flip-unfold {
+  0% {
+    transform: rotateX(90deg);
+  }
+  70% {
+    transform: rotateX(-8deg);
+  }
+  100% {
+    transform: rotateX(0deg);
+  }
+}
+
+/* The flap darkens as it turns away from the light. */
+@keyframes cui-flip-shade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes cui-flip-shade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}

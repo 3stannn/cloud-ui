@@ -1,0 +1,101 @@
+/* Logo Trace Loader: one 3.2s turn. A short stroke laps the outline twice, grows to the whole outline,
+   the mark fills in, holds, then both fade out for the next turn. `done` settles on the filled mark. */
+.cui-logo-trace-line {
+  stroke-dasharray: 12 88;
+  animation: cui-logo-trace-line 3.2s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+.cui-logo-trace-fill {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: cui-logo-trace-fill 3.2s ease-out infinite;
+}
+
+@keyframes cui-logo-trace-line {
+  0% {
+    stroke-dasharray: 12 88;
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  50% {
+    stroke-dasharray: 12 88;
+    stroke-dashoffset: -200;
+  }
+  70% {
+    stroke-dasharray: 100 0;
+    stroke-dashoffset: -200;
+  }
+  90% {
+    stroke-dasharray: 100 0;
+    stroke-dashoffset: -200;
+    opacity: 1;
+  }
+  100% {
+    stroke-dasharray: 100 0;
+    stroke-dashoffset: -200;
+    opacity: 0;
+  }
+}
+
+@keyframes cui-logo-trace-fill {
+  0%,
+  68% {
+    opacity: 0;
+    scale: 0.92;
+  }
+  78% {
+    opacity: 1;
+    scale: 1;
+  }
+  90% {
+    opacity: 1;
+    scale: 1;
+  }
+  100% {
+    opacity: 0;
+    scale: 1;
+  }
+}
+
+/* Done: the whole outline and the fill, eased in from wherever the turn was. */
+.cui-logo-trace[data-cui-done] .cui-logo-trace-line {
+  animation: none;
+  stroke-dasharray: 100 0;
+  transition: stroke-dasharray 0.4s ease-out;
+}
+
+.cui-logo-trace[data-cui-done] .cui-logo-trace-fill {
+  animation: none;
+  opacity: 1;
+  scale: 1;
+  transition:
+    opacity 0.3s ease-out 0.2s,
+    scale 0.3s ease-out 0.2s;
+}
+
+/* Less motion: no lapping stroke, the filled mark breathes in and out. */
+@media (prefers-reduced-motion: reduce) {
+  .cui-logo-trace-line {
+    animation: none;
+    opacity: 0;
+  }
+
+  .cui-logo-trace-fill {
+    animation: cui-logo-trace-breathe 2s ease-in-out infinite alternate;
+    scale: 1;
+  }
+
+  .cui-logo-trace[data-cui-done] .cui-logo-trace-fill {
+    animation: none;
+  }
+}
+
+@keyframes cui-logo-trace-breathe {
+  from {
+    opacity: 0.25;
+  }
+  to {
+    opacity: 1;
+  }
+}

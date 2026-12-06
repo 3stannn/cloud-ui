@@ -4,12 +4,14 @@ import { useCopyToClipboard } from '@/hooks/use-copy-to-clipboard'
 import { playSquish } from '@/sounds/squish/squish'
 import { ThemeScope, useTheme } from '@/hooks/use-theme'
 import { SegmentedControl } from '@/components/segmented-control/segmented-control'
+import { Input } from '@/components/input/input'
 import { cn } from '@/lib/cn'
 import { Button, Segmented } from './chrome'
 import { Snippet } from './code-viewer'
-import { Close, CopyCheck, Expand } from './icons'
+import { Close, CopyCheck, Expand, Search } from './icons'
 import { componentCategories, componentEntries, defaultOptions, sounds, type ComponentEntry } from './registry'
 import type { ComponentExample } from './entries'
+import { navigate } from './router'
 import { PACKAGE, packageUsage } from './source'
 import { Stage } from './stage'
 
@@ -193,16 +195,48 @@ function Example({ example, stage, overlay = 0 }: { example: ComponentExample; s
 /* ───────── Left list ───────── */
 
 function SideList({ active }: { active: string }) {
-  const groups = componentCategories.map((cat) => ({ cat, items: componentEntries.filter((c) => c.category === cat) })).filter((g) => g.items.length)
+  const [query, setQuery] = useState('')
+  const q = query.trim().toLowerCase()
+  // A match on the category keeps its whole group; otherwise only the names that match.
+  const groups = componentCategories
+    .map((cat) => ({
+      cat,
+      items: componentEntries.filter((c) => c.category === cat && (!q || cat.toLowerCase().includes(q) || c.name.toLowerCase().includes(q))),
+    }))
+    .filter((g) => g.items.length)
   return (
     <nav aria-label="Components" className="hidden lg:block">
-      <div className="scroll-fade sticky top-[calc(var(--nav-height)+16px)] grid max-h-[calc(100svh-var(--nav-height)-32px)] gap-6 overflow-y-auto pb-6">
-        <a
-          href="/#components"
-          className="grid h-8 place-items-center rounded-xl bg-cui-soft text-[12px] font-bold text-cui-fg transition-colors duration-200 hover:bg-cui-soft-hover"
-        >
-          All components
-        </a>
+      {/* The header sits outside the scroller, so the field's focus halo isn't clipped and search stays in view. */}
+      <div className="sticky top-[calc(var(--nav-height)+16px)] grid max-h-[calc(100svh-var(--nav-height)-32px)] grid-rows-[auto_minmax(0,1fr)] gap-6">
+        <div className="grid gap-2">
+          <a
+            href="/#components"
+            className="grid h-8 place-items-center rounded-xl bg-cui-soft text-[12px] font-bold text-cui-fg transition-colors duration-200 hover:bg-cui-soft-hover"
+          >
+            All components
+          </a>
+          <label className="relative block">
+            <span className="sr-only">Search components</span>
+            <Search size={12} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-cui-muted" />
+            <Input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Escape' && query) {
+                  e.preventDefault()
+                  setQuery('')
+                }
+                // Enter opens the first match.
+                if (e.key === 'Enter' && q && groups[0]) navigate(`/components/${groups[0].items[0].id}`)
+              }}
+              placeholder="Search"
+              className="w-full rounded-xl pl-8"
+            />
+          </label>
+        </div>
+        <div className="scroll-fade grid content-start gap-6 overflow-y-auto pb-6">
+        {groups.length === 0 && <p className="px-3 text-[12px] text-cui-muted">No components match.</p>}
         {groups.map((g) => (
           <div key={g.cat}>
             <p className="px-3 pb-2 text-[12px] text-cui-muted">{g.cat}</p>
@@ -224,6 +258,7 @@ function SideList({ active }: { active: string }) {
             </ul>
           </div>
         ))}
+        </div>
       </div>
     </nav>
   )

@@ -9,6 +9,7 @@ export const siteIcons = {
   chevronRight: glyph('m9 18 6-6-6-6'),
   copy: glyph('M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2Z', 'M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2'),
   code: glyph('m16 18 6-6-6-6', 'm8 6-6 6 6 6'),
+  search: glyph('M3 11a8 8 0 1 0 16 0a8 8 0 1 0-16 0Z', 'm21 21-4.3-4.3'),
   download: glyph('M12 15V3', 'M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4', 'm7 10 5 5 5-5'),
   // A filled disc with the plus cut out of it.
   plusCircle: glyph('M2 12a10 10 0 1 0 20 0a10 10 0 1 0-20 0Z', 'M8 12h8', 'M12 8v8'),
