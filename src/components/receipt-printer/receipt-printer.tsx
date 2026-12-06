@@ -140,11 +140,13 @@ export function ReceiptPrinter({
 
   return (
     <div ref={root} className={cn('flex w-96 max-w-full flex-col', className)} {...props}>
-      {/* The receipt. Clipped at the slot's middle, so it comes out of it, and casts its shadow everywhere else. */}
-      <div className="relative z-10 mx-8 -mb-4 [clip-path:inset(-64px_-64px_0_-64px)]">
+      {/* The receipt. Clipped at the slot's middle, so it comes out of it, and casts its shadow everywhere else.
+          A real clip, not a clip-path: the paper waiting in the slot then adds no height to the page or a parent.
+          The 32px above is room for the shadow; it lets clicks through to whatever is under it. */}
+      <div className="pointer-events-none relative z-10 mx-8 -mt-8 -mb-4 overflow-x-visible overflow-y-clip pt-8">
         <div
           ref={paper}
-          className="drop-shadow-[0_8px_16px_rgb(0_0_0/0.12)]"
+          className="pointer-events-auto drop-shadow-[0_8px_16px_rgb(0_0_0/0.12)]"
           style={phase === 'done' ? undefined : { transform: 'translateY(100%)' }}
         >
           <ThemeScope theme={paperTheme} className="relative bg-cui-raised px-6 pt-8 pb-12 text-[12px] leading-4" style={TORN_TOP}>
