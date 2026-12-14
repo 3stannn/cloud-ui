@@ -9,6 +9,8 @@ const sizes = { sm: 64, md: 96, lg: 128 } as const
 
 export interface CloudBuddyProps extends Omit<ComponentProps<'span'>, 'children'> {
   size?: keyof typeof sizes
+  /** Its body: a cloud, a round blob, a drop, a heart or a flower. Same eyes and tricks for each. */
+  shape?: BuddyShape
   /**
    * eyes: stays put, its eyes track the cursor and it leans toward it.
    * cursor: floats after the cursor around its parent element, and drifts home when the cursor leaves.
@@ -36,12 +38,17 @@ const EYE_X = 7
 const EYE_Y = 5
 
 /**
- * The cloud is these puffs drawn in one fill. The last four sit hidden inside the silhouette
- * and only show when it breaks up. `fly` is where each one heads, in viewBox units.
+ * Each shape is a few pieces drawn in one fill, so it reads as one body. The pieces listed last sit
+ * hidden inside the silhouette and only show when it breaks up. `fly` is where each one heads, in
+ * viewBox units. All of them fit the same 112 by 80 box, around the same eyes.
  */
-const circle = (cx: number, cy: number, r: number, fly: [number, number]) => ({ x: cx - r, y: cy - r, w: r * 2, h: r * 2, rx: r, fly })
-const PUFFS = [
-  { x: 8, y: 40, w: 96, h: 36, rx: 18, fly: [0, 30] as [number, number] },
+type Fly = [number, number]
+type Piece = { fly: Fly } & ({ d: string } | { x: number; y: number; w: number; h: number; rx: number })
+const r2 = (n: number) => Math.round(n * 100) / 100
+const circle = (cx: number, cy: number, r: number, fly: Fly): Piece => ({ x: cx - r, y: cy - r, w: r * 2, h: r * 2, rx: r, fly })
+
+const CLOUD: Piece[] = [
+  { x: 8, y: 40, w: 96, h: 36, rx: 18, fly: [0, 30] },
   circle(34, 46, 22, [-44, -12]),
   circle(62, 36, 28, [8, -44]),
   circle(86, 50, 18, [46, -8]),
@@ -50,6 +57,59 @@ const PUFFS = [
   circle(76, 64, 11, [34, 36]),
   circle(46, 30, 10, [-28, -40]),
 ]
+
+const BLOB: Piece[] = [
+  circle(56, 44, 34, [0, 30]),
+  circle(42, 32, 12, [-40, -32]),
+  circle(70, 30, 11, [36, -40]),
+  circle(38, 56, 11, [-46, 22]),
+  circle(74, 56, 11, [44, 26]),
+  circle(56, 60, 10, [-8, 46]),
+]
+
+// A round body with one corner left square, pointing up and to the right.
+const DROP: Piece[] = [
+  { d: 'M56 12H82A6 6 0 0 1 88 18V44A32 32 0 0 1 56 76A32 32 0 0 1 24 44A32 32 0 0 1 56 12Z', fly: [4, 30] },
+  circle(44, 34, 10, [-40, -34]),
+  circle(74, 26, 8, [42, -38]),
+  circle(40, 58, 10, [-44, 22]),
+  circle(66, 62, 10, [30, 40]),
+]
+
+// A diamond with a rounded tip, and a lobe on each of its upper sides.
+const HEART: Piece[] = (() => {
+  const cx = 56
+  const cy = 51
+  const side = 40
+  const tip = 10
+  const d = side / Math.SQRT2
+  const t = tip / Math.SQRT2
+  const diamond =
+    `M${cx} ${r2(cy - d)}L${r2(cx + d)} ${cy}L${r2(cx + t)} ${r2(cy + d - t)}` +
+    `A${tip} ${tip} 0 0 1 ${r2(cx - t)} ${r2(cy + d - t)}L${r2(cx - d)} ${cy}Z`
+  return [
+    { d: diamond, fly: [0, 34] },
+    circle(r2(cx - d / 2), r2(cy - d / 2), side / 2, [-42, -28]),
+    circle(r2(cx + d / 2), r2(cy - d / 2), side / 2, [42, -28]),
+    circle(56, 46, 11, [0, -46]),
+    circle(49, 59, 7, [-36, 32]),
+    circle(63, 59, 7, [36, 32]),
+  ]
+})()
+
+// A round middle ringed by seven petals, which fly straight out when it breaks up.
+const FLOWER: Piece[] = (() => {
+  const cx = 56
+  const cy = 46
+  const petals = Array.from({ length: 7 }, (_, i) => {
+    const a = -Math.PI / 2 + (i * 2 * Math.PI) / 7
+    return circle(r2(cx + Math.cos(a) * 21), r2(cy + Math.sin(a) * 21), 13, [r2(Math.cos(a) * 46), r2(Math.sin(a) * 46)])
+  })
+  return [circle(cx, cy, 24, [0, 30]), ...petals]
+})()
+
+const SHAPES = { cloud: CLOUD, blob: BLOB, drop: DROP, heart: HEART, flower: FLOWER }
+export type BuddyShape = keyof typeof SHAPES
 
 type Trick = 'jump' | 'flip' | 'disperse' | 'poof'
 
@@ -75,17 +135,18 @@ const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n
 const pick = <T,>(list: readonly T[]) => list[Math.floor(Math.random() * list.length)]
 
 /**
- * A little cloud with two pill eyes that watches the cursor, or follows it around.
+ * A little cloud (or blob, drop, heart, flower) with two pill eyes that watches the cursor, or follows it around.
  * Following runs on one requestAnimationFrame loop that writes transforms straight to the DOM:
  * no React renders while it moves, and the loop sleeps as soon as it comes to rest.
  * Tricks play on their own layer with the Web Animations API, so they stack on top of the following.
  */
 export function CloudBuddy({
   size = 'md',
+  shape = 'cloud',
   follow = 'eyes',
   tricks = true,
   sound = true,
-  label = 'Cloud buddy',
+  label = `${shape[0].toUpperCase()}${shape.slice(1)} buddy`,
   className,
   style,
   ...props
@@ -96,7 +157,8 @@ export function CloudBuddy({
   const stunt = useRef<HTMLSpanElement>(null)
   const eyes = useRef<SVGGElement>(null)
   const lids = useRef<SVGGElement>(null)
-  const puffs = useRef<(SVGRectElement | null)[]>([])
+  const puffs = useRef<(SVGRectElement | SVGPathElement | null)[]>([])
+  const pieces = SHAPES[shape] ?? CLOUD
 
   useEffect(() => {
     const home = anchor.current
@@ -295,8 +357,8 @@ export function CloudBuddy({
       const arrive = fade ? 0.835 : 0.875
       popAt(D * arrive + 10, fade ? 0.6 : 0.9)
       const runs = puffs.current.map((el, i) => {
-        if (!el) return Promise.resolve()
-        const [fx, fy] = PUFFS[i].fly
+        if (!el || !pieces[i]) return Promise.resolve()
+        const [fx, fy] = pieces[i].fly
         const spin = (i % 2 ? 1 : -1) * (18 + i * 6)
         const out = `translate(${fx}px, ${fy}px) rotate(${spin}deg) scale(0.6)`
         const drift = `translate(${fx * 1.15}px, ${fy * 1.15 + 4}px) rotate(${spin * 1.3}deg) scale(0.5)`
@@ -432,7 +494,7 @@ export function CloudBuddy({
       window.removeEventListener('dblclick', onDouble)
       document.documentElement.removeEventListener('pointerleave', onLeave)
     }
-  }, [follow, px, tricks, sound])
+  }, [follow, px, tricks, sound, pieces])
 
   const h = Math.round((px * 80) / 112)
   return (
@@ -449,19 +511,16 @@ export function CloudBuddy({
           <span className="cloud-buddy-float absolute inset-0">
             <svg viewBox="0 0 112 80" width={px} height={h} aria-hidden="true" className="overflow-visible">
               <g className="cloud-buddy-puff">
-                {PUFFS.map((p, i) => (
-                  <rect
-                    key={i}
-                    ref={(el) => {
-                      puffs.current[i] = el
-                    }}
-                    x={p.x}
-                    y={p.y}
-                    width={p.w}
-                    height={p.h}
-                    rx={p.rx}
-                  />
-                ))}
+                {pieces.map((p, i) => {
+                  const ref = (el: SVGRectElement | SVGPathElement | null) => {
+                    puffs.current[i] = el
+                  }
+                  return 'd' in p ? (
+                    <path key={`${shape}-${i}`} ref={ref} d={p.d} />
+                  ) : (
+                    <rect key={`${shape}-${i}`} ref={ref} x={p.x} y={p.y} width={p.w} height={p.h} rx={p.rx} />
+                  )
+                })}
               </g>
               <g ref={eyes}>
                 <g ref={lids} className="cloud-buddy-lids" fill="currentColor">

@@ -1,6 +1,6 @@
 // The icon set and its geometry: plain data and functions, no React. Kept apart from the
 // components so a server component can use them too (cloudIcons.play, glyph(...), cloudIconSvg).
-import { solidPath, type SolidLayer } from './solid'
+import { FINE, SCREEN, solidPath, type SolidLayer } from './solid'
 
 /**
  * Two states of one icon, each a list of SVG paths on a 24 × 24 grid, like Lucide's icons.
@@ -605,7 +605,7 @@ export function partsAtRest(paths: string[]): RestPart[] {
  * An icon's soft look at rest as one filled path: the solid pieces, each set apart and rounded off
  * (see solid.ts). Undefined on a server render, where the masked drawing stands in.
  */
-export function solidAtRest(paths: string[]): string | undefined {
+export function solidAtRest(paths: string[], cells = SCREEN): string | undefined {
   const fills: SolidLayer[] = []
   const cuts: SolidLayer[] = []
   const lines: SolidLayer[] = []
@@ -616,7 +616,7 @@ export function solidAtRest(paths: string[]): string | undefined {
     if (look.badge) lines.push({ d, line: w.line, badge: true })
     else if (look.line) lines.push({ d, line: w.line })
   }
-  return solidPath(paths.join('|'), fills, cuts, lines)
+  return solidPath(paths.join('|'), fills, cuts, lines, cells)
 }
 
 /* ───────── Plain SVG ───────── */
@@ -636,9 +636,9 @@ export interface CloudIconSvgOptions {
 export function cloudIconSvg(paths: string[], { size = 24, id = 'cloud-icon' }: CloudIconSvgOptions = {}): string {
   const head = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${STROKE}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">`
   const path = (d: string, attrs = '') => `<path d="${d}"${attrs}/>`
-  // One clean path, its pieces set apart and rounded off. The masked drawing below stands in
-  // where there's no document to draw it in.
-  const solid = solidAtRest(paths)
+  // One clean path, its pieces set apart and rounded off, traced on the fine grid since design
+  // tools zoom right in. The masked drawing below stands in where there's no document to draw it in.
+  const solid = solidAtRest(paths, FINE)
   if (solid !== undefined)
     return [
       `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">`,

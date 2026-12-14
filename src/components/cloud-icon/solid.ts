@@ -20,11 +20,19 @@ export interface SolidLayer {
   hole?: boolean
 }
 
-const S = 10 // grid cells per unit
+/** Grid cells per unit: enough for an icon on screen. Plain SVG for design tools asks for FINE. */
+export const SCREEN = 10
+/** Grid cells per unit for markup that gets zoomed in on: edges hold true far past any screen size. */
+export const FINE = 40
 const PAD = 2 // units of clear grid around the 24 × 24 icon
-const N = (24 + 2 * PAD) * S
+// The grid in use, set by solidPath for each drawing.
+let S = SCREEN
+let N = (24 + 2 * PAD) * S
 /** How round each piece's corners are, in units. Anything narrower than twice this is pared away. */
 const ROUND = 0.75
+
+/** How far the fitted curves may stray from the traced outline, in units: a fifth of a cell. */
+const tolerance = () => 0.2 / S
 
 /** Width of the gap where one filled shape's outline runs through another (the soft look's cut). */
 const CUT = 2
@@ -35,7 +43,7 @@ let scratch: CanvasRenderingContext2D | null = null
 /** A cleared grid, set up to draw in icon units. */
 function canvas(which: 'grid' | 'scratch') {
   let g = which === 'grid' ? grid : scratch
-  if (!g) {
+  if (!g || g.canvas.width !== N) {
     const el = document.createElement('canvas')
     el.width = el.height = N
     g = el.getContext('2d', { willReadFrequently: true })!
@@ -135,8 +143,13 @@ function paint(fills: SolidLayer[], cuts: SolidLayer[], lines: SolidLayer[]) {
   g.globalCompositeOperation = 'source-over'
   const { data } = g.getImageData(0, 0, N, N)
   const cells = new Uint8Array(N * N)
-  for (let i = 0; i < cells.length; i++) cells[i] = data[4 * i + 3] >= 128 ? 1 : 0
-  return cells
+  // How much of each cell is covered, from the antialiased drawing: where its edge falls inside the cell.
+  const cover = new Float32Array(N * N)
+  for (let i = 0; i < cells.length; i++) {
+    cover[i] = data[4 * i + 3] / 255
+    cells[i] = cover[i] >= 0.5 ? 1 : 0
+  }
+  return { cells, cover }
 }
 
 /* ───────── Distances ───────── */
@@ -251,48 +264,264 @@ function trace(level: Float32Array): Point[][] {
   return out
 }
 
-/** Drops points within `tolerance` of a straight line through their neighbours (Douglas–Peucker). */
-function simplify(pts: Point[], tolerance: number): Point[] {
-  if (pts.length < 3) return pts
-  const [ax, ay] = pts[0]
-  const [bx, by] = pts[pts.length - 1]
-  const dx = bx - ax
-  const dy = by - ay
-  const len = Math.hypot(dx, dy)
+/* ───────── Curves ───────── */
+
+type Bezier = [Point, Point, Point, Point]
+
+const minus = (a: Point, b: Point): Point => [a[0] - b[0], a[1] - b[1]]
+const plus = (a: Point, b: Point): Point => [a[0] + b[0], a[1] + b[1]]
+const times = (a: Point, s: number): Point => [a[0] * s, a[1] * s]
+const dot = (a: Point, b: Point) => a[0] * b[0] + a[1] * b[1]
+const gap = (a: Point, b: Point) => Math.hypot(a[0] - b[0], a[1] - b[1])
+const unit = (a: Point): Point => {
+  const l = Math.hypot(a[0], a[1]) || 1
+  return [a[0] / l, a[1] / l]
+}
+
+const at = (b: Bezier, t: number): Point => {
+  const s = 1 - t
+  const [k0, k1, k2, k3] = [s * s * s, 3 * s * s * t, 3 * s * t * t, t * t * t]
+  return [k0 * b[0][0] + k1 * b[1][0] + k2 * b[2][0] + k3 * b[3][0], k0 * b[0][1] + k1 * b[1][1] + k2 * b[2][1] + k3 * b[3][1]]
+}
+
+/** Where along a curve each point sits, by distance walked. */
+function byLength(pts: Point[]) {
+  const u = [0]
+  for (let i = 1; i < pts.length; i++) u.push(u[i - 1] + gap(pts[i], pts[i - 1]))
+  const total = u[u.length - 1] || 1
+  return u.map((v) => v / total)
+}
+
+/** The curve through the first and last points, leaving and arriving along the given tangents, closest to the rest (least squares). */
+function bestCurve(pts: Point[], u: number[], t1: Point, t2: Point): Bezier {
+  const p0 = pts[0]
+  const p3 = pts[pts.length - 1]
+  let c00 = 0
+  let c01 = 0
+  let c11 = 0
+  let x0 = 0
+  let x1 = 0
+  u.forEach((t, i) => {
+    const s = 1 - t
+    const a1 = times(t1, 3 * s * s * t)
+    const a2 = times(t2, 3 * s * t * t)
+    c00 += dot(a1, a1)
+    c01 += dot(a1, a2)
+    c11 += dot(a2, a2)
+    const rest = minus(pts[i], plus(times(p0, s * s * s + 3 * s * s * t), times(p3, t * t * t + 3 * s * t * t)))
+    x0 += dot(a1, rest)
+    x1 += dot(a2, rest)
+  })
+  const det = c00 * c11 - c01 * c01
+  let l1 = det ? (x0 * c11 - x1 * c01) / det : 0
+  let l2 = det ? (c00 * x1 - c01 * x0) / det : 0
+  const span = gap(p0, p3)
+  // Handles that come out backwards or vanishingly short: fall back to a third of the span.
+  if (l1 < 1e-3 * span || l2 < 1e-3 * span) l1 = l2 = span / 3
+  return [p0, plus(p0, times(t1, l1)), plus(p3, times(t2, l2)), p3]
+}
+
+/** Nudges each point's place along the curve to the nearest spot on it (one Newton step). */
+function refine(b: Bezier, pts: Point[], u: number[]) {
+  const d1: Point[] = [times(minus(b[1], b[0]), 3), times(minus(b[2], b[1]), 3), times(minus(b[3], b[2]), 3)]
+  const d2: Point[] = [times(minus(d1[1], d1[0]), 2), times(minus(d1[2], d1[1]), 2)]
+  const quad = (c: Point[], t: number): Point => {
+    const s = 1 - t
+    return [s * s * c[0][0] + 2 * s * t * c[1][0] + t * t * c[2][0], s * s * c[0][1] + 2 * s * t * c[1][1] + t * t * c[2][1]]
+  }
+  const line = (c: Point[], t: number): Point => plus(times(c[0], 1 - t), times(c[1], t))
+  return u.map((t, i) => {
+    const off = minus(at(b, t), pts[i])
+    const v1 = quad(d1, t)
+    const v2 = line(d2, t)
+    const den = dot(v1, v1) + dot(off, v2)
+    return den ? Math.min(1, Math.max(0, t - dot(off, v1) / den)) : t
+  })
+}
+
+/** How far the points stray from the curve at most, and which one strays furthest. */
+function worst(b: Bezier, pts: Point[], u: number[]): [number, number] {
   let far = 0
-  let index = 0
+  let index = Math.floor(pts.length / 2)
   for (let i = 1; i < pts.length - 1; i++) {
-    const [x, y] = pts[i]
-    const d = len ? Math.abs(dy * x - dx * y + bx * ay - by * ax) / len : Math.hypot(x - ax, y - ay)
+    const d = gap(at(b, u[i]), pts[i])
     if (d > far) {
       far = d
       index = i
     }
   }
-  if (far <= tolerance) return [pts[0], pts[pts.length - 1]]
-  return [...simplify(pts.slice(0, index + 1), tolerance).slice(0, -1), ...simplify(pts.slice(index), tolerance)]
+  return [far, index]
 }
 
-/** A closed ring, simplified: split at its point farthest from the first, so both halves are open lines. */
-function simplifyRing(ring: Point[], tolerance: number) {
-  const [x0, y0] = ring[0]
-  let far = 0
-  ring.forEach(([x, y], i) => {
-    if (Math.hypot(x - x0, y - y0) > Math.hypot(ring[far][0] - x0, ring[far][1] - y0)) far = i
+/**
+ * The fewest curves that follow the points within `tolerance`, leaving along `t1` and arriving along
+ * `t2` (pointing back), so neighbouring runs meet without a kink (Schneider's fitting).
+ */
+function fit(pts: Point[], t1: Point, t2: Point, tolerance: number, out: Bezier[]) {
+  const p0 = pts[0]
+  const p3 = pts[pts.length - 1]
+  if (pts.length < 3) {
+    const third = gap(p0, p3) / 3
+    out.push([p0, plus(p0, times(t1, third)), plus(p3, times(t2, third)), p3])
+    return
+  }
+  let u = byLength(pts)
+  let b = bestCurve(pts, u, t1, t2)
+  let [far, split] = worst(b, pts, u)
+  for (let i = 0; i < 8 && far > tolerance && far < 4 * tolerance; i++) {
+    u = refine(b, pts, u)
+    b = bestCurve(pts, u, t1, t2)
+    ;[far, split] = worst(b, pts, u)
+  }
+  if (far <= tolerance) {
+    out.push(b)
+    return
+  }
+  split = Math.min(pts.length - 2, Math.max(1, split))
+  // The tangent through the split, judged from points a little way off either side: the nearest
+  // ones sit so close that the trace's own jitter would tip it.
+  let back = split - 1
+  while (back > 0 && gap(pts[back], pts[split]) < REACH / 4) back--
+  let ahead = split + 1
+  while (ahead < pts.length - 1 && gap(pts[ahead], pts[split]) < REACH / 4) ahead++
+  const through = unit(minus(pts[back], pts[ahead]))
+  fit(pts.slice(0, split + 1), t1, through, tolerance, out)
+  fit(pts.slice(split), times(through, -1), t2, tolerance, out)
+}
+
+/** How sharply an outline has to turn to stay a corner, rather than be smoothed over. */
+const CORNER = (55 * Math.PI) / 180
+/** How far either side of a point to look when judging the turn there, in units. */
+const REACH = 0.2
+
+/**
+ * A traced ring as a smooth closed path: real corners stay sharp (where a cut meets an edge, the
+ * inside of a plus), and everything between them is fitted with as few curves as hold the line.
+ */
+function curve(traced: Point[], tolerance: number) {
+  const n = traced.length
+  let ring = traced
+  // The point `reach` away from i, walking back (-1) or forward (+1).
+  const away = (i: number, step: number, reach = REACH) => {
+    let j = i
+    for (let k = 0; k < n / 3; k++) {
+      j = (j + step + n) % n
+      if (gap(ring[i], ring[j]) >= reach) break
+    }
+    return j
+  }
+  const turn = ring.map((p, i) => {
+    const a = minus(p, ring[away(i, -1)])
+    const b = minus(ring[away(i, 1)], p)
+    return Math.acos(Math.max(-1, Math.min(1, dot(unit(a), unit(b)))))
   })
-  const a = simplify(ring.slice(0, far + 1), tolerance)
-  const b = simplify([...ring.slice(far), ring[0]], tolerance)
-  return [...a.slice(0, -1), ...b.slice(0, -1)]
-}
-
-const fmt = (n: number) => String(+n.toFixed(2))
-
-/** A ring as a smooth closed curve: from the middle of each side to the next, bending at the corner between. */
-function curve(ring: Point[]) {
-  const mid = (a: Point, b: Point) => `${fmt((a[0] + b[0]) / 2)} ${fmt((a[1] + b[1]) / 2)}`
-  const n = ring.length
-  let d = `M${mid(ring[n - 1], ring[0])}`
-  for (let i = 0; i < n; i++) d += `Q${fmt(ring[i][0])} ${fmt(ring[i][1])} ${mid(ring[i], ring[(i + 1) % n])}`
+  // The sharpest point of each run of sharp turns.
+  const corners: number[] = []
+  for (let i = 0; i < n; i++) {
+    if (turn[i] < CORNER) continue
+    let peak = true
+    for (let j = away(i, -1); j !== away(i, 1) && peak; j = (j + 1) % n) if (j !== i && (turn[j] > turn[i] || (turn[j] === turn[i] && j < i))) peak = false
+    if (peak) corners.push(i)
+  }
+  // The trace jitters by a sliver of a cell, more than the fit should follow: even it out along
+  // the outline, a cell and a half either way, never across a corner.
+  const isCorner = new Uint8Array(n)
+  for (const i of corners) isCorner[i] = 1
+  const reach = 1.5 / S
+  ring = traced.map((p, i) => {
+    if (isCorner[i]) return p
+    // As many points either side as stay within reach without passing a corner: the same count both ways, so curves don't drift.
+    const side = (step: number) => {
+      let count = 0
+      let walked = 0
+      for (let j = i; count < n / 4; count++) {
+        const k = (j + step + n) % n
+        walked += gap(traced[j], traced[k])
+        if (walked > reach || isCorner[k]) break
+        j = k
+      }
+      return count
+    }
+    const m = Math.min(side(-1), side(1))
+    let x = 0
+    let y = 0
+    let total = 0
+    for (let k = -m; k <= m; k++) {
+      const w = m + 1 - Math.abs(k)
+      const [px, py] = traced[(i + k + n) % n]
+      x += w * px
+      y += w * py
+      total += w
+    }
+    return [x / total, y / total]
+  })
+  // With no corners, split the ring at two far points and keep the tangent through each.
+  const smooth = corners.length === 0
+  if (smooth) {
+    let far = 0
+    ring.forEach((p, i) => {
+      if (gap(p, ring[0]) > gap(ring[far], ring[0])) far = i
+    })
+    corners.push(0, far)
+  }
+  const along = (i: number) => unit(minus(ring[away(i, 1, REACH / 2)], ring[away(i, -1, REACH / 2)]))
+  // Leaving a corner: the line a little way out, past where the antialiasing softens the corner itself.
+  const leaving = (i: number, step: number): Point => unit(minus(ring[away(i, step, 1.5 * REACH)], ring[away(i, step, REACH / 2)]))
+  // Each corner sits where its two edges meet, sharp, rather than where the trace rounded it.
+  const tip = new Map<number, Point>()
+  if (!smooth)
+    for (const i of corners) {
+      const a = ring[away(i, -1, REACH / 2)]
+      const b = ring[away(i, 1, REACH / 2)]
+      const da = leaving(i, -1)
+      const db = leaving(i, 1)
+      const cross = da[0] * db[1] - da[1] * db[0]
+      if (Math.abs(cross) < 1e-6) continue
+      const k = ((b[0] - a[0]) * db[1] - (b[1] - a[1]) * db[0]) / cross
+      const meet = plus(a, times(da, k))
+      if (gap(meet, ring[i]) < REACH / 2) tip.set(i, meet)
+    }
+  const curves: Bezier[] = []
+  corners.forEach((start, c) => {
+    const end = corners[(c + 1) % corners.length]
+    const pts: Point[] = []
+    for (let i = start; ; i = (i + 1) % n) {
+      pts.push(ring[i])
+      if (i === end && pts.length > 1) break
+    }
+    if (!smooth) {
+      // The softened points right at either corner give way to the sharp tips.
+      const first = tip.get(start) ?? pts[0]
+      const last = tip.get(end) ?? pts[pts.length - 1]
+      const inner = pts.slice(1, -1).filter((p) => gap(p, first) > REACH / 2 && gap(p, last) > REACH / 2)
+      pts.splice(0, pts.length, first, ...inner, last)
+    }
+    const t1 = smooth ? along(start) : leaving(start, 1)
+    const t2 = smooth ? times(along(end), -1) : leaving(end, -1)
+    fit(pts, t1, t2, tolerance, curves)
+  })
+  const fmt = (p: Point) => `${+p[0].toFixed(3)} ${+p[1].toFixed(3)}`
+  // A curve whose handles lie along its chord is a straight line.
+  const straight = ([p0, c1, c2, p3]: Bezier) => {
+    const dir = unit(minus(p3, p0))
+    const len = gap(p0, p3)
+    return [c1, c2].every((c) => {
+      const v = minus(c, p0)
+      const along = dot(v, dir)
+      return Math.abs(v[0] * dir[1] - v[1] * dir[0]) < 0.004 && along >= 0 && along <= len
+    })
+  }
+  let d = `M${fmt(curves[0][0])}`
+  curves.forEach((b, i) => {
+    if (!straight(b)) {
+      d += `C${fmt(b[1])} ${fmt(b[2])} ${fmt(b[3])}`
+      return
+    }
+    // A straight run carries on into the next one when they head the same way: one line, not several.
+    const next = curves[i + 1]
+    if (next && straight(next) && Math.abs(dot(unit(minus(b[3], b[0])), unit(minus(next[3], next[0]))) - 1) < 1e-4) return
+    d += `L${fmt(b[3])}`
+  })
   return `${d}Z`
 }
 
@@ -302,25 +531,44 @@ const cache = new Map<string, string>()
  * The soft look as one path, filled with the nonzero rule (holes wind the other way). Undefined
  * where there's no document to draw in (a server render), which keeps the masked drawing.
  */
-export function solidPath(key: string, fills: SolidLayer[], cuts: SolidLayer[], lines: SolidLayer[]): string | undefined {
+export function solidPath(
+  key: string,
+  fills: SolidLayer[],
+  cuts: SolidLayer[],
+  lines: SolidLayer[],
+  cells = SCREEN,
+): string | undefined {
   if (typeof document === 'undefined') return undefined
-  const hit = cache.get(key)
+  const hit = cache.get(`${cells}:${key}`)
   if (hit !== undefined) return hit
-  const cells = paint(fills, cuts, lines)
+  S = cells
+  N = (24 + 2 * PAD) * S
+  const { cells: solid, cover } = paint(fills, cuts, lines)
   // Pare away whatever a round brush of radius ROUND can't reach: shrink by it, then grow back.
-  const clear = new Uint8Array(cells.length)
-  for (let i = 0; i < cells.length; i++) clear[i] = cells[i] ? 0 : 1
+  const clear = new Uint8Array(solid.length)
+  for (let i = 0; i < solid.length; i++) clear[i] = solid[i] ? 0 : 1
   const toClear = distances(clear)
-  const core = new Uint8Array(cells.length)
-  for (let i = 0; i < cells.length; i++) core[i] = toClear[i] > ROUND * S ? 1 : 0
+  const core = new Uint8Array(solid.length)
+  for (let i = 0; i < solid.length; i++) core[i] = toClear[i] > ROUND * S ? 1 : 0
   const toCore = distances(core)
-  const level = new Float32Array(cells.length)
-  for (let i = 0; i < cells.length; i++) level[i] = ROUND * S + 0.5 - toCore[i]
+  // The brush only changes the drawing where it rounds a corner off or pares a sliver away. Mark
+  // what it took (more than a cell deep, so the grid's own steps along a straight edge don't
+  // count) and the brush's reach around that: the rounding runs out to there.
+  const took = new Uint8Array(solid.length)
+  let tookAny = false
+  for (let i = 0; i < solid.length; i++) if ((took[i] = solid[i] && toCore[i] > ROUND * S + 1.5 ? 1 : 0)) tookAny = true
+  const toTook = tookAny ? distances(took) : undefined
+  // Everywhere else the edge is the drawing's own, read from its antialiasing to a fraction of a
+  // cell, so straight edges stay straight and round caps stay round.
+  const level = new Float32Array(solid.length)
+  for (let i = 0; i < solid.length; i++) {
+    const edge = cover[i] - 0.5
+    level[i] = toTook && toTook[i] < 1.5 * ROUND * S ? Math.min(edge, ROUND * S + 0.5 - toCore[i]) : edge
+  }
   const d = trace(level)
-    .map((r) => simplifyRing(r, 0.025))
     .filter((r) => r.length > 2)
-    .map(curve)
+    .map((r) => curve(r, tolerance()))
     .join('')
-  cache.set(key, d)
+  cache.set(`${cells}:${key}`, d)
   return d
 }
